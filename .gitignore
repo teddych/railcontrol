@@ -25,5 +25,6 @@ railcontrol.conf
 railcontrol.exe
 railcontrol.log
 railcontrol.log.*
-tools/Cc-Schnitte-Sniffer
 screenshots/*
+tests/__pycache__
+tools/Cc-Schnitte-Sniffer

@@ -1,11 +1,53 @@
 import os
+import shutil
 import socket
+import sqlite3
 import subprocess
 from pathlib import Path
 
 import pytest
 import requests
 import time
+
+import helpers
+
+DATA_DIR = helpers.DATA_DIR
+DB_FILENAME = 'railcontrol.sqlite'
+
+
+def build_example_database(sql_file: Path) -> Path:
+    """
+    Creates tests/data/<name>.sqlite from the source data tests/data/<name>.sql.
+    The database is first written to a temporary file and then renamed,
+    so that a test never sees a half written database.
+    """
+    target = sql_file.with_suffix('.sqlite')
+    temporary = sql_file.with_suffix(f'.sqlite.{os.getpid()}.tmp')
+    if temporary.exists():
+        temporary.unlink()
+
+    con = sqlite3.connect(temporary)
+    try:
+        con.executescript(sql_file.read_text(encoding='utf-8'))
+    finally:
+        con.close()
+    os.replace(temporary, target)
+    print(f"Created {target} from {sql_file}")
+    return target
+
+
+def pytest_configure(config):
+    config.addinivalue_line(
+        "markers",
+        "database(filename): start RailControl with a copy of the prepared database tests/data/<filename>")
+
+    # Create the prepared databases once for all tests.
+    # With pytest-xdist only the controller creates them (workers have the attribute workerinput),
+    # the workers are started afterwards and only copy the databases.
+    if hasattr(config, 'workerinput'):
+        return
+    for sql_file in sorted(DATA_DIR.glob('*.sql')):
+        build_example_database(sql_file)
 
 
 class Client:
@@ -90,9 +132,11 @@ def start(tmpdir: Path, port: int):
     Starts RailControl with its own config file and database in tmpdir.
     Returns (proc, client) if the web server is reachable, otherwise (None, None).
     """
-    config = "dbfilename = 'railcontrol.sqlite'\n" \
+    # Config.cpp reads the values literally: no quotes, otherwise they are part of the value
+    config = f"dbfilename = {DB_FILENAME}\n" \
             f"webserverport = {port}\n" \
-            "numkeepbackups = 0\n"
+            "dbkeepbackups = 0\n" \
+            "logkeepbackups = 0\n"
 
     configfile = tmpdir / 'config.conf'
     configfile.write_text(config, 'UTF-8')
@@ -127,11 +171,35 @@ def start(tmpdir: Path, port: int):
     return None, None
 
 
+def prepare_database(request, tmpdir: Path):
+    """
+    Copies the database given by the marker 'database' to tmpdir/railcontrol.sqlite.
+    Without marker, any database of a previous start attempt is removed, so that
+    RailControl starts with an empty database.
+    A copy is used, so that the prepared database is never changed by a test.
+    """
+    target = Path(str(tmpdir)) / DB_FILENAME
+    if target.exists():
+        target.unlink()
+
+    marker = request.node.get_closest_marker('database')
+    if not marker:
+        return
+
+    source = DATA_DIR / marker.args[0]
+    if not source.is_file():
+        pytest.fail(f"Prepared database {source} does not exist")
+    print("Using prepared database", source)
+    shutil.copyfile(source, target)
+
+
 @pytest.fixture
-def service(tmpdir: Path):
+def service(request, tmpdir: Path):
     proc = None
     client = None
     for _ in range(START_ATTEMPTS):
+        # copy the database for every attempt, a failed attempt may have changed it
+        prepare_database(request, tmpdir)
         proc, client = start(tmpdir, free_port())
         if proc:
             break
@@ -146,3 +214,13 @@ def service(tmpdir: Path):
 
     if proc.returncode != 0:
         pytest.fail(f"Server exited with code {proc.returncode}")
+
+
+@pytest.fixture
+def objects(service):
+    """
+    RailControl with one object of every type per language (see helpers.create_all_objects()).
+    Returns (service, ids) with ids[object_type][language].
+    """
+    ids = helpers.create_all_objects(service)
+    return service, ids
