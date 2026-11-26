@@ -706,21 +706,5 @@ if(PANDOC_EXECUTABLE)
 	)
 endif()
 
-add_custom_target(doc-for-web
-	DEPENDS doc
-)
-
-add_custom_command(TARGET doc-for-web POST_BUILD
-	COMMAND ${CMAKE_COMMAND} -E copy_directory
-		${PROJECT_SOURCE_DIR}/Documentation/de/documentation-de
-		${PROJECT_BINARY_DIR}/doc/de/documentation-de
-	COMMAND ${CMAKE_COMMAND} -E copy_directory
-		${PROJECT_SOURCE_DIR}/Documentation/en/documentation-en
-		${PROJECT_BINARY_DIR}/doc/en/documentation-en
-	COMMAND ${CMAKE_COMMAND} -E copy_directory
-		${PROJECT_SOURCE_DIR}/Documentation/es/documentation-es
-		${PROJECT_BINARY_DIR}/doc/es/documentation-es
-)
-
 include(CTest)
 add_test(NAME pytest COMMAND pytest -vv ${CMAKE_SOURCE_DIR}/tests)

@@ -1,7 +1,7 @@
 # Configuration of Tracks
 On the main screen one can open the configuration of the tracks with the icon ![](../menu_track.png).
 
-On the layout the tracks are very important elements. With the track elements the layout of the model railway can be designed. The tracks are also very important for the automatic operation, because all routs start or end at a track or a signal.
+On the layout the tracks are very important elements. With the track elements the layout of the model railway can be designed. The tracks are also very important for the automatic operation, because all routs start or end at a track.
 
 ## Basic data
 ![](tracks_basics_en.png)

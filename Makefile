@@ -228,6 +228,3 @@ PANDOC_OPTS=--toc --toc-depth=2 \
             --template=Documentation/template.html
 
 doc: ; mkdir -p doc/de doc/en doc/es && cp $(DOCDATA) doc && cp Documentation/de/*.png doc/de && cp Documentation/en/*.png doc/en && cp Documentation/es/*.png doc/es && pandoc $(PANDOC_OPTS) --metadata-file=Documentation/de/metadata.yaml --output=doc/de/index.html $(DOC_DE) && pandoc $(PANDOC_OPTS) --metadata-file=Documentation/en/metadata.yaml --output=doc/en/index.html $(DOC_EN) && pandoc $(PANDOC_OPTS) --metadata-file=Documentation/es/metadata.yaml --output=doc/es/index.html $(DOC_ES)
-
-doc-for-web:
-	echo 'Nothing to do: The directory structure in Documentation/$LANGUAGE/documentation-$LANGUAGE already is in place.'
