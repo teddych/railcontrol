@@ -628,14 +628,10 @@ input {
 }
 
 .dropdown.show .dropdownentry {
-	height: 14px;
-	padding: 4px;
-	width: calc(100% - 10px);
-}
-
-.loco_selector .dropdown.show .dropdownentry {
 	height: auto;
 	min-height: 14px;
+	padding: 4px;
+	width: calc(100% - 10px);
 }
 
 .status {
