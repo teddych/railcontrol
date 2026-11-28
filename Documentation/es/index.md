@@ -47,7 +47,7 @@ Desde la izquierda hasta la derecha son:
 | ![](../menu_signalred.png "Button Signal Red") | Parar todos los trenes en modo automático al final del itinerario |
 | ![](../menu_signalgreen.png "Button Signal Green") | Poner todos los trenes en el modo automático |
 | ![](../menu_fullscreen.png "Button Full Screen") | Mostrar RailControl en modo pantalla completa |
-| ![](../menu_program.png "Button Program") | Programación CV. Se muestra solamente si el control y su API lo admiten |
+| ![](../menu_program.png "Button Program") | [Programación CV](#programador). Se muestra solamente si el control y su API lo admiten |
 | ![](../menu_menu.png "Button Menu") | En pantallas estrechas se puede mostrar la segunda parte del menú |
 | ![](../menu_settings.png "Button Settings") | [Opciones generales](#opciones-generales) |
 | ![](../menu_control.png "Button Control") | [Configuración de los controles](#configuración-de-controles) |

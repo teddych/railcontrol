@@ -19,10 +19,10 @@ When a Counter has reached its Maximum, respectively Minimum value, a Route gets
 Every Counter requires a unique name. If there is no name RailControl chooses a name for you and if the name is not unique it will be suffixed with a number to make it unique.
 
 ### Maximum
-The highest value the Counter may reach. Once the Maximum is reached, the reservation of a Route is blocked which tries to further increment the Counter. The range of value is positive including zero.
+The highest value the Counter may reach. Once the Maximum is reached, the reservation of a Route is blocked which tries to further increment the Counter. The range of value is positive including zero (0 to 255).
 
 ### Minimum
-The lowest value the Counter may reach. Once the Minimum is reached, the reservation of a Route is blocked which tries to further decrement the Counter. The range of value is negative including zero. 
+The lowest value the Counter may reach. Once the Minimum is reached, the reservation of a Route is blocked which tries to further decrement the Counter. The range of value is negative including zero (-255 to 0). 
 
 ## Position
 ![](counter_position_en.png)

@@ -1,7 +1,7 @@
 # Konfiguration der Gleise
 Im Hauptbildschirm kann man über das Icon ![](../menu_track.png) zur Konfiguration der Gleise gelangen.
 
-Auf dem Gleisbild sind die Gleise ein zentrales Element. Damit kann der Gleisplan der Modelleisenbahn nachgebildet werden. Gleichzeitig sind die Gleise für den Automatikbetrieb sehr wichtig, denn die Fahrstrassen starten oder enden immer an einem Gleis oder Signal.
+Auf dem Gleisbild sind die Gleise ein zentrales Element. Damit kann der Gleisplan der Modelleisenbahn nachgebildet werden. Gleichzeitig sind die Gleise für den Automatikbetrieb sehr wichtig, denn die Fahrstrassen starten oder enden immer an einem Gleis.
 
 ## Basisdaten
 ![](tracks_basics_de.png)

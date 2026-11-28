@@ -25,6 +25,9 @@ Se pueden configurar los desvíos de cruce doble con dos motores como dos desví
 ### Control
 Si hay más de un control configurado en RailControl, se tiene que seleccionar el control que controla el desvío. Si solamente hay un control configurado en RailControl, el campo de selección no está visible.
 
+### Nombre en el control
+Este campo solamente está visible si el control tiene su propia base de datos de accesorios (p. ej. ESU ECoS, Märklin CS1) y RailControl la ha leído. Aquí se puede seleccionar el desvío de la base de datos del control que se vincula con este desvío.
+
 ### Protocolo
 Si un control soporta más de un protocolo, se tiene que seleccionar el protocolo que controla el desvío. Si el control solamente soporta un protocolo, el campo de selección no está visible.
 
@@ -36,6 +39,9 @@ Después del procedimiento de conmutación se tienen que apagar los accesorios. 
 
 ### Invertido
 Cuando las conexiones del accesorio están conectadas al revés, RailControl puede invertirlas virtualmente.
+
+### Dirección de servidor Z21
+Este campo solamente está visible si el servidor Z21 está activado en railcontrol.conf (`z21server = true`). Con esta dirección los clientes Z21, como la app Z21 o la WLANmaus, conmutan el desvío. Puede ser distinta de la dirección digital. Si se introduce 0, se usa la dirección digital.
 
 ## Posición
 ![](switches_position_es.png)

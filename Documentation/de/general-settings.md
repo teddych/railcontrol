@@ -12,13 +12,15 @@ Es kann die Sprache eingestellt werden. Alle Texte werden in der eingestellten S
 ### Log Level
 Der Level mit dem Aktionen aufgezeichnet werden.
 
+aus: Es wird nichts aufgezeichnet.
+
 Fehler: Es werden nur schwerwiegende Fehler aufgezeichnet.
 
 Warnung: Es werden zusätzlich Warnungen aufgezeichnet, die eine ordentliche Ausführung von RailControl höchstwahrscheinlich verunmöglichen.
 
 Informationen: Es werden alle wichtigen Aktionen aufgezeichnet. Diese Einstellung ist empfohlen.
 
-Entkäfern: Es werden alle Aktionen aufgezeichnet. Insbesondere für die Fehlersuche ist diese Einstellung sinnvoll.
+Debug: Es werden alle Aktionen aufgezeichnet. Insbesondere für die Fehlersuche ist diese Einstellung sinnvoll.
 
 ## Start
 ### Initialisierung der Lokomotiven

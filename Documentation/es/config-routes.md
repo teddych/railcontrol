@@ -22,20 +22,43 @@ No se pueden operar los elementos registrados en las pestañas "Durante bloquear
 ## Durante bloquear
 ![](routes_atlock_es.png)
 
-Aquí se pueden registrar desvíos, semáforos, accesorios, vías y funciones de locomotoras.
+Aquí se pueden registrar desvíos, semáforos, accesorios, vías, funciones de locomotoras, la orientación de la locomotora, otros itinerarios, pausas, el booster y contadores.
 
 En modo manual, cuando la ruta se opera con un clic del ratón, los desvíos, semáforos y accesorios se operan según el estado registrado. Las vías y funciones de locomotoras no tienen efecto en modo manual.
 
 En modo automática, cuando el itinerario es operado por la locomotora, todos los elementos registrados en "Durante bloquear" están reservados. Entonces estos elementos no pueden usarse por modo manual ni por otros trenes en modo automática. Después se opera el estado registrado de todos los elementos. Cuando la locomotora ha alcanzado la vía de destino, todos los elementos se liberan y pueden ser usados por otros itinerarios u operados manualmente.
 
+Los elementos se ejecutan en el orden de la lista. El orden se puede cambiar con los botones de flecha. Están disponibles los siguientes elementos:
+
+Desvío, Semáforo: El desvío o el semáforo se pone en el estado seleccionado.
+
+Accesorio: El accesorio se enciende o se apaga.
+
+Vía: La vía se reserva para el tren con la orientación seleccionada.
+
+Itinerario: El itinerario seleccionado también se ejecuta.
+
+Locomotora: La función seleccionada de la locomotora se enciende o se apaga, o se enciende durante 0.5s, 1s, 1.5s o 2s. En lugar de un número de función se puede seleccionar un símbolo de función. Entonces se usa la función con este símbolo.
+
+Orientación: La orientación de la locomotora se pone a la izquierda o a la derecha, o se cambia.
+
+Pausa: RailControl espera el tiempo introducido (0.1s a 60s) antes de ejecutar el próximo elemento.
+
+Booster: El booster se enciende o se apaga.
+
+Contador: El contador se aumenta o se reduce. Los contadores solamente están disponibles en la pestaña "Durante bloquear".
+
 ## Durante liberar
 ![](routes_atunlock_es.png)
 
-Aquí se pueden registrar desvíos, semáforos, accesorios, vías y funciones de locomotoras.
+Aquí se pueden registrar los mismos elementos que en la pestaña "Durante bloquear", excepto los contadores.
 
 En modo manual, cuando el itinerario se opera con un clic del ratón, estos elementos no se tienen en cuenta.
 
 En modo automática, cuando el itinerario es operado por la locomotora y el tren ha alcanzado la vía de destino, todos los elementos registrados se operan al estado registrado.
+
+## Condiciones
+Aquí se pueden registrar desvíos, semáforos, accesorios y retroseñales con un estado. El itinerario solamente se puede ejecutar si todos los elementos tienen el estado registrado, por ejemplo si una retroseñal está libre o si un desvío está en posición recta. Si no hay ninguna condición registrada, el itinerario siempre se puede ejecutar.
 
 ## Posición
 ![](routes_position_es.png)
@@ -71,14 +94,23 @@ Un tren en modo automático termina su viaje en una vía de destino. También se
 ### Velocidad
 La velocidad que usa un tren para circular por el itinerario. Si un desvío está en estado desviado, el tren puede usar una velocidad reducida.
 
+### Itinerario siguiente
+Define cómo continúa el tren cuando ha alcanzado la vía de destino:
+
+ninguno: El tren se detiene en la vía de destino y se pone en modo manual.
+
+Selecciona automáticamente: RailControl busca un itinerario adecuado desde la vía de destino.
+
+Un itinerario: El tren continúa por este itinerario, si se puede reservar.
+
 ### Reducir velocidad a
-Si el tren alcanza esta retroseñal, la velocidad del tren se reduce si no hay preparado un itinerario siguiente. La selección de esta retroseñal es opcional.
+Si el tren alcanza esta retroseñal, la velocidad del tren se reduce si no hay preparado un itinerario siguiente. La selección de esta retroseñal es opcional. Junto a la retroseñal se puede introducir un retardo (0s a 60s). Entonces la velocidad se reduce solamente después de este retardo.
 
 ### Velocidad a rastras a
-Si el tren alcanza esta retroseñal, la velocidad del tren se reduce a la velocidad a rastras si no hay preparado un itinerario siguiente. La selección de esta retroseñal es opcional.
+Si el tren alcanza esta retroseñal, la velocidad del tren se reduce a la velocidad a rastras si no hay preparado un itinerario siguiente. La selección de esta retroseñal es opcional. También aquí se puede introducir un retardo.
 
 ### Parar a
-Si el tren alcanza esta retroseñal, el tren se detiene si no hay preparado un itinerario siguiente. La selección de esta retroseñal es obligatoria.
+Si el tren alcanza esta retroseñal, el tren se detiene si no hay preparado un itinerario siguiente. La selección de esta retroseñal es obligatoria. También aquí se puede introducir un retardo.
 
 ### Pasar a
 Si el tren alcanza esta retroseñal, RailControl apaga la corriente eléctrica si no hay preparado un itinerario siguiente. Esta retroseñal es un instrumento adicional para prevenir accidentes si un tren no se detiene en el lugar deseado. La selección de esta retroseñal es opcional.
@@ -91,10 +123,10 @@ Ningún tren push-pull: Los trenes push-pull no tienen permitido usar este itine
 Solamente trenes push-pull: Solamente los trenes push-pull tienen permitido usar este itinerario.
 
 ### Tipos de propulsiones permitidos
-Se pueden definir restricciones sobre qué trenes pueden usar un itinerario. Por ejemplo, un tren eléctrico no puede entrar en una vía no electrificada, o un tren de vapor no puede entrar en una vía subterránea.
+Se pueden definir restricciones sobre qué trenes pueden usar un itinerario. Por ejemplo, un tren eléctrico no puede entrar en una vía no electrificada, o un tren de vapor no puede entrar en una vía subterránea. Se pueden seleccionar varias propulsiones (todas, vapor, diésel, gas, eléctrico, hidrógeno, acumulador, otra propulsión).
 
 ### Tipos de trenes permitidos
-Se pueden definir restricciones sobre qué trenes pueden usar un itinerario. Por ejemplo, un tren de pasajeros debe ir a la estación de pasajeros y un tren de carga debe ir a la estación de carga.
+Se pueden definir restricciones sobre qué trenes pueden usar un itinerario. Por ejemplo, un tren de pasajeros debe ir a la estación de pasajeros y un tren de carga debe ir a la estación de carga. Se pueden seleccionar varios tipos de trenes. "Todos los trenes de pasajeros" y "Todos los trenes de carga" incluyen todos los tipos de trenes de pasajeros y de carga respectivamente.
 
 ### Longitud de tren mínima
 La longitud mínima que un tren debe tener para usar este itinerario. La longitud del tren puede registrarse en las opciones de las locomotoras.

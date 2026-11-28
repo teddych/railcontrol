@@ -25,6 +25,9 @@ Doppelkreuzungsweichen mit zwei Antrieben sind in RailControl als zwei einzelne 
 ### Zentrale
 Sind mehrere Zentralen an RailControl konfiguriert, so muss die Zentrale ausgewählt werden, mit der die Weiche geschaltet werden soll. Ist nur eine Zentrale konfiguriert so wird das Auswahlfeld nicht angezeigt.
 
+### Name in der Datenbank der Zentrale
+Dieses Feld wird nur angezeigt, wenn die Zentrale eine eigene Zubehör-Datenbank hat (z.B. ESU ECoS, Märklin CS1) und RailControl diese eingelesen hat. Hier kann die Weiche aus der Datenbank der Zentrale ausgewählt werden, die mit dieser Weiche verknüpft werden soll.
+
 ### Protokoll
 Unterstützt eine Zentrale mehr als ein Digital-Protokoll, so muss das Protokoll ausgewählt werden, mit der die Weiche geschaltet werden soll. Unterstützt die Zentrale nur ein Protokoll, so wird das Auswahlfeld nicht angezeigt.
 
@@ -36,6 +39,9 @@ Alle Magnetartikel müssen nach dem eigentlichen Schaltvorgang wieder ausgeschal
 
 ### Invertiert
 Wenn die Weichenanschlüsse am Decoder vertauscht angeschlossen sind können die Anschlüsse in RailControl virtuell zurückgetauscht werden.
+
+### Z21 Server Adresse
+Dieses Feld wird nur angezeigt, wenn der Z21 Server in railcontrol.conf aktiviert ist (`z21server = true`). Mit dieser Adresse schalten Z21 Clients wie die Z21 App oder die WLANmaus die Weiche. Sie kann von der Digital-Adresse abweichen. Wird 0 eingegeben, so wird die Digital-Adresse verwendet.
 
 ## Position
 ![](switches_position_de.png)

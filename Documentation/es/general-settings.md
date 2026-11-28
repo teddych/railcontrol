@@ -12,11 +12,13 @@ Se puede seleccionar el idioma. Todos los textos se muestran en este idioma.
 ### Nivel de registro
 El nivel de registro que RailControl escribe acciones.
 
+apagado: No se registra nada.
+
 Errores: Sólo se registran errores graves.
 
 Advertencias: También se registran advertencias que probablemente impidan una ejecución correcta de RailControl.
 
-Informaciones: Se registran todas las acciones importantes. Esta opción está recomendada.
+Información: Se registran todas las acciones importantes. Esta opción está recomendada.
 
 Depurar: Se registran todas las acciones. Esta opción es especialmente útil para la búsqueda de errores.
 
@@ -42,7 +44,7 @@ RailControl puede apagar la corriente y bloquear una vía, si una retroseñal es
 Después del procedimiento de conmutación se tienen que apagar los accesorios. Para accesorios nuevos suelen bastar 100ms. Accesorios más viejos o lentos a veces necesitan 250ms. Algunos controles apagan los accesorios automáticamente con un valor que se puede configurar directamente en el control. En este caso se puede configurar 0ms aquí.
 
 ### Conmutar accesorios
-si en posición incorrecta: RailControl sólo envía una orden de conmutación al control si el accesorio está en la posición incorrecta.
+si está en la posición incorrecta: RailControl sólo envía una orden de conmutación al control si el accesorio está en la posición incorrecta.
 
 siempre: RailControl siempre envía una orden de conmutación al control, independientemente de la posición del accesorio.
 
@@ -51,6 +53,8 @@ siempre: RailControl siempre envía una orden de conmutación al control, indepe
 En el modo automático RailControl tiene que elegir qué itinerario usar. Hay diferentes conceptos disponibles. Los itinerarios en uso nunca se eligen.
 
 No importa: Se elige un itinerario cualquiera. Normalmente siempre se elige el mismo itinerario.
+
+Aleatorio: El itinerario se elige al azar.
 
 Vía más corta: Se elige el itinerario con la vía de destino más corta.
 

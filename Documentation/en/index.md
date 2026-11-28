@@ -48,7 +48,7 @@ These are the functions from left to right:
 | ![](../menu_signalred.png "Button Signal Red") | Stopping all trains in automode at the next signal / at end of street |
 | ![](../menu_signalgreen.png "Button Signal Green") | Putting all trains into automode |
 | ![](../menu_fullscreen.png "Button Full Screen") | Show RailControl in full screen. |
-| ![](../menu_program.png "Button Program") | CV-Programming. Is only displayed when the control and its API support it. |
+| ![](../menu_program.png "Button Program") | [CV-Programming](#programmer). Is only displayed when the control and its API support it. |
 | ![](../menu_menu.png "Button Menu") | On narrow screens the second part of the menu can be made visible. |
 | ![](../menu_settings.png "Button Settings") | [General Settings](#general-settings) |
 | ![](../menu_control.png "Button Control") | [Configuration of controls](#configuration-of-controls) |

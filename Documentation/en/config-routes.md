@@ -23,20 +23,43 @@ The elements registered in the tabs "At lock" and "At unlock" must not be operat
 ## At lock
 ![](routes_atlock_en.png)
 
-Here can be added switches, signals, accessories, tracks and loco functions.
+Here can be added switches, signals, accessories, tracks, loco functions, the orientation of the locomotive, other routes, pauses, the booster and counters.
 
 In manual operation, when a route is operated with a mouse click, switches, signals and accessories will be operated according the entered state. Tracks and loco functions have no effect in manual operation.
 
 In automatic operation, when a route is operated by a locomotive, all elements will be reserved that are listed in tab "At lock". From then on all these elements can not be claimed by another route and the elements can not be operated manually any more. Then all elements are set to the state entered. When the locomotive has reached its destination track all elements are released and can be claimed by another route and can be operated manually again.
 
+The elements are executed in the listed order. The order can be changed with the arrow buttons. The following elements are available:
+
+Switch, Signal: The switch or signal is set to the selected state.
+
+Accessory: The accessory is turned on or off.
+
+Track: The track is reserved for the train with the selected orientation.
+
+Route: The selected route is executed too.
+
+Locomotive: The selected function of the locomotive is turned on or off or turned on for 0.5s, 1s, 1.5s or 2s. Instead of a function number a function symbol can be selected. Then the function with this symbol is used.
+
+Orientation: The orientation of the locomotive is set to left or right or it is changed.
+
+Pause: RailControl waits the entered time (0.1s to 60s) before the next element is executed.
+
+Booster: The booster is turned on or off.
+
+Counter: The counter is incremented or decremented. Counters are only available in tab "At lock".
+
 ## At unlock
 ![](routes_atunlock_en.png)
 
-Here can be added switches, signals, accessories, tracks and loco functions.
+Here can be added the same elements as in tab "At lock" except counters.
 
 In manual operation, when a route is operated with a mouse click, these elements are not considered.
 
 In automatic operation, when a route is operated by a locomotive and the locomotive has reached its destination track, all the entered elements will be operated according to the state entered.
+
+## Conditions
+Here can be added switches, signals, accessories and feedbacks with a state. The route can only be executed if all elements have the entered state, for example if a feedback is free or if a switch is in straight position. If no condition is entered the route can always be executed.
 
 ## Position
 ![](routes_position_en.png)
@@ -72,30 +95,39 @@ A train ends an automatic run always in a destination track, which must be selec
 ### Speed
 The speed that the train uses to run on this route. I.e. if there are switches in turnout position that have to be used, a train can run with reduced speed on the route.
 
-### Reduce speed at
-If the train reaches this feedback, the speed is reduced, if there is not already prepared a following route. The selection of this feedback is optional.
+### Follow up route
+Defines how the train continues when it has reached the destination track:
 
-### Creep speed at
-If the train reaches this feedback, the speed is set to creep speed, if there is not already prepared a following route. The selection of this feedback is optional.
+none: The train stops on the destination track and is set to manual mode.
+
+Select automatically: RailControl searches for a suitable route from the destination track.
+
+A route: The train continues on this route, if it can be reserved.
+
+### Reduce speed at
+If the train reaches this feedback, the speed is reduced, if there is not already prepared a following route. The selection of this feedback is optional. Next to the feedback a delay (0s to 60s) can be entered. Then the speed is reduced only after this delay.
+
+### Creep at
+If the train reaches this feedback, the speed is set to creep speed, if there is not already prepared a following route. The selection of this feedback is optional. Next to the feedback a delay can be entered as well.
 
 ### Stop at
-If the train reaches this feedback, the train is stopped, if there is not already prepared a following route. The selection of this feedback is mandatory.
+If the train reaches this feedback, the train is stopped, if there is not already prepared a following route. The selection of this feedback is mandatory. Next to the feedback a delay can be entered as well.
 
 ### Overrun at
 If the train reaches this feedback, RailControl turns off the electric current, if there is not already prepared a following route. The selection of this feedback is mandatory. This feedback is an additional instrument to prevent accidents if a train does not stop at the desired position. The selection of this feedback is optional.
 
-### Allowed pus-pull trains
+### Allowed push-pull trains
 All trains: All trains can use this route.
 
 No push-pull trains: Only push-pull trains are not allowed to use this route.
 
 Push-pull trains only: Only push-pull trains are allowed to use this route.
 
-### Allowed propulsion
-With this selection can be made restrictions which trains can run on a route or not. For example an electric train must not run on a line that is not electrified or a steam locomotive must not enter an underground track.
+### Allowed propulsions
+With this selection can be made restrictions which trains can run on a route or not. For example an electric train must not run on a line that is not electrified or a steam locomotive must not enter an underground track. Several propulsions can be selected (all, steam, diesel, gas, electric, hydrogen, accu, other propulsion).
 
 ### Allowed train types
-With this selection can be made restrictions which train types can run on a route or not. For example passenger trains should enter a passenger station and a cargo train should run to the cargo station.
+With this selection can be made restrictions which train types can run on a route or not. For example passenger trains should enter a passenger station and a cargo train should run to the cargo station. Several train types can be selected. "All passenger trains" and "All cargo trains" include all passenger respectively cargo train types.
 
 ### Minimal train length
 The minimal train length a train must have to use this route. The train length can be entered in locomotive settings.

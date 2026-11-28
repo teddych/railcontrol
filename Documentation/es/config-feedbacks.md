@@ -12,6 +12,12 @@ Cada retroseñal necesita un nombre inequívoco. Si el nombre no está indicado,
 ### Control
 Si hay más de un control configurado en RailControl, se tiene que seleccionar el control que controla la retroseñal. Si solamente hay un control configurado en RailControl, el campo de selección no está visible.
 
+### Nombre en el control
+Este campo solamente está visible si el control tiene su propia base de datos de retroseñales y RailControl la ha leído. Aquí se puede seleccionar la retroseñal de la base de datos del control que se vincula con esta retroseñal.
+
+### Dispositivo y Bus
+Estos campos solamente están visibles si el control soporta varios dispositivos y buses de retroseñales (Märklin CS2/CS3 con LinkS88). Se tienen que introducir el número del dispositivo y el número del bus (0 a 3) al que está conectada la retroseñal.
+
 ### Contacto
 El número del contacto físico. La mayoría de los controles empiezan a numerar con uno. Algunos controles usan algoritmos complicados para los números de los contactos. Consulte la documentación del control y/o de las retroseñales.
 
@@ -19,6 +25,12 @@ Cuando no está claro qué contacto físico tiene qué número, se puede activar
 
 ### Invertido
 Se puede invertir la lógica de las retroseñales. Normalmente una retroseñal cerrada se interpreta como activa. Si una retroseñal abierta debe interpretarse como activa, se puede invertir aquí.
+
+### Tipo
+El tipo define el símbolo que se muestra en el diagrama de vías: predeterminado muestra solamente la retroseñal, recto muestra la retroseñal sobre una vía recta y curvo muestra la retroseñal sobre una vía curva.
+
+### Ejecutar itinerario
+Si se selecciona un itinerario aquí, RailControl ejecuta este itinerario cada vez que se ocupa la retroseñal. Si la retroseñal está asociada a una vía, el itinerario se ejecuta para la locomotora que está en esa vía.
 
 ## Posición
 ![](feedback_position_es.png)

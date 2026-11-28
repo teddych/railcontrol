@@ -7,8 +7,37 @@ TODO FEHLENDES BILD (Auf railcontrol.org ist die Weichenkonfig, was falsch schei
 ### Name
 Jeder Zubehörartikel benötigt einen eindeutigen Namen. Wird kein eindeutiger Name vergeben, so wird ein eindeutiger Name gewählt oder der Name wird mit einer Nummer ergänzt um ihn eindeutig zu machen.
 
+### Typ
+Der Typ bestimmt das Symbol, das im Gleisbild angezeigt wird. Auf das Schaltverhalten hat er keinen Einfluss:
+
+standard: Ein Quadrat.
+
+gerade: Ein Quadrat auf einem geraden Gleis.
+
+gebogen: Ein Quadrat auf einem gebogenen Gleis.
+
+Entkuppler: Ein Entkuppler auf einem geraden Gleis.
+
+Licht: Eine Lampe.
+
+Licht in Haus: Ein Haus mit einer Lampe.
+
+Strassenlaterne: Eine Strassenlaterne.
+
+### Anschluss
+ein-ein: Jeder Decoder hat einen roten und einen grünen Anschluss. Beim Anklicken des Zubehörartikels wird der eine oder der andere Anschluss aktiviert und nach der Schaltzeit wieder deaktiviert.
+
+beim Drücken: Beim Anklicken des Zubehörartikels wird der ausgewählte Anschluss aktiviert und beim Loslassen der Maustaste wieder deaktiviert.
+
+ein-aus: Beim Anklicken des Zubehörartikels wird der ausgewählte Anschluss aktiviert und beim zweiten Anklicken wieder deaktiviert. Einige Zentralen und Decoder können diesen Modus nicht verarbeiten, insbesondere Z21, EcOS und DCC-EX.
+
+Bei beim Drücken und ein-aus muss neben der Adresse der Anschluss (rot oder grün) ausgewählt werden.
+
 ### Zentrale
 Sind mehrere Zentralen an RailControl konfiguriert, so muss die Zentrale ausgewählt werden, mit der die Weiche geschaltet werden soll. Ist nur eine Zentrale konfiguriert so wird das Auswahlfeld nicht angezeigt.
+
+### Name in der Datenbank der Zentrale
+Dieses Feld wird nur angezeigt, wenn die Zentrale eine eigene Zubehör-Datenbank hat (z.B. ESU ECoS, Märklin CS1) und RailControl diese eingelesen hat. Hier kann der Zubehörartikel aus der Datenbank der Zentrale ausgewählt werden, der mit diesem Zubehörartikel verknüpft werden soll.
 
 ### Protokoll
 Unterstützt eine Zentrale mehr als ein Digital-Protokoll, so muss das Protokoll ausgewählt werden, mit der die Weiche geschaltet werden soll. Unterstützt die Zentrale nur ein Protokoll, so wird das Auswahlfeld nicht angezeigt.
@@ -21,6 +50,9 @@ Alle Magnetartikel müssen nach dem eigentlichen Schaltvorgang wieder ausgeschal
 
 ### Invertiert
 Wenn die Weichenanschlüsse am Decoder vertauscht angeschlossen sind können die Anschlüsse in RailControl virtuell zurückgetauscht werden.
+
+### Z21 Server Adresse
+Dieses Feld wird nur angezeigt, wenn der Z21 Server in railcontrol.conf aktiviert ist (`z21server = true`). Mit dieser Adresse schalten Z21 Clients wie die Z21 App oder die WLANmaus den Zubehörartikel. Sie kann von der Digital-Adresse abweichen. Wird 0 eingegeben, so wird die Digital-Adresse verwendet.
 
 ## Position
 TODO FEHLENDES BILD (Auf railcontrol.org ist die Weichenpositionierung, was falsch scheint)

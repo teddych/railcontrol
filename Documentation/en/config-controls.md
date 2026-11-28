@@ -9,15 +9,26 @@ At the bottom there is a button named "New" to add a new control to the configur
 
 Usually there is only one control per model railway layout. For bigger layouts it can make sense to use more then one control, so there is one control for the locomotives, one for the accessories and one for the feedbacks.
 
+## Data of a control
+
+### Name
+Each control needs an unambiguous name.
+
+### Type
+The type of the control. Depending on the selected type the fields needed for the connection are shown (e.g. IP address, serial port or feedback interval). The details are described in the chapters of the controls.
+
+## Supported controls
 Actually RailControl supports the following controls:
 
 * Arduino 	DCC-EX (formerly DCC++EX formerly DCC++)
 * CAN-Digital-Bahn 	[CC-Schnitte 2.1](#cc-schnitte)
-* Digikejis 	DR5000
-* ESU 	ECoS/Central Station Reloaded
+* Digikeijs 	DR5000
+* ESU 	ECoS/Central Station Reloaded (beta)
 * Fleischmann 	[Twin-Center](#fleischmann-twin-center)
 * LDT 	[HSI-88 RS232](#hsi-88-rs232)
 * KM-1 	System Control 7
+* LokStoreDigital 	LoDi-Rektor (beta)
+* Märklin 	Central Station 1 (beta)
 * Märklin 	[Central Station 2/3 with TCP (new)](#märklin-central-station-23-cs23-with-tcp-new)
 * Märklin 	[Central Station 2/3 with UDP (old)](#märklin-central-station-23-cs23-with-udp-old)
 * Märklin 	[Interface 6050/6051](#märklin-interface-60506051)
@@ -30,4 +41,5 @@ Actually RailControl supports the following controls:
 * Uhlenbrock 	Adapter 63820
 * Uhlenbrock 	[Intellibox](#uhlenbrock-intellibox)
 * Uhlenbrock 	Intellibox II
+* Virtual Command Station: A virtual control without hardware to test RailControl.
 

@@ -12,32 +12,43 @@ The Name of the locomotive.
 ### Control
 If more than one control is configured by RailControl, the control that controls the locomotive has to be selected. Otherwise the selection is not shown at all.
 
+### Name in control's database
+This field is only visible if the control has its own database of locomotives (e.g. Märklin CS2/CS3, ESU EcOS) and RailControl has read it. The locomotive of the control's database can be selected here to link it with this locomotive.
+
 ### Protocol
 If the control supports more than one digital protocol, the protocol that is used by de locomotive has to be selected.
 
 ### Address
 The digital address that is used by de locomotive has to be entered.
 
+### Z21 Server Address
+This field is only visible if the Z21 server is enabled in railcontrol.conf (`z21server = true`). Z21 clients like the Z21 app or the WLANmaus control the locomotive with this address. It can differ from the digital address. If 0 is entered, the digital address is used.
+
 ### Train Length
 The length of the train in cm. This is used for the automatic operation to decide if a train can enter a route or a destination track.
 
 ### Propulsion
-The propulsion of the train. This is used for the automatic operation to decide if a train can enter a route.
+The propulsion of the train. This is used for the automatic operation to decide if a train can enter a route. Possible values are: unknown propulsion, steam, diesel, gas, electric, hydrogen, accu and other propulsion.
 
 ### Train type
-The type of the train. This is used for the automatic operation to decide if a train can enter a route.
+The type of the train. This is used for the automatic operation to decide if a train can enter a route. Possible values are: unknown train type, international and national high speed train, international and national long distance train, international and national night train, long distance fast local train, fast local train, local train, suburban train, underground, historic train, extra train, passenger train with cargo, long distance cargo train, local cargo train, cargo block train/unit train, tractor cargo train, express cargo train, cargo train with passenger, rescue train, construction train, empty train, locomotive train, cleaning train and other train type.
+
+### Image
+An image of the locomotive can be uploaded here. It is shown in the control area of the locomotive. RailControl scales the image with ImageMagick. If ImageMagick is not installed, the image is saved unscaled.
 
 ## Functions
 ![](locomotives_functions_en.png)
 
-Depending of the decoder there can be assigned up to 32 functions to a locomotive. The counting starts always at zero.
+Depending on the decoder up to 32 functions can be assigned to a locomotive. The counting always starts at zero.
 
 ### Type
-RailControl knows two different function types: Permanent function and moment function.
+RailControl knows the following function types: Deactivated, permanent function and moment function.
+
+A deactivated function is not used and not shown.
 
 The permanent function can be turned on with one click and can be turned off again with a second click. For lights, running noise, shunting mode and other actions with a long duration this should be selected.
 
-The moment function is activ while pressing the mouse only. This can be used for short actions like horns, uncoupling, voice announcements or a crane controls.
+The moment function is active while pressing the mouse only. This can be used for short actions like horns, uncoupling, voice announcements or a crane controls.
 
 ### Symbol
 RailControl offers to select one of many symbols on the button.
@@ -49,7 +60,7 @@ RailControl offers to select one of many symbols on the button.
 A push-pull train can run in both directions. In automode RailControl can change the running direction of a push-pull train. If push-pull train is not selected, RailControl will only try to continue the journey of the train in the same running direction.
 
 ### Maximum speed
-The maximum speed of the train can entered here. This is important for manual operation. The setting here does not have an effect if the speed is set at the control.Betrieb, jedoch nicht wenn die Geschwindigkeit von der Zentrale aus schneller gestellt wird.
+The maximum speed of the train can be entered here. This is important for manual operation. The setting here does not have an effect if the speed is set at the control.
 
 ### Travel speed
 This speed is used by RailControl for normal operation in automode.

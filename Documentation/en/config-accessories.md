@@ -6,9 +6,38 @@ TODO FIGURE (Figure on railcontrol.org seems false, as it shows a switch configu
 
 ### Name
 Every accessory requires a unique name. If there is no name RailControl chooses a name for you and if the name is not unique it will be prefixed with a number to make it unique.
+
+### Type
+The type defines the symbol that is shown on the track diagram. It has no influence on the switching behaviour:
+
+default: A square.
+
+straight: A square on a straight track.
+
+turn: A square on a curved track.
+
+decoupler: A decoupler on a straight track.
+
+light: A lamp.
+
+light in house: A house with a lamp.
+
+street light: A street light.
+
+### Connection
+on-on: Each decoder has a red and a green port. While clicking on the accessory, one or the other of the ports is activated and deactivated again after the duration.
+
+on push: While clicking on the accessory, the selected port is activated and while releasing the mouse button the port is deactivated again.
+
+on-off: While clicking on the accessory, the selected port is activated and while clicking the second time it is deactivated again. Some controls and some decoders can not handle this mode, especially Z21, EcOS and DCC-EX.
+
+For on push and on-off the port (red or green) has to be selected next to the address.
  
 ### Control
 If more than one control is configured by RailControl, the control that controls the accessory has to be selected. Otherwise the selection is not shown at all. If there is only one control configured the field is not visible.
+
+### Name in control's database
+This field is only visible if the control has its own database of accessories (e.g. ESU ECoS, Märklin CS1) and RailControl has read it. The accessory of the control's database can be selected here to link it with this accessory.
 
 ### Protocol
 If the control supports more than one digital protocol, the protocol that is used by the accessory has to be selected. If the control only supports one protocol the field is not visible.
@@ -21,6 +50,9 @@ The accessories have to be turned on and after the effective switching turned of
 
 ### Inverted
 If an accessory is connected inverted to the decoder, RailControl can invert them virtually again.
+
+### Z21 Server Address
+This field is only visible if the Z21 server is enabled in railcontrol.conf (`z21server = true`). Z21 clients like the Z21 app or the WLANmaus switch the accessory with this address. It can differ from the digital address. If 0 is entered, the digital address is used.
 
 ## Position
 TODO FIGURE (Figure on railcontrol.org seems false, as it shows a switch postion)

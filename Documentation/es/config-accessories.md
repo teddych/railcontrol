@@ -8,8 +8,37 @@ TODO FALTA IMAGEN CORRECTA (la imagen parece ser de la configuración de desvío
 ### Nombre
 Cada accesorio necesita un nombre inequívoco. Si el nombre no está indicado, RailControl crea un nombre. Si el nombre ya existe, RailControl añade un número al nombre para hacerlo inequívoco.
 
+### Tipo
+El tipo define el símbolo que se muestra en el diagrama de vías. No influye en el modo de conmutación:
+
+predeterminado: Un cuadrado.
+
+recto: Un cuadrado sobre una vía recta.
+
+curvo: Un cuadrado sobre una vía curva.
+
+desacoplador: Un desacoplador sobre una vía recta.
+
+luz: Una lámpara.
+
+luz en casa: Una casa con una lámpara.
+
+farola: Una farola.
+
+### Conexión
+on-on: Cada decodificador tiene un puerto rojo y otro verde. Al hacer clic en el accesorio, se activa uno u otro de los puertos y se desactiva de nuevo después de la duración de conmutación.
+
+al pulsar: Al hacer clic en el accesorio, se activa el puerto seleccionado y al soltar el botón del ratón se desactiva de nuevo.
+
+on-off: Al hacer clic en el accesorio, se activa el puerto seleccionado y al hacer clic por segunda vez se desactiva de nuevo. Algunos controles y decodificadores no pueden manejar este modo, especialmente Z21, EcOS y DCC-EX.
+
+Con al pulsar y on-off se tiene que seleccionar el puerto (rojo o verde) junto a la dirección.
+
 ### Control
 Si hay más de un control configurado en RailControl, se tiene que seleccionar el control que controla el accesorio. Si solamente hay un control configurado en RailControl, el campo de selección no está visible.
+
+### Nombre en el control
+Este campo solamente está visible si el control tiene su propia base de datos de accesorios (p. ej. ESU ECoS, Märklin CS1) y RailControl la ha leído. Aquí se puede seleccionar el accesorio de la base de datos del control que se vincula con este accesorio.
 
 ### Protocolo
 Si un control soporta más de un protocolo, se tiene que seleccionar el protocolo que controla el accesorio. Si el control solamente soporta un protocolo, el campo de selección no está visible.
@@ -22,6 +51,9 @@ Después del procedimiento de conmutación se tienen que apagar los accesorios e
 
 ### Invertido
 Cuando las conexiones del accesorio están conectadas al revés en el decodificador, RailControl puede invertirlas virtualmente.
+
+### Dirección de servidor Z21
+Este campo solamente está visible si el servidor Z21 está activado en railcontrol.conf (`z21server = true`). Con esta dirección los clientes Z21, como la app Z21 o la WLANmaus, conmutan el accesorio. Puede ser distinta de la dirección digital. Si se introduce 0, se usa la dirección digital.
 
 ## Posición
 TODO FALTA IMAGEN CORRECTA (la imagen parece ser de la posición de desvíos)

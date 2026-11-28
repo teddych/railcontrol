@@ -13,7 +13,7 @@ Obsolete. Is only shown if this signal is configured as start or target in a rou
 Please replace this signal in the route by a track and associate this signal to this track (if needed).
 
 ### Type
-RailControl knows different signal types (more are planned):
+RailControl knows the following signal types:
 
 Simple left: It is a simple signal that only has the two aspects "stop" and "clear". It is located on the left side of the track.
 
@@ -21,9 +21,17 @@ Simple right: It is a simple signal that only has the two aspects "stop" and "cl
 
 Swiss dwarf: The dwarf signal from Switzerland has the aspects "stop", "clear" and "caution". See also: [Swiss railway signaling](https://en.wikipedia.org/wiki/Swiss_railway_signalling).
 
-Swiss L main: The main L signal from Switzerland has the aspects "stop", "clear", "40 km/h", "60 km/h", "90 km/h" y "short clear". See also: [Swiss railway signaling](https://en.wikipedia.org/wiki/Swiss_railway_signalling).
+Swiss L main: The main L signal from Switzerland has the aspects "stop", "clear", "40 km/h", "60 km/h", "90 km/h" and "short clear". See also: [Swiss railway signaling](https://en.wikipedia.org/wiki/Swiss_railway_signalling).
 
-German Ks: The Ks signal from German has the aspects "stop", "clear", "shunting, "caution", "dark" and "stop expected".
+Swiss L distant: The distant L signal from Switzerland announces the aspect of the following main signal. It has the aspects "stop expected", "clear expected", "40 km/h expected", "60 km/h expected" and "90 km/h expected".
+
+Swiss N main: The main N signal from Switzerland has the aspects "stop", "clear" and the speeds from "40 km/h" to "120 km/h" in steps of 10 km/h. Additionally it announces the aspect of the following signal with the aspects "stop expected" and "40 km/h expected" to "120 km/h expected".
+
+German Ks: The Ks signal from Germany has the aspects "stop", "clear", "stop expected", "shunting", "caution Zs 7" and "dark".
+
+German H/V main: The H/V main signal from Germany has the aspects "stop", "clear", "slow" and "shunting".
+
+German block: The block signal from Germany only has the two aspects "stop" and "clear".
 
 ### Length
 Obsolete. Is only shown if this signal is configured as start or target in a route. Will be removed in future versions.
@@ -32,6 +40,9 @@ Please replace this signal in the route by a track and associate this signal to 
 
 ### Control
 If more than one control is configured by RailControl, the control that controls the switch has to be selected. Otherwise the selection is not shown at all. If there is only one control configured the field is not visible.
+
+### Name in control's database
+This field is only visible if the control has its own database of accessories (e.g. ESU ECoS, Märklin CS1) and RailControl has read it. The signal of the control's database can be selected here to link it with this signal.
 
 ### Protocol
 If the control supports more than one digital protocol, the protocol that is used by de signal has to be selected. If the control only supports one protocol the field is not visible.
@@ -44,6 +55,9 @@ The accessories have to be turned on and after the effective switching turned of
 
 ### Inverted
 If a signal is connected inverted to the decoder, RailControl can invert this virtually again.
+
+### Z21 Server Address
+This field is only visible if the Z21 server is enabled in railcontrol.conf (`z21server = true`). Z21 clients like the Z21 app or the WLANmaus switch the signal with this address. It can differ from the baseaddress. If 0 is entered, the baseaddress is used.
 
 ## Addresses
 ![](signals_addresses_en.png)

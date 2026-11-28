@@ -394,6 +394,7 @@ set(DOC_DE
 	Documentation/de/index.md
 	Documentation/de/startup-arguments.md
 	Documentation/de/general-settings.md
+	Documentation/de/programmer.md
 	Documentation/de/config-controls.md
 	Documentation/de/control-cc-schnitte.md
 	Documentation/de/control-twincenter.md
@@ -467,6 +468,7 @@ set(DOC_EN
 	Documentation/en/index.md
 	Documentation/en/startup-arguments.md
 	Documentation/en/general-settings.md
+	Documentation/en/programmer.md
 	Documentation/en/config-controls.md
 	Documentation/en/control-cc-schnitte.md
 	Documentation/en/control-twincenter.md
@@ -537,6 +539,7 @@ set(DOC_ES
 	Documentation/es/index.md
 	Documentation/es/startup-arguments.md
 	Documentation/es/general-settings.md
+	Documentation/es/programmer.md
 	Documentation/es/config-controls.md
 	Documentation/es/control-cc-schnitte.md
 	Documentation/es/control-twincenter.md

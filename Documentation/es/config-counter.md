@@ -17,10 +17,10 @@ Cuando un contador ha alcanzado su valor máximo o mínimo, la reserva del itine
 El nombre del contador es una identificación inequívoca. Si no se indica un nombre inequívoco, RailControl crea uno o añade un número al nombre para hacerlo inequívoco.
 
 ### Máximo
-El valor más alto que puede alcanzar el contador. Si se alcanza este valor máximo, se bloquea la reserva del itinerario que quiera aumentar más el contador. El rango de valores es positivo, incluyendo cero.
+El valor más alto que puede alcanzar el contador. Si se alcanza este valor máximo, se bloquea la reserva del itinerario que quiera aumentar más el contador. El rango de valores es positivo, incluyendo cero (0 a 255).
 
 ### Mínimo
-El valor más bajo que puede alcanzar el contador. Si se alcanza este valor mínimo, se bloquea la reserva del itinerario que quiera reducir más el contador. El rango de valores es negativo, incluyendo cero.
+El valor más bajo que puede alcanzar el contador. Si se alcanza este valor mínimo, se bloquea la reserva del itinerario que quiera reducir más el contador. El rango de valores es negativo, incluyendo cero (-255 a 0).
 
 ## Posición
 ![](counter_position_es.png)

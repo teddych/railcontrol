@@ -12,11 +12,8 @@ Obsoleto. Solamente se muestra si ya hay semáforos configurados como inicio o d
 
 Por favor, reemplaza este semáforo con una vía en la ruta y asocia este semáforo con la vía.
 
-### Control
-Si hay más de un control configurado en RailControl, se tiene que seleccionar el control que controla el semáforo. Si solamente hay un control configurado en RailControl, el campo de selección no está visible.
-
 ### Tipo
-RailControl conoce los siguientes tipos de semáforos (otros tipos siguen):
+RailControl conoce los siguientes tipos de semáforos:
 
 Simple izquierda: Este semáforo conoce solamente los dos aspectos "parada" y "vía libre". El semáforo está posicionado a la izquierda de la vía.
 
@@ -26,7 +23,15 @@ Suiza enana: El semáforo enano de Suiza conoce los aspectos "parada", "vía lib
 
 Suiza L principal: El semáforo principal tipo L de Suiza conoce los aspectos "parada", "vía libre", "40 km/h", "60 km/h", "90 km/h" y "vía libre corta". Vea también: Swiss railway signaling.
 
-Alemania Ks: El semáforo Ks conoce los aspectos "parada", "vía libre", "maniobrar", "cuidado", "oscuro" y "parada esperada".
+Suiza L avanzada: El semáforo avanzado tipo L de Suiza anuncia el aspecto del semáforo principal siguiente. Conoce los aspectos "parada esperado", "vía libre esperado", "40 km/h esperado", "60 km/h esperado" y "90 km/h esperado".
+
+Suiza N principal: El semáforo principal tipo N de Suiza conoce los aspectos "parada", "vía libre" y las velocidades de "40 km/h" a "120 km/h" en pasos de 10 km/h. Además anuncia el aspecto del semáforo siguiente con los aspectos "parada esperado" y "40 km/h esperado" a "120 km/h esperado".
+
+Alemania Ks: El semáforo Ks conoce los aspectos "parada", "vía libre", "parada esperado", "maniobra", "cuidado Zs 7" y "oscuro".
+
+Alemania H/V principal: El semáforo principal H/V de Alemania conoce los aspectos "parada", "vía libre", "marcha lenta" y "maniobra".
+
+Alemania bloqueo: El semáforo de bloqueo de Alemania conoce solamente los dos aspectos "parada" y "vía libre".
 
 ### Longitud
 Obsoleto. Solamente se muestra si ya hay semáforos configurados como inicio o destino en una ruta. Se eliminará en versiones futuras.
@@ -35,6 +40,9 @@ Por favor, reemplaza este semáforo con una vía en la ruta y asocia este semáf
 
 ### Control
 Si hay más de un control configurado en RailControl, se tiene que seleccionar el control que controla el semáforo. Si solamente hay un control configurado en RailControl, el campo de selección no está visible.
+
+### Nombre en el control
+Este campo solamente está visible si el control tiene su propia base de datos de accesorios (p. ej. ESU ECoS, Märklin CS1) y RailControl la ha leído. Aquí se puede seleccionar el semáforo de la base de datos del control que se vincula con este semáforo.
 
 ### Protocolo
 Si un control soporta más de un protocolo, se tiene que seleccionar el protocolo que controla el semáforo. Si el control solamente soporta un protocolo, el campo de selección no está visible.
@@ -47,6 +55,9 @@ Después del procedimiento de conmutación se tienen que apagar los accesorios. 
 
 ### Invertido
 Cuando las conexiones del accesorio están conectadas al revés, RailControl puede invertirlas virtualmente.
+
+### Dirección de servidor Z21
+Este campo solamente está visible si el servidor Z21 está activado en railcontrol.conf (`z21server = true`). Con esta dirección los clientes Z21, como la app Z21 o la WLANmaus, conmutan el semáforo. Puede ser distinta de la dirección básica. Si se introduce 0, se usa la dirección básica.
 
 ## Direcciones
 ![](signals_addresses_es.png)
@@ -71,9 +82,9 @@ Se puede rotar los elementos en pasos de 90 grados.
 ## Retroseñales
 Obsoleto. Solamente se muestra si ya hay retroseñales configuradas. Se eliminará en versiones futuras.
 
-Por favor, elimina las retroseñales configurado.
+Por favor, elimina las retroseñales configuradas.
 
-### Modo automático
+## Modo automático
 Obsoleto. Solamente se muestra si ya hay semáforos configurados como inicio o destino en una ruta. Se eliminará en versiones futuras.
 
 Por favor, reemplaza este semáforo con una vía en la ruta y asocia este semáforo con la vía.

@@ -12,6 +12,8 @@ The language of RailControl can be choosen. All texts will be displayed in this 
 ### Log level
 The level when actions are logged.
 
+Off: Nothing will be logged.
+
 Errors: All serious errors will be logged.
 
 Warnings: Additionally warnings will be logged. Usually a correct execution of RailControl will not be possible any more.
@@ -21,7 +23,7 @@ Information: All actions will be logged. This setting is recommended.
 Debug: All actions will be logged. Especially if you want to find an error this setting makes sense.
 
 ## Startup
-### Initianlization of locos
+### Initialization of locos
 The locomotives can be initialized when starting RailControl. The speed is set to 0 for all locomotives and the functions are set to the last known statuses.
 
 No initialization: The locomotives are not initialized when RailControl is started.
@@ -29,8 +31,6 @@ No initialization: The locomotives are not initialized when RailControl is start
 Speed only: The speed of the locomotives is set to 0 when RailControl is started.
 
 Speed and functions: The speed of the locomotives is set to 0 when RailControl is started and the functions are set to the last known states.
-
-Translated with DeepL.com (free version)
 
 ## Feedback
 ### Automatically add unknown feedbacks
@@ -56,7 +56,7 @@ Do not care: The chosen route is not important. Usually the first configured rou
 
 Random: The route is chosen by random.
 
-Shortest track: The route with the shortest destination track will be chosen.
+Minimal track length: The route with the shortest destination track will be chosen.
 
 Longest unused: The route that is not used for the longest time will be chosen.
 

@@ -25,6 +25,9 @@ Double crossing switches with two motors have to be configured as two seperate s
 ### Control
 If more than one control is configured by RailControl, the control that controls the switch has to be selected. Otherwise the selection is not shown at all. If there is only one control configured the field is not visible.
 
+### Name in control's database
+This field is only visible if the control has its own database of accessories (e.g. ESU ECoS, Märklin CS1) and RailControl has read it. The switch of the control's database can be selected here to link it with this switch.
+
 ### Protocol
 If the control supports more than one digital protocol, the protocol that is used by the switch has to be selected. If the control only supports one protocol the field is not visible.
 
@@ -36,6 +39,9 @@ The accessories have to be turned on and after the effective switching turned of
 
 ### Inverted
 If an accessory is connected inverted to the decoder, RailControl can invert them virtually again.
+
+### Z21 Server Address
+This field is only visible if the Z21 server is enabled in railcontrol.conf (`z21server = true`). Z21 clients like the Z21 app or the WLANmaus switch the switch with this address. It can differ from the digital address. If 0 is entered, the digital address is used.
 
 ## Position
 ![](switches_position_en.png)

@@ -17,10 +17,10 @@ Hat ein Zähler seinen Maximal- bzw. Minimalwert erreicht, so wird eine Fahrstra
 Der Name des Zählers ist eine eindeutige Identifikation. Wird kein eindeutiger Name vergeben, so wird ein eindeutiger Name gewählt oder der Name wird mit einer Nummer ergänzt um ihn eindeutig zu machen.
 
 ### Maximum
-Der höchste Wert welchen der Zähler erreichen darf. Ist dieser Maximalwert erreicht wird der Reserviervorgang der Fahrstraße blockiert die den Zähler weiter erhöhen will. Der Wertebereich ist positiv, einschließlich null.
+Der höchste Wert welchen der Zähler erreichen darf. Ist dieser Maximalwert erreicht wird der Reserviervorgang der Fahrstraße blockiert die den Zähler weiter erhöhen will. Der Wertebereich ist positiv, einschließlich null (0 bis 255).
 
 ### Minimum
-Der niedrigste Wert welchen der Zähler erreichen darf. Ist dieser Minimalwert erreicht wird der Reserviervorgang der Fahrstraße blockiert die den Zähler weiter reduzieren will. Der Wertebereich ist negativ, einschließlich null.
+Der niedrigste Wert welchen der Zähler erreichen darf. Ist dieser Minimalwert erreicht wird der Reserviervorgang der Fahrstraße blockiert die den Zähler weiter reduzieren will. Der Wertebereich ist negativ, einschließlich null (-255 bis 0).
 
 ## Position
 ![](counter_position_de.png)

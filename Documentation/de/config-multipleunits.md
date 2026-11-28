@@ -7,21 +7,26 @@ Im Hauptbildschirm kann man über das Icon ![](../menu_multipleunit.png) zur Kon
 ![](multipleunits_basics_de.png)
 
 ### Name
-Der Name einer Lokomotive ist eine eindeutige Identifikation. Derselbe Name kann nur ein Mal vergeben werden. Einige Zentralen verwenden den Namen auch als eindeutige Identifikation zur Synchronisation der Lokomotiv-Datenbank (z.B. Märklin CS2/CS3).
+Der Name einer Mehrfachtraktion ist eine eindeutige Identifikation. Derselbe Name kann nur ein Mal vergeben werden.
+
+### Z21 Server Adresse
+Dieses Feld wird nur angezeigt, wenn der Z21 Server in railcontrol.conf aktiviert ist (`z21server = true`). Mit dieser Adresse steuern Z21 Clients wie die Z21 App oder die WLANmaus die Mehrfachtraktion. Eine Mehrfachtraktion hat keine eigene Digital-Adresse. Wird 0 eingegeben, so wird die interne Standardadresse 3 verwendet. Deshalb sollte eine Adresse eingegeben werden, die von keiner Lokomotive verwendet wird.
 
 ### Zuglänge
 Die Länge des Zuges, vorzugsweise in cm. Dies wird im automatischen Betrieb verwendet um zu entscheiden, ob ein Zug eine Fahrstrasse oder ein Zielgleis benutzen darf.
 
 ### Zugtyp
-Der Typ des Zuges. Dies wird im automatischen Betrieb verwendet um zu entscheiden, ob ein Zug eine Fahrstrasse benutzen darf.
+Der Typ des Zuges. Dies wird im automatischen Betrieb verwendet um zu entscheiden, ob ein Zug eine Fahrstrasse benutzen darf. Die möglichen Werte sind dieselben wie bei den Lokomotiven.
 
-## Funkionen
+## Funktionen
 ![](multipleunits_functions_de.png)
 
 Je nach Decoder können einer Lokomotive bis zu 32 Funktionen zugeordnet werden. Gezählt wird immer ab null. Die geschalteten Funktionen werden an alle zur Mehrfachtraktion gehörenden Lokomotiven weitergeleitet.
 
 ### Typ
-RailControl kennt zwei Funktionstypen: die Dauerfunktion und die Momentfunktion.
+RailControl kennt folgende Funktionstypen: deaktiviert, die Dauerfunktion und die Momentfunktion.
+
+Eine deaktivierte Funktion wird nicht verwendet und nicht angezeigt.
 
 Die Dauerfunktion kann mit einem Klick eingeschaltet werden und mit einem zweiten Klick wieder ausgeschaltet werden. Für Licht, Fahrgeräusch, Rangiergang und weitere langandauernde Aktionen sollte dies gewählt werden.
 

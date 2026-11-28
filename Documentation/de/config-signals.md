@@ -13,7 +13,7 @@ Obsolet. Wird nur noch angezeigt, wenn das Signal als Start oder Ziel konfigurie
 Bitte dieses Signal in der Fahrstrasse mit einem Gleis ersetzen und dieses Signal dem Gleis assoziieren.
 
 ### Typ
-RailControl kennt folgende Signaltypen (weitere Signaltypen sind in Planung):
+RailControl kennt folgende Signaltypen:
 
 Einfach links: Dieses Signal kennt lediglich die beiden Fahrbegriffe "Halt" und "Fahrt". Es ist links vom Gleis angeordnet.
 
@@ -21,9 +21,17 @@ Einfach rechts: Dieses Signal kennt lediglich die beiden Fahrbegriffe "Halt" und
 
 Schweizer Zwergsignal: Das Schweizer Zwergsignal kennt die Fahrbegriffe "Halt", "Fahrt" und "Vorsicht". Siehe auch: [Schweizer Zwergsignal](https://de.wikipedia.org/wiki/Zwergsignal)
 
-Schweizer L Hauptsignal: Das Schweizer L Hauptsignal kennt die Fahrbegriffe "Halt", "Fahrt", "40 km/h", "60 km/h", "90 km/h" y "Kurze Fahrt". Siehe auch: [Schweizer Signalsystem L](https://de.wikipedia.org/wiki/Signalsystem_L)
+Schweizer L Hauptsignal: Das Schweizer L Hauptsignal kennt die Fahrbegriffe "Halt", "Fahrt", "40 km/h", "60 km/h", "90 km/h" und "Kurze Fahrt". Siehe auch: [Schweizer Signalsystem L](https://de.wikipedia.org/wiki/Signalsystem_L)
 
-Deutsches Ks: Das Deutsche Ks kennt die Fahrbegriffe "Halt", "Fahrt", "Rangieren", "Vorsicht", "dunkel" und "Halt erwarten". Siehe auch: [Deutsches Signalsystem Ks](https://de.wikipedia.org/wiki/Ks-Signalsystem)
+Schweizer L Vorsignal: Das Schweizer L Vorsignal kündigt den Fahrbegriff des folgenden Hauptsignals an. Es kennt die Fahrbegriffe "Halt erwarten", "Fahrt erwarten", "40 km/h erwarten", "60 km/h erwarten" und "90 km/h erwarten".
+
+Schweizer N Hauptsignal: Das Schweizer N Hauptsignal kennt die Fahrbegriffe "Halt", "Fahrt" und die Geschwindigkeiten von "40 km/h" bis "120 km/h" in Schritten von 10 km/h. Zusätzlich kündigt es den Fahrbegriff des folgenden Signals mit den Fahrbegriffen "Halt erwarten" und "40 km/h erwarten" bis "120 km/h erwarten" an. Siehe auch: [Schweizer Signalsystem N](https://de.wikipedia.org/wiki/Signalsystem_N)
+
+Deutsches Ks: Das Deutsche Ks kennt die Fahrbegriffe "Halt", "Fahrt", "Halt erwarten", "Rangieren", "Vorsichtssignal Zs 7" und "Dunkel". Siehe auch: [Deutsches Signalsystem Ks](https://de.wikipedia.org/wiki/Ks-Signalsystem)
+
+Deutsches H/V Hauptsignal: Das Deutsche H/V Hauptsignal kennt die Fahrbegriffe "Halt", "Fahrt", "Langsamfahrt" und "Rangieren". Siehe auch: [Deutsches Signalsystem H/V](https://de.wikipedia.org/wiki/H/V-Signalsystem)
+
+Deutsches Sperrsignal: Das Deutsche Sperrsignal kennt lediglich die beiden Fahrbegriffe "Halt" und "Fahrt".
 
 ### Länge
 Obsolet. Wird nur noch angezeigt, wenn das Signal als Start oder Ziel konfiguriert war. Wird in künftigen Versionen ganz entfernt werden.
@@ -32,6 +40,9 @@ Bitte dieses Signal in der Fahrstrasse mit einem Gleis ersetzen und dieses Signa
 
 ### Zentrale
 Sind mehrere Zentralen an RailControl konfiguriert, so muss die Zentrale ausgewählt werden, mit der das Signal geschaltet werden soll. Ist nur eine Zentrale konfiguriert so wird das Auswahlfeld nicht angezeigt.
+
+### Name in der Datenbank der Zentrale
+Dieses Feld wird nur angezeigt, wenn die Zentrale eine eigene Zubehör-Datenbank hat (z.B. ESU ECoS, Märklin CS1) und RailControl diese eingelesen hat. Hier kann das Signal aus der Datenbank der Zentrale ausgewählt werden, das mit diesem Signal verknüpft werden soll.
 
 ### Protokoll
 Unterstützt eine Zentrale mehr als ein Digital-Protokoll, so muss das Protokoll ausgewählt werden, mit der das Signal geschaltet werden soll. Unterstützt die Zentrale nur ein Protokoll, so wird das Auswahlfeld nicht angezeigt.
@@ -44,6 +55,9 @@ Alle Magnetartikel müssen nach dem eigentlichen Schaltvorgang wieder ausgeschal
 
 ### Invertiert
 Wenn die Signalanschlüsse am Decoder vertauscht angeschlossen sind können die Anschlüsse in RailControl virtuell zurückgetauscht werden.
+
+### Z21 Server Adresse
+Dieses Feld wird nur angezeigt, wenn der Z21 Server in railcontrol.conf aktiviert ist (`z21server = true`). Mit dieser Adresse schalten Z21 Clients wie die Z21 App oder die WLANmaus das Signal. Sie kann von der Basisadresse abweichen. Wird 0 eingegeben, so wird die Basisadresse verwendet.
 
 ## Adressen
 ![](signals_addresses_de.png)
