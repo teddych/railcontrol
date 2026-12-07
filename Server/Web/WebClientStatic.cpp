@@ -295,7 +295,7 @@ namespace Server { namespace Web
 		map<DataModel::Loco::NrOfTracksToReserve,string> options;
 		options[DataModel::Loco::ReserveOne] = "1";
 		options[DataModel::Loco::ReserveTwo] = "2";
-		return HtmlTagSelectWithLabel("nroftrackstoreserve", Languages::TextNrOfTracksToReserve, options, nrOfTracksToReserve);
+		return HtmlTagSelectWithLabel("nroftrackstoreserve", Languages::TextNrOfRoutesToReserve, options, nrOfTracksToReserve);
 	}
 
 	HtmlTag WebClientStatic::HtmlTagLogLevel()
