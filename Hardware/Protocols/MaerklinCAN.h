@@ -46,6 +46,7 @@ namespace Hardware { namespace Protocols
 			inline Hardware::Capabilities GetCapabilities() const override
 			{
 				return Hardware::CapabilityLoco
+					| Hardware::CapabilityMultipleUnit
 					| Hardware::CapabilityAccessory
 					| Hardware::CapabilityFeedback
 					| Hardware::CapabilityProgram
@@ -57,6 +58,7 @@ namespace Hardware { namespace Protocols
 					| Hardware::CapabilityProgramDccPomLocoWrite
 					| Hardware::CapabilityProgramDccPomAccessoryWrite
 					| Hardware::CapabilityLocoDatabase
+					| Hardware::CapabilityMultipleUnitDatabase
 					| Hardware::CapabilityFeedbackDeviceBus;
 			}
 

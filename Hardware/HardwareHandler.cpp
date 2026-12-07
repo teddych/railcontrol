@@ -668,9 +668,9 @@ namespace Hardware
 		{
 			const Hardware::LocoCacheEntry& loco = entry.second;
 			if ((loco.GetType() != LocoTypeLoco)
-				&& (loco.GetLocoID() != LocoNone)
-				&& (loco.GetMatchKey().size())
-				&& (loco.GetMatchKey() != matchKey))
+				|| ((loco.GetLocoID() != LocoNone)
+					&& (loco.GetMatchKey().size())
+					&& (loco.GetMatchKey() != matchKey)))
 			{
 				continue;
 			}
@@ -724,9 +724,9 @@ namespace Hardware
 		{
 			const Hardware::LocoCacheEntry& loco = entry.second;
 			if ((loco.GetType() != LocoTypeMultipleUnit)
-				&& (loco.GetLocoID() != LocoNone)
-				&& (loco.GetMatchKey().size())
-				&& (loco.GetMatchKey() != matchKey))
+				|| ((loco.GetLocoID() != LocoNone)
+					&& (loco.GetMatchKey().size())
+					&& (loco.GetMatchKey() != matchKey)))
 			{
 				continue;
 			}
