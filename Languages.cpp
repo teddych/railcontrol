@@ -536,7 +536,7 @@ const char* Languages::languages[MaxTexts][MaxLanguages] =
 /* TextNrOfS88Modules */ { "# of S88 Modules (8 port)", "Anzahl S88 Module (8 Pin)", "Número de módulos S88 (8 contactos)" },
 /* TextNrOfS88ModulesConfigured */ { "{0} S88 Modules (8 port)", "{0} S88 Module (8 Pin)", "{0} módulos S88 (8 contactos)" },
 /* TextNrOfS88ModulesOnBus */ { "{0} S88 Modules (8 port) on bus {1}", "{0} S88 Module (8 Pin) an Bus {1}", "{0} módulos S88 (8 contactos) en bus {1}" },
-/* TextNrOfTracksToReserve */ { "Number of tracks to reserve", "Anzahl der zu reservierenden Gleise", "Número de vías a reservar" },
+/* TextNrOfTracksToReserve */ { "Number of routes to reserve", "Anzahl der zu reservierenden Fahrstrassen", "Número de itinerarios a reservar" },
 /* TextObjectIsUsedByRoute */ { "Object {0} is used by route {1}", "Objekt {0} wird von Fahrstrasse {1} benutzt", "Objeto {0} está utilizado por itinerario {1}" },
 /* TextOccupied */ { "occupied", "besetzt", "ocupado" },
 /* TextOff */ { "off", "aus", "apagado" },

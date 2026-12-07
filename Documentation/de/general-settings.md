@@ -60,6 +60,6 @@ Kürzestes Gleis: Es wird die Fahrstrasse mit dem kürzesten Ziel-Gleis gewählt
 
 Am längsten ungenutzt: Es wird die am längsten nicht genutzte Fahrstrasse gewählt.
 
-### Anzahl der zu reservierenden Fahrstraßen
-Die Anzahl der Fahrstraßen, die im Automatikbetrieb reserviert werden. Wenn nur eine Fahrstrasse reserviert wird, stoppt der Zug am Ende jeder Fahrstrasse.
+### Anzahl der zu reservierenden Fahrstrassen
+Die Anzahl der Fahrstrassen (1 oder 2), die im Automatikbetrieb im Voraus reserviert werden. Wenn nur eine Fahrstrasse reserviert wird, stoppt der Zug am Ende jeder Fahrstrasse. Werden zwei Fahrstrassen reserviert, so reserviert RailControl die nachfolgende Fahrstrasse bereits während der Fahrt und der Zug kann ohne Halt weiterfahren.
 

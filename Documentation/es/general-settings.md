@@ -60,6 +60,6 @@ Vía más corta: Se elige el itinerario con la vía de destino más corta.
 
 El más largo sin usar: Se elige el itinerario que lleva más tiempo sin usarse.
 
-### Reservar número de vías
-El número de itinerarios que están reservados en el modo automático. Si se reserva solamente un itinerario, el tren se detiene al final de cada itinerario.
+### Número de itinerarios a reservar
+El número de itinerarios (1 o 2) que se reservan por adelantado en el modo automático. Si se reserva solamente un itinerario, el tren se detiene al final de cada itinerario. Si se reservan dos itinerarios, RailControl ya reserva el itinerario siguiente durante el viaje y el tren puede continuar sin detenerse.
 

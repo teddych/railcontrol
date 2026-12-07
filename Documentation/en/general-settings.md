@@ -60,6 +60,6 @@ Minimal track length: The route with the shortest destination track will be chos
 
 Longest unused: The route that is not used for the longest time will be chosen.
 
-### # of tracks to reserve
-The number of tracks that will be reserved in automatic operation. If only one route is reserved the train stops at the end of each route.
+### Number of routes to reserve
+The number of routes (1 or 2) that will be reserved in advance in automatic operation. If only one route is reserved the train stops at the end of each route. If two routes are reserved RailControl already reserves the following route while the train is running and the train can continue without stopping.
 
