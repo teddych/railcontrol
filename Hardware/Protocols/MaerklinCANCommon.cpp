@@ -303,7 +303,7 @@ namespace Hardware { namespace Protocols
 		}
 		else if (protocol == ProtocolMultipleUnit)
 		{
-			localID |= 0x2000;
+			localID |= 0x2C00;
 		}
 		// else expect PROTOCOL_MM2: do nothing
 		Utils::Integer::IntToDataBigEndian(localID, buffer + 5);
