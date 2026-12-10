@@ -80,8 +80,12 @@ namespace DataModel
 
 			inline void SetAccessoryType(AccessoryType type) override
 			{
+				const bool typeChanged = (GetAccessoryType() != type);
 				AccessoryBase::SetAccessoryType(type);
-				ResetStateAddressMap();
+				if (typeChanged || stateAddressMap.empty())
+				{
+					ResetStateAddressMap();
+				}
 			}
 
 			inline ObjectType GetObjectType() const override
@@ -131,6 +135,10 @@ namespace DataModel
 
 			inline void SetStateAddressOffsets(const std::map<AccessoryState,AddressOffset>& newOffsets)
 			{
+				if (newOffsets.empty())
+				{
+					return;
+				}
 				stateAddressMap = newOffsets;
 			}
 
