@@ -24,23 +24,23 @@ along with RailControl; see the file LICENCE. If not see
 #include <string>
 
 #include "Manager.h"
+#include "Server/Web/WebClientBase.h"
 
 namespace Server { namespace Web
 {
-	class WebClient;
-
-	class WebClientCounter
+	class WebClientCounter : public WebClientBase
 	{
 		public:
 			WebClientCounter() = delete;
 			WebClientCounter(const WebClientCounter&) = delete;
 			WebClientCounter& operator=(const WebClientCounter&) = delete;
 
-			inline WebClientCounter(Manager& manager, WebClient& client)
-			:	manager(manager),
-				client(client)
+			inline WebClientCounter(Manager& manager, WebClientReply& client, Logger::Logger* logger)
+			:	WebClientBase(manager, client, logger)
 			{
 			}
+
+			void RegisterCommands(WebClientCommands& commands) override;
 
 			void HandleCounterEdit(const std::map<std::string,std::string>& arguments);
 			void HandleCounterSave(const std::map<std::string,std::string>& arguments);
@@ -50,10 +50,6 @@ namespace Server { namespace Web
 			void HandleCounterGet(const std::map<std::string, std::string>& arguments);
 			void HandleCounterIncrement(const std::map<std::string, std::string>& arguments);
 			void HandleCounterDecrement(const std::map<std::string, std::string>& arguments);
-
-		private:
-			Manager& manager;
-			WebClient& client;
 	};
 }} // namespace Server::Web
 

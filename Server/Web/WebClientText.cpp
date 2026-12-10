@@ -31,7 +31,8 @@ along with RailControl; see the file LICENCE. If not see
 #include "Server/Web/HtmlTagInputIntegerWithLabel.h"
 #include "Server/Web/HtmlTagInputTextWithLabel.h"
 #include "Server/Web/HtmlTagText.h"
-#include "Server/Web/WebClient.h"
+#include "Server/Web/WebClientReply.h"
+#include "Server/Web/WebClientStatic.h"
 #include "Server/Web/WebClientText.h"
 
 using namespace DataModel;
@@ -90,7 +91,7 @@ namespace Server { namespace Web
 		mainContent.AddChildTag(HtmlTagInputIntegerWithLabel("width", Languages::TextWidth, width, DataModel::Text::MinWidth, DataModel::Text::MaxWidth));
 		formContent.AddChildTag(mainContent);
 
-		formContent.AddChildTag(client.HtmlTagTabPosition(posx, posy, posz, rotation));
+		formContent.AddChildTag(html.HtmlTagTabPosition(posx, posy, posz, rotation));
 
 		content.AddChildTag(HtmlTag("div").AddClass("popup_content").AddChildTag(HtmlTag("form").AddId("editform").AddChildTag(formContent)));
 		content.AddChildTag(HtmlTagButtonCancel());
@@ -117,11 +118,11 @@ namespace Server { namespace Web
 			rotation,
 			result))
 		{
-			client.ReplyResponse(WebClient::ResponseError, result);
+			client.ReplyResponse(WebClientReply::ResponseError, result);
 			return;
 		}
 
-		client.ReplyResponse(WebClient::ResponseInfo, Languages::TextTextSaved, name);
+		client.ReplyResponse(WebClientReply::ResponseInfo, Languages::TextTextSaved, name);
 	}
 
 	void WebClientText::HandleTextList()
@@ -183,7 +184,7 @@ namespace Server { namespace Web
 		const DataModel::Text* text = manager.GetText(textID);
 		if (!text)
 		{
-			client.ReplyResponse(WebClient::ResponseError, Languages::TextTextDoesNotExist);
+			client.ReplyResponse(WebClientReply::ResponseError, Languages::TextTextDoesNotExist);
 			return;
 		}
 
@@ -191,11 +192,11 @@ namespace Server { namespace Web
 		string result;
 		if (!manager.TextDelete(textID, result))
 		{
-			client.ReplyResponse(WebClient::ResponseError, result);
+			client.ReplyResponse(WebClientReply::ResponseError, result);
 			return;
 		}
 
-		client.ReplyResponse(WebClient::ResponseInfo, Languages::TextTextDeleted, name);
+		client.ReplyResponse(WebClientReply::ResponseInfo, Languages::TextTextDeleted, name);
 	}
 
 	void WebClientText::HandleTextGet(const map<string, string>& arguments)
@@ -208,5 +209,15 @@ namespace Server { namespace Web
 			return;
 		}
 		client.ReplyHtmlWithHeader(HtmlTagText(text));
+	}
+
+	void WebClientText::RegisterCommands(WebClientCommands& commands)
+	{
+		commands.Add("textedit", [this](const Arguments& arguments) { HandleTextEdit(arguments); });
+		commands.Add("textsave", [this](const Arguments& arguments) { HandleTextSave(arguments); });
+		commands.Add("textlist", [this](const Arguments&) { HandleTextList(); });
+		commands.Add("textaskdelete", [this](const Arguments& arguments) { HandleTextAskDelete(arguments); });
+		commands.Add("textdelete", [this](const Arguments& arguments) { HandleTextDelete(arguments); });
+		commands.Add("textget", [this](const Arguments& arguments) { HandleTextGet(arguments); });
 	}
 }} // namespace Server::Web

@@ -1,0 +1,189 @@
+/*
+RailControl - Model Railway Control Software
+
+Copyright (c) 2017-2026 by Teddy / Dominik Mahrer - www.railcontrol.org
+
+RailControl is free software; you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the
+Free Software Foundation; either version 3, or (at your option) any
+later version.
+
+RailControl is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with RailControl; see the file LICENCE. If not see
+<http://www.gnu.org/licenses/>.
+*/
+
+#include <map>
+#include <string>
+#include <sys/time.h>
+
+#include "DataModel/DataModel.h"
+#include "DataModel/AccessoryConfig.h"
+#include "DataModel/FeedbackConfig.h"
+#include "Server/Web/HtmlTagAccessory.h"
+#include "Server/Web/HtmlTagButton.h"
+#include "Server/Web/HtmlTagButtonCancel.h"
+#include "Server/Web/HtmlTagButtonCommandWide.h"
+#include "Server/Web/HtmlTagButtonOK.h"
+#include "Server/Web/HtmlTagButtonPopupWide.h"
+#include "Server/Web/HtmlTagFeedback.h"
+#include "Server/Web/HtmlTagInputCheckbox.h"
+#include "Server/Web/HtmlTagInputCheckboxWithLabel.h"
+#include "Server/Web/HtmlTagInputHidden.h"
+#include "Server/Web/HtmlTagInputIntegerWithLabel.h"
+#include "Server/Web/HtmlTagInputText.h"
+#include "Server/Web/HtmlTagInputTextWithLabel.h"
+#include "Server/Web/HtmlTagLabel.h"
+#include "Server/Web/HtmlTagSelect.h"
+#include "Server/Web/HtmlTagSelectWithLabel.h"
+#include "Server/Web/HtmlTagSwitch.h"
+#include "Server/Web/WebClientStatic.h"
+#include "Utils/Integer.h"
+#include "Utils/Utils.h"
+#include "Version.h"
+#include "Server/Web/WebClientSettings.h"
+
+using namespace DataModel;
+using LayoutPosition = DataModel::LayoutItem::LayoutPosition;
+using LayoutRotation = DataModel::LayoutItem::LayoutRotation;
+using Visible = DataModel::LayoutItem::Visible;
+using std::map;
+using std::string;
+using std::to_string;
+
+namespace Server { namespace Web
+{
+	void WebClientSettings::RegisterCommands(WebClientCommands& commands)
+	{
+		commands.Add("settingsedit", [this](const Arguments&) { HandleSettingsEdit(); });
+		commands.Add("settingssave", [this](const Arguments& arguments) { HandleSettingsSave(arguments); });
+		commands.Add("timestamp", [this](const Arguments& arguments) { HandleTimestamp(arguments); });
+	}
+
+	void WebClientSettings::HandleSettingsEdit()
+	{
+		const StartupInitLocos startupInitLocos = manager.GetStartupInitLocos();
+		const DataModel::AccessoryPulseDuration defaultAccessoryDuration = manager.GetDefaultAccessoryDuration();
+		const bool executeAccessory = manager.GetExecuteAccessory();
+		const bool autoAddFeedback = manager.GetAutoAddFeedback();
+		const bool stopOnFeedbackInFreeTrack = manager.GetStopOnFeedbackInFreeTrack();
+		const DataModel::SelectRouteApproach selectRouteApproach = manager.GetSelectRouteApproach();
+		const DataModel::LocoBase::NrOfTracksToReserve nrOfTracksToReserve = manager.GetNrOfTracksToReserve();
+
+		HtmlTag content;
+		content.AddChildTag(HtmlTag("h1").AddContent(Languages::TextSettings).AddId("popup_title"));
+		HtmlTag tabMenu("div");
+		tabMenu.AddChildTag(WebClientStatic::HtmlTagTabMenuItem("basic", Languages::TextBasic, true));
+		tabMenu.AddChildTag(WebClientStatic::HtmlTagTabMenuItem("startup", Languages::TextStartup));
+		tabMenu.AddChildTag(WebClientStatic::HtmlTagTabMenuItem("feedback", Languages::TextFeedback));
+		tabMenu.AddChildTag(WebClientStatic::HtmlTagTabMenuItem("accessory", Languages::TextAccessory));
+		tabMenu.AddChildTag(WebClientStatic::HtmlTagTabMenuItem("automode", Languages::TextAutomode));
+		content.AddChildTag(tabMenu);
+
+		HtmlTag formContent("form");
+		formContent.AddId("editform");
+		formContent.AddChildTag(HtmlTagInputHidden("cmd", "settingssave"));
+
+		HtmlTag basicContent("div");
+		basicContent.AddId("tab_basic");
+		basicContent.AddClass("tab_content");
+		basicContent.AddChildTag(WebClientStatic::HtmlTagLanguage());
+		basicContent.AddChildTag(WebClientStatic::HtmlTagLogLevel());
+		formContent.AddChildTag(basicContent);
+
+		HtmlTag startupContent("div");
+		startupContent.AddId("tab_startup");
+		startupContent.AddClass("tab_content");
+		startupContent.AddClass("hidden");
+		startupContent.AddChildTag(WebClientStatic::HtmlTagStartupLocos(startupInitLocos));
+		formContent.AddChildTag(startupContent);
+
+		HtmlTag accessoryContent("div");
+		accessoryContent.AddId("tab_accessory");
+		accessoryContent.AddClass("tab_content");
+		accessoryContent.AddClass("hidden");
+		accessoryContent.AddChildTag(WebClientStatic::HtmlTagDuration(defaultAccessoryDuration, Languages::TextDefaultSwitchingDuration));
+		accessoryContent.AddChildTag(WebClientStatic::HtmlTagSelectExecuteAccessory(executeAccessory));
+		formContent.AddChildTag(accessoryContent);
+
+		HtmlTag feedbackContent("div");
+		feedbackContent.AddId("tab_feedback");
+		feedbackContent.AddClass("tab_content");
+		feedbackContent.AddClass("hidden");
+		feedbackContent.AddChildTag(HtmlTagInputCheckboxWithLabel("autoaddfeedback", Languages::TextAutomaticallyAddUnknownFeedbacks, "autoaddfeedback", autoAddFeedback));
+		feedbackContent.AddChildTag(HtmlTagInputCheckboxWithLabel("stoponfeedbackinfreetrack", Languages::TextStopOnFeedbackInFreeTrack, "stoponfeedbackinfreetrack", stopOnFeedbackInFreeTrack));
+		formContent.AddChildTag(feedbackContent);
+
+		HtmlTag automodeContent("div");
+		automodeContent.AddId("tab_automode");
+		automodeContent.AddClass("tab_content");
+		automodeContent.AddClass("hidden");
+		automodeContent.AddChildTag(WebClientStatic::HtmlTagSelectSelectRouteApproach(selectRouteApproach, false));
+		automodeContent.AddChildTag(WebClientStatic::HtmlTagNrOfTracksToReserve(nrOfTracksToReserve));
+		formContent.AddChildTag(automodeContent);
+
+		content.AddChildTag(HtmlTag("div").AddClass("popup_content").AddChildTag(formContent));
+		content.AddChildTag(HtmlTagButtonCancel());
+		content.AddChildTag(HtmlTagButtonOK());
+		client.ReplyHtmlWithHeader(content);
+	}
+
+	void WebClientSettings::HandleSettingsSave(const map<string, string>& arguments)
+	{
+		const Languages::Language language = static_cast<Languages::Language>(Utils::Utils::GetIntegerMapEntry(arguments, "language", Languages::EN));
+		const Logger::Logger::Level logLevel = static_cast<Logger::Logger::Level>(Utils::Utils::GetIntegerMapEntry(arguments, "loglevel", Logger::Logger::LevelInfo));
+		const StartupInitLocos startupInitLocos = static_cast<StartupInitLocos>(Utils::Utils::GetIntegerMapEntry(arguments, "startupinitlocos", StartupInitLocosAll));
+		const DataModel::AccessoryPulseDuration defaultAccessoryDuration = Utils::Utils::GetIntegerMapEntry(arguments, "duration", manager.GetDefaultAccessoryDuration());
+		const bool executeAccessory = Utils::Utils::GetBoolMapEntry(arguments, "executeaccessory", manager.GetExecuteAccessory());
+		const bool autoAddFeedback = Utils::Utils::GetBoolMapEntry(arguments, "autoaddfeedback", manager.GetAutoAddFeedback());
+		const bool stopOnFeedbackInFreeTrack = Utils::Utils::GetBoolMapEntry(arguments, "stoponfeedbackinfreetrack", manager.GetStopOnFeedbackInFreeTrack());
+		const DataModel::SelectRouteApproach selectRouteApproach = static_cast<DataModel::SelectRouteApproach>(Utils::Utils::GetIntegerMapEntry(arguments, "selectrouteapproach", DataModel::SelectRouteRandom));
+		const DataModel::Loco::NrOfTracksToReserve nrOfTracksToReserve = static_cast<DataModel::Loco::NrOfTracksToReserve>(Utils::Utils::GetIntegerMapEntry(arguments, "nroftrackstoreserve", DataModel::Loco::ReserveOne));
+		manager.SettingsSave(language,
+			startupInitLocos,
+			defaultAccessoryDuration,
+			autoAddFeedback,
+			stopOnFeedbackInFreeTrack,
+			executeAccessory,
+			selectRouteApproach,
+			nrOfTracksToReserve,
+			logLevel);
+		client.ReplyResponse(WebClientReply::ResponseInfo, Languages::TextSettingsSaved);
+	}
+
+	void WebClientSettings::HandleTimestamp(__attribute__((unused)) const map<string, string>& arguments)
+	{
+#ifdef __CYGWIN__
+		client.ReplyHtmlWithHeaderAndParagraph(Languages::TextTimestampNotSet);
+#else
+		const time_t timestamp = Utils::Utils::GetIntegerMapEntry(arguments, "timestamp", 0);
+		if (timestamp == 0)
+		{
+			client.ReplyHtmlWithHeaderAndParagraph(Languages::TextTimestampNotSet);
+			return;
+		}
+		struct timeval tv;
+		int ret = gettimeofday(&tv, nullptr);
+		if (ret != 0 || tv.tv_sec > GetVersionInfoCompileTimestamp())
+		{
+			client.ReplyHtmlWithHeaderAndParagraph(Languages::TextTimestampAlreadySet);
+			return;
+		}
+
+		tv.tv_sec = timestamp;
+		ret = settimeofday(&tv, nullptr);
+		if (ret != 0)
+		{
+			client.ReplyHtmlWithHeaderAndParagraph(Languages::TextTimestampNotSet);
+			return;
+		}
+		client.ReplyHtmlWithHeaderAndParagraph(Languages::TextTimestampSet);
+#endif
+	}
+}} // namespace Server::Web
+

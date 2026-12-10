@@ -21,47 +21,44 @@ along with RailControl; see the file LICENCE. If not see
 #pragma once
 
 #include <atomic>
-#include <cstring>
+#include <cstdio>
 #include <deque>
 #include <map>
 #include <string>
 #include <thread>
-#include <vector>
 
-#include "DataModel/AccessoryBase.h"
-#include "DataModel/ObjectIdentifier.h"
-#include "Languages.h"
+#include "Logger/Logger.h"
 #include "Manager.h"
 #include "Network/TcpConnection.h"
-#include "ResponseHtml.h"
+#include "Server/Web/ResponseHtml.h"
+#include "Server/Web/WebClientAccessory.h"
 #include "Server/Web/WebClientCluster.h"
+#include "Server/Web/WebClientCommands.h"
+#include "Server/Web/WebClientControl.h"
 #include "Server/Web/WebClientCounter.h"
+#include "Server/Web/WebClientFeedback.h"
+#include "Server/Web/WebClientHtml.h"
+#include "Server/Web/WebClientLayer.h"
+#include "Server/Web/WebClientLoco.h"
+#include "Server/Web/WebClientMultipleUnit.h"
+#include "Server/Web/WebClientProgram.h"
+#include "Server/Web/WebClientReply.h"
 #include "Server/Web/WebClientRoute.h"
+#include "Server/Web/WebClientSettings.h"
 #include "Server/Web/WebClientSignal.h"
-#include "Server/Web/WebClientStatic.h"
+#include "Server/Web/WebClientSwitch.h"
 #include "Server/Web/WebClientText.h"
 #include "Server/Web/WebClientTrack.h"
-
-namespace DataModel
-{
-	class ObjectIdentifier;
-	class Cluster;
-}
 
 namespace Server { namespace Web
 {
 	class WebServer;
 
-	class WebClient
+	// WebClient handles the HTTP connection of one browser.
+	// The commands (?cmd=...) are handled by the web client parts (loco, signal, track, ...).
+	class WebClient : public WebClientReply
 	{
 		public:
-			enum ResponseType : unsigned char
-			{
-				ResponseInfo = 'i',
-				ResponseWarning = 'w',
-				ResponseError = 'e'
-			};
-
 			WebClient() = delete;
 			WebClient(const WebClient&) = delete;
 			WebClient& operator=(const WebClient&) = delete;
@@ -70,7 +67,8 @@ namespace Server { namespace Web
 				Network::TcpConnection* connection, // connection must be deleted after using!
 				WebServer &webserver,
 				Manager& manager)
-			:	logger(Logger::Logger::GetLogger("WebClient # " + std::to_string(id))),
+			:	WebClientReply(),
+				logger(Logger::Logger::GetLogger("WebClient # " + std::to_string(id))),
 				id(id),
 				connection(connection),
 				run(true),
@@ -78,15 +76,26 @@ namespace Server { namespace Web
 				server(webserver),
 				clientThread(),
 				manager(manager),
-				cluster(manager, *this),
-				track(manager, *this, logger),
-				signal(manager, *this, logger),
+				html(manager),
+				commands(),
+				accessory(manager, *this, logger),
+				cluster(manager, *this, logger),
+				control(manager, *this, logger),
+				counter(manager, *this, logger),
+				feedback(manager, *this, logger),
+				layer(manager, *this, logger),
+				loco(manager, *this, logger),
+				multipleUnit(manager, *this, logger),
+				program(manager, *this, logger),
 				route(manager, *this, logger),
-				text(manager, *this),
-				counter(manager, *this),
-				headOnly(false),
-				buttonID(0)
+				settings(manager, *this, logger),
+				signal(manager, *this, logger),
+				mySwitch(manager, *this, logger),
+				text(manager, *this, logger),
+				track(manager, *this, logger),
+				headOnly(false)
 			{
+				RegisterCommands();
 				clientThread = std::thread(&WebClient::Worker, this);
 			}
 
@@ -106,109 +115,24 @@ namespace Server { namespace Web
 				return terminated;
 			}
 
-			inline void ReplyHtmlWithHeader(const HtmlTag& tag)
+			inline void ReplyHtmlWithHeader(const HtmlTag& tag) override
 			{
 				connection->Send(ResponseHtml(tag));
 			}
 
-			inline void ReplyResponse(const std::string& text)
-			{
-				ReplyHtmlWithHeader(HtmlTag().AddContent(text));
-			}
-
-			inline void ReplyResponse(ResponseType type, const std::string& text)
-			{
-				std::string s(1, static_cast<unsigned char>(type));
-				s.append(text);
-				ReplyResponse(s);
-			}
-
-			template<typename... Args>
-			inline void ReplyResponse(ResponseType type, Languages::TextSelector text, Args... args)
-			{
-				std::string s(1, static_cast<unsigned char>(type));
-				s.append(Logger::Logger::Format(Languages::GetText(text), args...));
-				ReplyResponse(s);
-			}
-
-			inline void ReplyHtmlWithHeaderAndParagraph(const std::string& content)
-			{
-				ReplyHtmlWithHeader(HtmlTag("p").AddContent(content));
-			}
-
-			inline void ReplyHtmlWithHeaderAndParagraph(const char* content)
-			{
-				ReplyHtmlWithHeaderAndParagraph(std::string(content));
-			}
-
-			template<typename... Args>
-			inline void ReplyHtmlWithHeaderAndParagraph(const Languages::TextSelector text, Args... args)
-			{
-				ReplyHtmlWithHeaderAndParagraph(Logger::Logger::Format(Languages::GetText(text), args...));
-			}
-
-			HtmlTag HtmlTagSelectSlave(const std::string& prefix,
-				const std::vector<DataModel::Relation*>& relations,
-				const std::map<std::string,ObjectID>& options,
-				const bool allowNew = true) const;
-
-			inline HtmlTag HtmlTagTabPosition(const DataModel::LayoutItem::LayoutPosition posx,
-				const DataModel::LayoutItem::LayoutPosition posy,
-				const DataModel::LayoutItem::LayoutPosition posz,
-				const DataModel::LayoutItem::Visible visible) const
-			{
-				return HtmlTagTabPosition(posx, posy, posz, DataModel::LayoutItem::RotationNotRelevant, visible);
-			}
-
-			HtmlTag HtmlTagTabPosition(const DataModel::LayoutItem::LayoutPosition posx,
-				const DataModel::LayoutItem::LayoutPosition posy,
-				const DataModel::LayoutItem::LayoutPosition posz,
-				const DataModel::LayoutItem::LayoutRotation rotation = DataModel::LayoutItem::RotationNotRelevant,
-				const DataModel::LayoutItem::Visible visible = DataModel::LayoutItem::VisibleNotRelevant) const ;
-
-			HtmlTag HtmlTagControlLoco(ControlID& controlId,
-				const ObjectID objectID) const;
-
-			HtmlTag HtmlTagControlMultipleUnit(ControlID& controlId,
-				const ObjectID objectID) const;
-
-			HtmlTag HtmlTagControlAccessory(ControlID& controlID,
-				const std::string& objectType,
-				const ObjectID objectID) const;
-
-			HtmlTag HtmlTagControlFeedback(ControlID& controlId) const;
-
-			HtmlTag HtmlTagProtocolAccessory(const ControlID controlID, const Protocol selectedProtocol);
-
-			HtmlTag HtmlTagSelectFeedbackForTrack(const unsigned int counter,
-				const TrackID trackID,
-				const FeedbackID feedbackID = FeedbackNone) const;
-
-			HtmlTag HtmlTagRelationSignalState(const std::string& name,
-				const SignalID signalId,
-				const DataModel::Relation::Data data = DataModel::SignalStateStop);
-
-			static inline std::string ProtocolName(const Protocol protocol)
-			{
-				return ProtocolSymbols[protocol <= ProtocolEnd ? protocol : ProtocolNone];
-			}
-
-			HtmlTag HtmlTagMatchKeyProtocolAccessory(const ControlID controlID,
-				const std::string& selectedMatchKey,
-				const Protocol selectedProtocol) const;
-
-			HtmlTag HtmlTagMatchKeyFeedback(const ControlID controlID,
-				const std::string& selectedMatchKey) const;
-
-			HtmlTag HtmlTagFeedbackDeviceBus(const ControlID controlID,
-				const FeedbackDevice device,
-				const FeedbackBus bus);
-
 		private:
-			void InterpretClientRequest(const std::deque<std::string>& lines, std::string& method, std::string& uri, std::string& protocol, std::map<std::string,std::string>& arguments, std::map<std::string,std::string>& headers);
-			void HandleLoco(const std::map<std::string, std::string>& arguments);
+			typedef WebClientCommands::Arguments Arguments;
 
-			void PrintMainHTML();
+			void RegisterCommands();
+
+			void WorkerImpl();
+
+			void InterpretClientRequest(const std::deque<std::string>& lines,
+				std::string& method,
+				std::string& uri,
+				std::string& protocol,
+				std::map<std::string,std::string>& arguments,
+				std::map<std::string,std::string>& headers);
 
 			std::string GetUriWithArguments(const std::string& method,
 				const std::string& uri,
@@ -229,120 +153,20 @@ namespace Server { namespace Web
 				const std::string& key,
 				const std::string& defaultValue = "");
 
-			std::string ReformatLocoImage(const std::string& image,
-				const unsigned int width,
-				const unsigned int height,
-				bool& success) const;
-
 			void DeliverFile(const std::string& virtualFile);
 
 			void DeliverFileInternal(FILE* filePointer,
 				const std::string& realFile,
 				const std::string& virtualFile);
 
-			HtmlTag HtmlTagLocoSelector(const std::string& selector, const LocoID locoID = LocoNone) const;
-
-			HtmlTag HtmlTagLayerSelector(const LayerID layerID = LayerNone) const;
-
-			HtmlTag HtmlTagMatchKeyProtocolLoco(const ControlID controlID,
-				const std::string& selectedMatchKey,
-				const Protocol selectedProtocol) const;
-
-			HtmlTag HtmlTagPosition(const DataModel::LayoutItem::LayoutPosition posx,
-				const DataModel::LayoutItem::LayoutPosition posy,
-				const DataModel::LayoutItem::LayoutPosition posz) const;
-
-			HtmlTag HtmlTagPosition(const DataModel::LayoutItem::LayoutPosition posx,
-				const DataModel::LayoutItem::LayoutPosition posy,
-				const DataModel::LayoutItem::LayoutPosition posz,
-				const DataModel::LayoutItem::Visible visible) const;
-
-			HtmlTag HtmlTagProgramModeSelector(const ControlID controlID, ProgramMode& mode) const;
-			HtmlTag HtmlTagCvFields(const ControlID controlID, const ProgramMode programMode) const;
-			HtmlTag HtmlTagMfxFields(const ControlID controlID) const;
-
-			HtmlTag HtmlTagInput8BitValueWithLabel() const;
-
-			HtmlTag HtmlTagInputBitValue(std::string name) const;
-
-			std::map<std::string,ObjectID> GetMultipleUnitSlaveOptions() const;
+			void PrintMainHTML();
 
 			void HandleAskShutdown();
-			void HandleSelectLoco(const std::map<std::string, std::string>& arguments);
-			void HandleLayerEdit(const std::map<std::string, std::string>& arguments);
-			void HandleLayerSave(const std::map<std::string, std::string>& arguments);
-			void HandleLayerList();
-			void HandleLayerAskDelete(const std::map<std::string, std::string>& arguments);
-			void HandleLayerDelete(const std::map<std::string, std::string>& arguments);
-			void HandleControlEdit(const std::map<std::string, std::string>& arguments);
-			void HandleControlSave(const std::map<std::string, std::string>& arguments);
-			void HandleControlList();
-			void HandleControlAskDelete(const std::map<std::string, std::string>& arguments);
-			void HandleControlDelete(const std::map<std::string, std::string>& arguments);
-			void HandleLocoBaseSpeed(const std::map<std::string,std::string>& arguments);
-			void HandleLocoBaseOrientation(const std::map<std::string,std::string>& arguments);
-			void HandleLocoFunction(const std::map<std::string, std::string>& arguments);
-			void HandleLocoEdit(const std::map<std::string, std::string>& arguments);
-			void HandleLocoSave(const std::map<std::string, std::string>& arguments, const std::string& postFile);
-			void HandleLocoImage(const std::string& uri);
-			void HandleLocoList();
-			void HandleLocoAskDelete(const std::map<std::string, std::string>& arguments);
-			void HandleLocoDelete(const std::map<std::string, std::string>& arguments);
-			void HandleLocoRelease(const std::map<std::string, std::string>& arguments);
-			void HandleLocoAddTimeTable(const std::map<std::string, std::string>& arguments);
-			void HandleMultipleUnitEdit(const std::map<std::string, std::string>& arguments);
-			void HandleMultipleUnitSave(const std::map<std::string, std::string>& arguments);
-			void HandleMultipleUnitList();
-			void HandleMultipleUnitAskDelete(const std::map<std::string, std::string>& arguments);
-			void HandleMultipleUnitDelete(const std::map<std::string, std::string>& arguments);
-			void HandleMultipleUnitRelease(const std::map<std::string, std::string>& arguments);
-			void HandleProtocol(const std::map<std::string, std::string>& arguments);
-			void HandleAccessoryAddress(const std::map<std::string, std::string>& arguments);
-			void HandleFeedbackDeviceBus(const std::map<std::string, std::string>& arguments);
-			void HandleLayout(const std::map<std::string,std::string>& arguments);
-			void HandleAccessoryEdit(const std::map<std::string,std::string>& arguments);
-			void HandleAccessorySave(const std::map<std::string,std::string>& arguments);
-			void HandleAccessoryState(const std::map<std::string,std::string>& arguments);
-			void HandleAccessoryList();
-			void HandleAccessoryAskDelete(const std::map<std::string,std::string>& arguments);
-			void HandleAccessoryDelete(const std::map<std::string,std::string>& arguments);
-			void HandleAccessoryGet(const std::map<std::string,std::string>& arguments);
-			void HandleAccessoryRelease(const std::map<std::string,std::string>& arguments);
-			void HandleSwitchEdit(const std::map<std::string,std::string>& arguments);
-			void HandleSwitchSave(const std::map<std::string,std::string>& arguments);
-			void HandleSwitchState(const std::map<std::string,std::string>& arguments);
-			void HandleSwitchList();
-			void HandleSwitchAskDelete(const std::map<std::string,std::string>& arguments);
-			void HandleSwitchDelete(const std::map<std::string,std::string>& arguments);
-			void HandleSwitchGet(const std::map<std::string,std::string>& arguments);
-			void HandleSwitchRelease(const std::map<std::string,std::string>& arguments);
-			void HandleFeedbackEdit(const std::map<std::string,std::string>& arguments);
-			void HandleFeedbackSave(const std::map<std::string,std::string>& arguments);
-			void HandleFeedbackState(const std::map<std::string,std::string>& arguments);
-			void HandleFeedbackList();
-			void HandleFeedbackAskDelete(const std::map<std::string,std::string>& arguments);
-			void HandleFeedbackDelete(const std::map<std::string,std::string>& arguments);
-			void HandleFeedbackGet(const std::map<std::string,std::string>& arguments);
-			void HandleLocoSelector(const std::map<std::string,std::string>& arguments);
-			void HandleLayerSelector(const std::map<std::string,std::string>& arguments);
-			void HandleFeedbackAdd(const std::map<std::string,std::string>& arguments);
-			void HandleSettingsEdit();
-			void HandleSettingsSave(const std::map<std::string, std::string>& arguments);
+			void HandleShutdown();
+			void HandleBooster(const std::map<std::string,std::string>& arguments);
 			void HandleSlaveAdd(const std::map<std::string,std::string>& arguments);
-			void HandleTimestamp(const std::map<std::string,std::string>& arguments);
-			void HandleControlArguments(const std::map<std::string,std::string>& arguments);
-			void HandleProgram();
-			void HandleProgramModeSelector(const std::map<std::string,std::string>& arguments);
-			void HandleProgramRead(const std::map<std::string,std::string>& arguments);
-			void HandleProgramWrite(const std::map<std::string,std::string>& arguments);
-			void HandleProgramReadMfx(const std::map<std::string,std::string>& arguments);
-			void HandleProgramWriteMfx(const std::map<std::string,std::string>& arguments);
-			void HandleCvFields(const std::map<std::string,std::string>& arguments);
-			void HandleNewPosition(const std::map<std::string,std::string>& arguments);
-			void HandleNewPositionInternal(const std::map<std::string,std::string>& arguments, std::string& result);
-			void HandleRotate(const std::map<std::string,std::string>& arguments);
+			void HandleLocoImage(const std::string& uri);
 			void HandleUpdater(const std::map<std::string,std::string>& headers);
-			void WorkerImpl();
 
 			Logger::Logger* logger;
 			unsigned int id;
@@ -352,15 +176,24 @@ namespace Server { namespace Web
 			WebServer& server;
 			std::thread clientThread;
 			Manager& manager;
+			const WebClientHtml html;
+			WebClientCommands commands;
+			WebClientAccessory accessory;
 			WebClientCluster cluster;
-			WebClientTrack track;
-			WebClientSignal signal;
-			WebClientRoute route;
-			WebClientText text;
+			WebClientControl control;
 			WebClientCounter counter;
+			WebClientFeedback feedback;
+			WebClientLayer layer;
+			WebClientLoco loco;
+			WebClientMultipleUnit multipleUnit;
+			WebClientProgram program;
+			WebClientRoute route;
+			WebClientSettings settings;
+			WebClientSignal signal;
+			WebClientSwitch mySwitch;
+			WebClientText text;
+			WebClientTrack track;
 			bool headOnly;
-			unsigned int buttonID;
 	};
-
 }} // namespace Server::Web
 

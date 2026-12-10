@@ -36,7 +36,7 @@ along with RailControl; see the file LICENCE. If not see
 #include "Server/Web/HtmlTagSelectWithLabel.h"
 #include "Server/Web/HtmlTagSelectOrientationWithLabel.h"
 #include "Server/Web/HtmlTagSignal.h"
-#include "Server/Web/WebClient.h"
+#include "Server/Web/WebClientReply.h"
 #include "Server/Web/WebClientCluster.h"
 #include "Server/Web/WebClientSignal.h"
 #include "Server/Web/WebClientStatic.h"
@@ -137,8 +137,8 @@ namespace Server { namespace Web
 		mainContent.AddClass("tab_content");
 		mainContent.AddChildTag(HtmlTagInputTextWithLabel("name", Languages::TextName, name).AddAttribute("onkeyup", "updateName();"));
 		mainContent.AddChildTag(HtmlTagSelectWithLabel("signaltype", Languages::TextType, signalTypeOptions, signalType));
-		mainContent.AddChildTag(client.HtmlTagControlAccessory(controlId, "signal", signalID));
-		mainContent.AddChildTag(HtmlTag("div").AddId("select_protocol").AddChildTag(client.HtmlTagMatchKeyProtocolAccessory(controlId, matchKey, protocol)));
+		mainContent.AddChildTag(html.HtmlTagControlAccessory(controlId, "signal", signalID));
+		mainContent.AddChildTag(HtmlTag("div").AddId("select_protocol").AddChildTag(html.HtmlTagMatchKeyProtocolAccessory(controlId, matchKey, protocol)));
 		mainContent.AddChildTag(HtmlTagInputIntegerWithLabel("address", Languages::TextBaseAddress, address, 1, 2044));
 		mainContent.AddChildTag(WebClientStatic::HtmlTagDuration(duration));
 		mainContent.AddChildTag(HtmlTagInputCheckboxWithLabel("inverted", Languages::TextInverted, "true", inverted));
@@ -155,7 +155,7 @@ namespace Server { namespace Web
 		addressContent.AddChildTag(HtmlTag("div").AddId("addresses"));
 		formContent.AddChildTag(addressContent);
 
-		formContent.AddChildTag(client.HtmlTagTabPosition(posx, posy, posz, rotation));
+		formContent.AddChildTag(html.HtmlTagTabPosition(posx, posy, posz, rotation));
 
 		content.AddChildTag(HtmlTag("div").AddClass("popup_content").AddChildTag(HtmlTag("form").AddId("editform").AddChildTag(formContent)));
 		content.AddChildTag(HtmlTagButtonCancel());
@@ -244,11 +244,11 @@ namespace Server { namespace Web
 			inverted,
 			result))
 		{
-			client.ReplyResponse(WebClient::ResponseError, result);
+			client.ReplyResponse(WebClientReply::ResponseError, result);
 			return;
 		}
 
-		client.ReplyResponse(WebClient::ResponseInfo, Languages::TextSignalSaved, name);
+		client.ReplyResponse(WebClientReply::ResponseInfo, Languages::TextSignalSaved, name);
 	}
 
 	void WebClientSignal::HandleSignalState(const map<string, string>& arguments)
@@ -362,7 +362,7 @@ namespace Server { namespace Web
 			const AccessoryConfig& signalConfig = signal.second;
 			HtmlTag row("tr");
 			row.AddChildTag(HtmlTag("td").AddContent(signal.first));
-			row.AddChildTag(HtmlTag("td").AddContent(client.ProtocolName(signalConfig.GetProtocol())));
+			row.AddChildTag(HtmlTag("td").AddContent(WebClientHtml::ProtocolName(signalConfig.GetProtocol())));
 			row.AddChildTag(HtmlTag("td").AddContent(to_string(signalConfig.GetAddress())));
 			const SignalID signalId = signalConfig.GetObjectIdentifier().GetObjectID();
 			const string& signalIdString = to_string(signalId);
@@ -426,7 +426,7 @@ namespace Server { namespace Web
 		const DataModel::Signal* signal = manager.GetSignal(signalID);
 		if (signal == nullptr)
 		{
-			client.ReplyResponse(WebClient::ResponseError, Languages::TextSignalDoesNotExist);
+			client.ReplyResponse(WebClientReply::ResponseError, Languages::TextSignalDoesNotExist);
 			return;
 		}
 
@@ -434,11 +434,11 @@ namespace Server { namespace Web
 		string result;
 		if (!manager.SignalDelete(signalID, result))
 		{
-			client.ReplyResponse(WebClient::ResponseError, result);
+			client.ReplyResponse(WebClientReply::ResponseError, result);
 			return;
 		}
 
-		client.ReplyResponse(WebClient::ResponseInfo, Languages::TextSignalDeleted, name);
+		client.ReplyResponse(WebClientReply::ResponseInfo, Languages::TextSignalDeleted, name);
 	}
 
 	void WebClientSignal::HandleSignalGet(const map<string, string>& arguments)
@@ -464,6 +464,20 @@ namespace Server { namespace Web
 	{
 		const string name = Utils::Utils::GetStringMapEntry(arguments, "name");
 		const SignalID signalId = static_cast<SignalID>(Utils::Utils::GetIntegerMapEntry(arguments, "signal"));
-		client.ReplyHtmlWithHeader(client.HtmlTagRelationSignalState(name, signalId));
+		client.ReplyHtmlWithHeader(html.HtmlTagRelationSignalState(name, signalId));
+	}
+
+	void WebClientSignal::RegisterCommands(WebClientCommands& commands)
+	{
+		commands.Add("signaladdresses", [this](const Arguments& arguments) { HandleSignalAddresses(arguments); });
+		commands.Add("signaledit", [this](const Arguments& arguments) { HandleSignalEdit(arguments); });
+		commands.Add("signalsave", [this](const Arguments& arguments) { HandleSignalSave(arguments); });
+		commands.Add("signalstate", [this](const Arguments& arguments) { HandleSignalState(arguments); });
+		commands.Add("signalstates", [this](const Arguments& arguments) { HandleSignalStates(arguments); });
+		commands.Add("signallist", [this](const Arguments&) { HandleSignalList(); });
+		commands.Add("signalaskdelete", [this](const Arguments& arguments) { HandleSignalAskDelete(arguments); });
+		commands.Add("signaldelete", [this](const Arguments& arguments) { HandleSignalDelete(arguments); });
+		commands.Add("signalget", [this](const Arguments& arguments) { HandleSignalGet(arguments); });
+		commands.Add("signalrelease", [this](const Arguments& arguments) { HandleSignalRelease(arguments); });
 	}
 }} // namespace Server::Web

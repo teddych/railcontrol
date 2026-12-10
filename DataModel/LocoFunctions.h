@@ -57,8 +57,8 @@ namespace DataModel
 		// Only add numbers!
 		// If you add numbers, add them also in
 		// - ProtocolMaerklin.cpp
-		// - WebServer::WebClient::HtmlTagRelationObject
-		// - WebServer::WebClient::HandleLocoEdit
+		// - Server::Web::WebClientRoute::HtmlTagRelationObject
+		// - Server::Web::WebClientLoco::HandleLocoEdit
 		LocoFunctionIconNone = 0,
 		LocoFunctionIconDefault = 1,
 		// logical functions

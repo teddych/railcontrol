@@ -31,7 +31,8 @@ along with RailControl; see the file LICENCE. If not see
 #include "Server/Web/HtmlTagInputIntegerWithLabel.h"
 #include "Server/Web/HtmlTagInputTextWithLabel.h"
 #include "Server/Web/HtmlTagCounter.h"
-#include "Server/Web/WebClient.h"
+#include "Server/Web/WebClientReply.h"
+#include "Server/Web/WebClientStatic.h"
 #include "Server/Web/WebClientCounter.h"
 
 using namespace DataModel;
@@ -91,7 +92,7 @@ namespace Server { namespace Web
 		mainContent.AddChildTag(HtmlTagInputIntegerWithLabel("min", Languages::TextMin, min, -255, 0));
 		formContent.AddChildTag(mainContent);
 
-		formContent.AddChildTag(client.HtmlTagTabPosition(posx, posy, posz, rotation));
+		formContent.AddChildTag(html.HtmlTagTabPosition(posx, posy, posz, rotation));
 
 		content.AddChildTag(HtmlTag("div").AddClass("popup_content").AddChildTag(HtmlTag("form").AddId("editform").AddChildTag(formContent)));
 		content.AddChildTag(HtmlTagButtonCancel());
@@ -120,11 +121,11 @@ namespace Server { namespace Web
 			rotation,
 			result))
 		{
-			client.ReplyResponse(WebClient::ResponseError, result);
+			client.ReplyResponse(WebClientReply::ResponseError, result);
 			return;
 		}
 
-		client.ReplyResponse(WebClient::ResponseInfo, Languages::TextCounterSaved, name);
+		client.ReplyResponse(WebClientReply::ResponseInfo, Languages::TextCounterSaved, name);
 	}
 
 	void WebClientCounter::HandleCounterList()
@@ -185,7 +186,7 @@ namespace Server { namespace Web
 		const DataModel::Counter* counter = manager.GetCounter(counterID);
 		if (!counter)
 		{
-			client.ReplyResponse(WebClient::ResponseError, Languages::TextCounterDoesNotExist);
+			client.ReplyResponse(WebClientReply::ResponseError, Languages::TextCounterDoesNotExist);
 			return;
 		}
 
@@ -193,11 +194,11 @@ namespace Server { namespace Web
 		string result;
 		if (!manager.CounterDelete(counterID, result))
 		{
-			client.ReplyResponse(WebClient::ResponseError, result);
+			client.ReplyResponse(WebClientReply::ResponseError, result);
 			return;
 		}
 
-		client.ReplyResponse(WebClient::ResponseInfo, Languages::TextCounterDeleted, name);
+		client.ReplyResponse(WebClientReply::ResponseInfo, Languages::TextCounterDeleted, name);
 	}
 
 	void WebClientCounter::HandleCounterGet(const map<string, string>& arguments)
@@ -218,11 +219,11 @@ namespace Server { namespace Web
 		const bool result = manager.Count(counterID, CounterTypeIncrement);
 		if (result)
 		{
-			client.ReplyResponse(WebClient::ResponseInfo, Languages::TextCounterIncremented);
+			client.ReplyResponse(WebClientReply::ResponseInfo, Languages::TextCounterIncremented);
 		}
 		else
 		{
-			client.ReplyResponse(WebClient::ResponseWarning, Languages::TextCounterReachedLimit);
+			client.ReplyResponse(WebClientReply::ResponseWarning, Languages::TextCounterReachedLimit);
 		}
 	}
 
@@ -232,11 +233,23 @@ namespace Server { namespace Web
 		const bool result = manager.Count(counterID, CounterTypeDecrement);
 		if (result)
 		{
-			client.ReplyResponse(WebClient::ResponseInfo, Languages::TextCounterDecremented);
+			client.ReplyResponse(WebClientReply::ResponseInfo, Languages::TextCounterDecremented);
 		}
 		else
 		{
-			client.ReplyResponse(WebClient::ResponseWarning, Languages::TextCounterReachedLimit);
+			client.ReplyResponse(WebClientReply::ResponseWarning, Languages::TextCounterReachedLimit);
 		}
+	}
+
+	void WebClientCounter::RegisterCommands(WebClientCommands& commands)
+	{
+		commands.Add("counterlist", [this](const Arguments&) { HandleCounterList(); });
+		commands.Add("counteredit", [this](const Arguments& arguments) { HandleCounterEdit(arguments); });
+		commands.Add("countersave", [this](const Arguments& arguments) { HandleCounterSave(arguments); });
+		commands.Add("counteraskdelete", [this](const Arguments& arguments) { HandleCounterAskDelete(arguments); });
+		commands.Add("counterdelete", [this](const Arguments& arguments) { HandleCounterDelete(arguments); });
+		commands.Add("counterget", [this](const Arguments& arguments) { HandleCounterGet(arguments); });
+		commands.Add("counterincrement", [this](const Arguments& arguments) { HandleCounterIncrement(arguments); });
+		commands.Add("counterdecrement", [this](const Arguments& arguments) { HandleCounterDecrement(arguments); });
 	}
 }} // namespace Server::Web

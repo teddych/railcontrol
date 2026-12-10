@@ -25,24 +25,23 @@ along with RailControl; see the file LICENCE. If not see
 
 #include "Logger/Logger.h"
 #include "Manager.h"
+#include "Server/Web/WebClientBase.h"
 
 namespace Server { namespace Web
 {
-	class WebClient;
-
-	class WebClientSignal
+	class WebClientSignal : public WebClientBase
 	{
 		public:
 			WebClientSignal() = delete;
 			WebClientSignal(const WebClientSignal&) = delete;
 			WebClientSignal& operator=(const WebClientSignal&) = delete;
 
-			inline WebClientSignal(Manager& manager, WebClient& client, Logger::Logger* logger)
-			:	manager(manager),
-				client(client),
-				logger(logger)
+			inline WebClientSignal(Manager& manager, WebClientReply& client, Logger::Logger* logger)
+			:	WebClientBase(manager, client, logger)
 			{
 			}
+
+			void RegisterCommands(WebClientCommands& commands) override;
 
 			void HandleSignalEdit(const std::map<std::string,std::string>& arguments);
 			void HandleSignalSave(const std::map<std::string,std::string>& arguments);
@@ -55,11 +54,6 @@ namespace Server { namespace Web
 			void HandleSignalState(const std::map<std::string, std::string>& arguments);
 			void HandleSignalStates(const std::map<std::string, std::string>& arguments);
 			void HandleSignalAddresses(const std::map<std::string, std::string>& arguments);
-
-		private:
-			Manager& manager;
-			WebClient& client;
-			Logger::Logger* logger;
 	};
 
 }} // namespace Server::Web

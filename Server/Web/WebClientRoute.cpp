@@ -42,7 +42,7 @@ along with RailControl; see the file LICENCE. If not see
 #include "Server/Web/HtmlTagSelectOrientation.h"
 #include "Server/Web/HtmlTagSelectWithLabel.h"
 #include "Server/Web/HtmlTagSpace.h"
-#include "Server/Web/WebClient.h"
+#include "Server/Web/WebClientReply.h"
 #include "Server/Web/WebClientRoute.h"
 #include "Server/Web/WebClientStatic.h"
 #include "Utils/Integer.h"
@@ -236,7 +236,7 @@ namespace Server { namespace Web
 		relationConditions.AddChildTag(HtmlTag("br"));
 		formContent.AddChildTag(relationConditions);
 
-		formContent.AddChildTag(client.HtmlTagTabPosition(posx, posy, posz, visible));
+		formContent.AddChildTag(html.HtmlTagTabPosition(posx, posy, posz, visible));
 
 		HtmlTag automodeContent("div");
 		automodeContent.AddId("tab_automode");
@@ -503,10 +503,10 @@ namespace Server { namespace Web
 			followUpRoute,
 			result))
 		{
-			client.ReplyResponse(client.ResponseError, result);
+			client.ReplyResponse(WebClientReply::ResponseError, result);
 			return;
 		}
-		client.ReplyResponse(client.ResponseInfo, Languages::TextRouteSaved, name);
+		client.ReplyResponse(WebClientReply::ResponseInfo, Languages::TextRouteSaved, name);
 	}
 
 	void WebClientRoute::HandleRouteAskDelete(const map<string, string>& arguments)
@@ -545,7 +545,7 @@ namespace Server { namespace Web
 		const DataModel::Route* route = manager.GetRoute(routeID);
 		if (route == nullptr)
 		{
-			client.ReplyResponse(client.ResponseError, Languages::TextRouteDoesNotExist);
+			client.ReplyResponse(WebClientReply::ResponseError, Languages::TextRouteDoesNotExist);
 			return;
 		}
 
@@ -553,11 +553,11 @@ namespace Server { namespace Web
 		string result;
 		if (!manager.RouteDelete(routeID, result))
 		{
-			client.ReplyResponse(client.ResponseError, result);
+			client.ReplyResponse(WebClientReply::ResponseError, result);
 			return;
 		}
 
-		client.ReplyResponse(client.ResponseInfo, Languages::TextRouteDeleted, name);
+		client.ReplyResponse(WebClientReply::ResponseInfo, Languages::TextRouteDeleted, name);
 	}
 
 	void WebClientRoute::HandleRouteList()
@@ -764,7 +764,7 @@ namespace Server { namespace Web
 				HtmlTag contentState("div");
 				contentState.AddId(name + "_state");
 				contentState.AddClass("inline-block");
-				contentState.AddChildTag(client.HtmlTagRelationSignalState(name, signalId, state));
+				contentState.AddChildTag(html.HtmlTagRelationSignalState(name, signalId, state));
 				content.AddChildTag(contentState);
 				return content;
 			}
@@ -1061,5 +1061,21 @@ namespace Server { namespace Web
 	{
 		const TrackID trackID = static_cast<TrackID>(Utils::Utils::GetIntegerMapEntry(arguments, "track", TrackNone));
 		client.ReplyHtmlWithHeader(HtmlTagSelectFeedbacksOfTrack(trackID));
+	}
+
+	void WebClientRoute::RegisterCommands(WebClientCommands& commands)
+	{
+		commands.Add("routeedit", [this](const Arguments& arguments) { HandleRouteEdit(arguments); });
+		commands.Add("routesave", [this](const Arguments& arguments) { HandleRouteSave(arguments); });
+		commands.Add("routelist", [this](const Arguments&) { HandleRouteList(); });
+		commands.Add("routeaskdelete", [this](const Arguments& arguments) { HandleRouteAskDelete(arguments); });
+		commands.Add("routedelete", [this](const Arguments& arguments) { HandleRouteDelete(arguments); });
+		commands.Add("routeget", [this](const Arguments& arguments) { HandleRouteGet(arguments); });
+		commands.Add("routeexecute", [this](const Arguments& arguments) { HandleRouteExecute(arguments); });
+		commands.Add("routerelease", [this](const Arguments& arguments) { HandleRouteRelease(arguments); });
+		commands.Add("relationadd", [this](const Arguments& arguments) { HandleRelationAdd(arguments); });
+		commands.Add("relationobject", [this](const Arguments& arguments) { HandleRelationObject(arguments); });
+		commands.Add("switchstates", [this](const Arguments& arguments) { HandleRelationSwitchStates(arguments); });
+		commands.Add("feedbacksoftrack", [this](const Arguments& arguments) { HandleFeedbacksOfTrack(arguments); });
 	}
 }} // namespace Server::Web

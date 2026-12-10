@@ -20,11 +20,13 @@ along with RailControl; see the file LICENCE. If not see
 
 #pragma once
 
-//#include <deque>
 #include <map>
 #include <string>
 #include <vector>
 
+#include "DataModel/Loco.h"
+#include "DataModel/LocoFunctions.h"
+#include "DataModel/Track.h"
 #include "Server/Web/HtmlTag.h"
 #include "Server/Web/HtmlTagInputHidden.h"
 #include "Server/Web/HtmlTagSelectWithLabel.h"
@@ -44,8 +46,6 @@ namespace Server { namespace Web
 				const bool addDefault = true);
 
 			static HtmlTag HtmlTagControlArgument(const HardwareType hardwareType, const unsigned char argNr, const ArgumentType type, const std::string& value);
-			static std::string DefaultIpAddress(const HardwareType hardwareType);
-
 
 			template<class T>
 			static HtmlTag HtmlTagMatchKey(const std::map<std::string,T>& matchKeyMap,
@@ -111,8 +111,6 @@ namespace Server { namespace Web
 				const ObjectID objectId,
 				const std::map<std::string,ObjectID>& options);
 
-			static std::map<std::string,ObjectID> GetLocoSlaveOptions(const LocoID locoID = LocoNone);
-
 			static const std::map<std::string,HardwareType> ListHardwareNames();
 
 			static std::vector<ObjectID> InterpretSlaveData(const std::string& prefix, const std::map<std::string,std::string>& arguments);
@@ -141,9 +139,8 @@ namespace Server { namespace Web
 				return DataModel::ObjectIdentifier(ObjectTypeMultipleUnit, multipleUnitID);
 			}
 
-			static std::vector<DataModel::Relation*> ConvertSlaveIDVectorToRelation(Manager& manager,
-				const MultipleUnitID multipleUnitID,
-				const std::vector<LocoID>& slaveIDs);
+		private:
+			static std::string DefaultIpAddress(const HardwareType hardwareType);
 	};
 
 }} // namespace Server::Web

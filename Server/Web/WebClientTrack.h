@@ -25,22 +25,23 @@ along with RailControl; see the file LICENCE. If not see
 
 #include "Logger/Logger.h"
 #include "Manager.h"
+#include "Server/Web/WebClientBase.h"
 
 namespace Server { namespace Web
 {
-	class WebClient;
-
-	class WebClientTrack
+	class WebClientTrack : public WebClientBase
 	{
 		public:
 			WebClientTrack() = delete;
+			WebClientTrack(const WebClientTrack&) = delete;
+			WebClientTrack& operator=(const WebClientTrack&) = delete;
 
-			inline WebClientTrack(Manager& manager, WebClient& client, Logger::Logger* logger)
-			:	manager(manager),
-				client(client),
-				logger(logger)
+			inline WebClientTrack(Manager& manager, WebClientReply& client, Logger::Logger* logger)
+			:	WebClientBase(manager, client, logger)
 			{
 			}
+
+			void RegisterCommands(WebClientCommands& commands) override;
 
 			void HandleTrackEdit(const std::map<std::string,std::string>& arguments);
 			void HandleTrackSave(const std::map<std::string,std::string>& arguments);
@@ -70,9 +71,5 @@ namespace Server { namespace Web
 				const bool allowLocoTurn,
 				const bool releaseWhenFree,
 				const DataModel::Cluster* cluster);
-
-			Manager& manager;
-			WebClient& client;
-			Logger::Logger* logger;
 	};
 }} // namespace Server::Web

@@ -26,21 +26,23 @@ along with RailControl; see the file LICENCE. If not see
 
 #include "DataModel/Relation.h"
 #include "Manager.h"
+#include "Server/Web/WebClientBase.h"
 
 namespace Server { namespace Web
 {
-	class WebClient;
-
-	class WebClientCluster
+	class WebClientCluster : public WebClientBase
 	{
 		public:
 			WebClientCluster() = delete;
+			WebClientCluster(const WebClientCluster&) = delete;
+			WebClientCluster& operator=(const WebClientCluster&) = delete;
 
-			inline WebClientCluster(Manager& manager, WebClient& client)
-			:	manager(manager),
-				client(client)
+			inline WebClientCluster(Manager& manager, WebClientReply& client, Logger::Logger* logger)
+			:	WebClientBase(manager, client, logger)
 			{
 			}
+
+			void RegisterCommands(WebClientCommands& commands) override;
 
 			void HandleClusterList();
 
@@ -62,10 +64,6 @@ namespace Server { namespace Web
 			void HandleClusterDelete(const std::map<std::string,std::string>& arguments);
 
 			std::map<std::string,ObjectID> GetTrackOptions(const ClusterID clusterId = ClusterNone) const;
-
-		private:
-			Manager& manager;
-			WebClient& client;
 	};
 
 }} // namespace Server::Web

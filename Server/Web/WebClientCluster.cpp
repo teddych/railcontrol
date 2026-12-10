@@ -33,7 +33,7 @@ along with RailControl; see the file LICENCE. If not see
 #include "Server/Web/HtmlTagInputHidden.h"
 #include "Server/Web/HtmlTagInputTextWithLabel.h"
 #include "Server/Web/HtmlTagSelect.h"
-#include "Server/Web/WebClient.h"
+#include "Server/Web/WebClientReply.h"
 #include "Server/Web/WebClientCluster.h"
 #include "Server/Web/WebClientStatic.h"
 
@@ -204,11 +204,11 @@ namespace Server { namespace Web
 		string result;
 		if (!manager.ClusterSave(clusterID, name, tracks, result))
 		{
-			client.ReplyResponse(WebClient::ResponseError, result);
+			client.ReplyResponse(WebClientReply::ResponseError, result);
 			return;
 		}
 
-		client.ReplyResponse(WebClient::ResponseInfo, Languages::TextClusterSaved, name);
+		client.ReplyResponse(WebClientReply::ResponseInfo, Languages::TextClusterSaved, name);
 	}
 
 	void WebClientCluster::HandleClusterAskDelete(const map<string, string>& arguments)
@@ -246,7 +246,7 @@ namespace Server { namespace Web
 		const Cluster* cluster = manager.GetCluster(clusterID);
 		if (!cluster)
 		{
-			client.ReplyResponse(WebClient::ResponseError, Languages::TextClusterDoesNotExist);
+			client.ReplyResponse(WebClientReply::ResponseError, Languages::TextClusterDoesNotExist);
 			return;
 		}
 
@@ -254,11 +254,11 @@ namespace Server { namespace Web
 
 		if (!manager.ClusterDelete(clusterID))
 		{
-			client.ReplyResponse(WebClient::ResponseError, Languages::TextClusterDoesNotExist);
+			client.ReplyResponse(WebClientReply::ResponseError, Languages::TextClusterDoesNotExist);
 			return;
 		}
 
-		client.ReplyResponse(WebClient::ResponseInfo, Languages::TextClusterDeleted, name);
+		client.ReplyResponse(WebClientReply::ResponseInfo, Languages::TextClusterDeleted, name);
 	}
 
 	map<string,ObjectID> WebClientCluster::GetTrackOptions(const ClusterID clusterId) const
@@ -276,5 +276,14 @@ namespace Server { namespace Web
 			trackOptions[track.first] = track.second->GetID();
 		}
 		return trackOptions;
+	}
+
+	void WebClientCluster::RegisterCommands(WebClientCommands& commands)
+	{
+		commands.Add("clusterlist", [this](const Arguments&) { HandleClusterList(); });
+		commands.Add("clusteredit", [this](const Arguments& arguments) { HandleClusterEdit(arguments); });
+		commands.Add("clustersave", [this](const Arguments& arguments) { HandleClusterSave(arguments); });
+		commands.Add("clusteraskdelete", [this](const Arguments& arguments) { HandleClusterAskDelete(arguments); });
+		commands.Add("clusterdelete", [this](const Arguments& arguments) { HandleClusterDelete(arguments); });
 	}
 }} // namespace Server::Web

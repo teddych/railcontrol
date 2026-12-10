@@ -22,25 +22,23 @@ along with RailControl; see the file LICENCE. If not see
 
 #include "Logger/Logger.h"
 #include "Manager.h"
-#include "Server/Web/WebClient.h"
+#include "Server/Web/WebClientBase.h"
 
 namespace Server { namespace Web
 {
-	class WebClient;
-
-	class WebClientRoute
+	class WebClientRoute : public WebClientBase
 	{
 		public:
 			WebClientRoute() = delete;
 			WebClientRoute(const WebClientRoute&) = delete;
 			WebClientRoute& operator=(const WebClientRoute&) = delete;
 
-			inline WebClientRoute(Manager& manager, WebClient& client, Logger::Logger* logger)
-			:	manager(manager),
-				client(client),
-				logger(logger)
+			inline WebClientRoute(Manager& manager, WebClientReply& client, Logger::Logger* logger)
+			:	WebClientBase(manager, client, logger)
 			{
 			}
+
+			void RegisterCommands(WebClientCommands& commands) override;
 
 			void HandleRouteEdit(const std::map<std::string,std::string>& arguments);
 			void HandleRouteSave(const std::map<std::string,std::string>& arguments);
@@ -87,10 +85,6 @@ namespace Server { namespace Web
 				const FeedbackID feedbackIdStop = FeedbackNone,
 				const Delay stopDelay = 0,
 				const FeedbackID feedbackIdOver = FeedbackNone) const;
-
-			Manager& manager;
-			WebClient& client;
-			Logger::Logger* logger;
 	};
 }} // namespace Server::Web
 

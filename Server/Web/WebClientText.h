@@ -24,23 +24,23 @@ along with RailControl; see the file LICENCE. If not see
 #include <string>
 
 #include "Manager.h"
+#include "Server/Web/WebClientBase.h"
 
 namespace Server { namespace Web
 {
-	class WebClient;
-
-	class WebClientText
+	class WebClientText : public WebClientBase
 	{
 		public:
 			WebClientText() = delete;
 			WebClientText(const WebClientText&) = delete;
 			WebClientText& operator=(const WebClientText&) = delete;
 
-			inline WebClientText(Manager& manager, WebClient& client)
-			:	manager(manager),
-				client(client)
+			inline WebClientText(Manager& manager, WebClientReply& client, Logger::Logger* logger)
+			:	WebClientBase(manager, client, logger)
 			{
 			}
+
+			void RegisterCommands(WebClientCommands& commands) override;
 
 			void HandleTextEdit(const std::map<std::string,std::string>& arguments);
 			void HandleTextSave(const std::map<std::string,std::string>& arguments);
@@ -48,10 +48,6 @@ namespace Server { namespace Web
 			void HandleTextAskDelete(const std::map<std::string,std::string>& arguments);
 			void HandleTextDelete(const std::map<std::string,std::string>& arguments);
 			void HandleTextGet(const std::map<std::string, std::string>& arguments);
-
-		private:
-			Manager& manager;
-			WebClient& client;
 	};
 }} // namespace Server::Web
 
