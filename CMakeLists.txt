@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.14)
 
 if(EXISTS "${CMAKE_SOURCE_DIR}/.git")
 	find_package(Git QUIET)
@@ -322,21 +322,32 @@ ${CMAKE_CURRENT_BINARY_DIR}/Version.cpp
 Version.h
 )
 
-find_package(SQLite3 REQUIRED)
-if(TARGET SQLite::SQLite3)
-	target_link_libraries(${PROJECT_NAME} PRIVATE SQLite::SQLite3)
+find_package(SQLite3)
+if(NOT SQLite3_FOUND)
+	message(FATAL_ERROR
+		"SQLite3 (library and headers) not found. Please install the SQLite3 development package:\n"
+		"  Cygwin:        libsqlite3-devel\n"
+		"  Debian/Ubuntu: libsqlite3-dev\n"
+		"  Fedora:        sqlite-devel\n"
+		"  macOS (brew):  sqlite\n"
+		"Or point CMake to it with -DSQLite3_INCLUDE_DIR=<dir> -DSQLite3_LIBRARY=<file>")
+endif()
+if(TARGET SQLite3::SQLite3)
+	target_link_libraries(${PROJECT_NAME} PRIVATE SQLite3::SQLite3)
 else()
-	target_include_directories(${PROJECT_NAME} PRIVATE ${SQLite3_INCLUDE_DIRS})
-	target_link_libraries(${PROJECT_NAME} PRIVATE ${SQLite3_LIBRARIES})
+	target_link_libraries(${PROJECT_NAME} PRIVATE SQLite::SQLite3)
 endif()
 
-find_package(ZLIB REQUIRED)
-if(TARGET ZLIB::ZLIB)
-	target_link_libraries(${PROJECT_NAME} PRIVATE ZLIB::ZLIB)
-else()
-	target_include_directories(${PROJECT_NAME} PRIVATE ${ZLIB_INCLUDE_DIRS})
-	target_link_libraries(${PROJECT_NAME} PRIVATE ${ZLIB_LIBRARIES})
+find_package(ZLIB)
+if(NOT ZLIB_FOUND)
+	message(FATAL_ERROR
+		"ZLIB (library and headers) not found. Please install the zlib development package:\n"
+		"  Cygwin:        zlib-devel\n"
+		"  Debian/Ubuntu: zlib1g-dev\n"
+		"  Fedora:        zlib-devel\n"
+		"Or point CMake to it with -DZLIB_ROOT=<dir>")
 endif()
+target_link_libraries(${PROJECT_NAME} PRIVATE ZLIB::ZLIB)
 
 set(CMAKE_SHARED_LIBRARY_LINK_CXX_FLAGS "")
 set(CMAKE_CXX_STANDARD 11)
