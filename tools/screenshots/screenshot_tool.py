@@ -4,7 +4,8 @@ RailControl screenshot tool: list generator and image generator for the popups a
 
     list    Crawls the web UI and creates or updates the image list (CSV).
             Existing rows are kept unchanged (so image names, types and URLs can be edited by hand),
-            empty URLs are filled in and newly found popups/tabs/buttons are appended.
+            empty URLs are filled in and newly found popups/tabs/buttons are added.
+            The list is always written sorted by the image name.
             The column "documentation" is recomputed (see check).
 
     check   Only recomputes the column "documentation" (and empty types) by comparing the image list
@@ -65,7 +66,7 @@ import urllib.request
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(SCRIPT_DIR))
-CRAWLER_NAME = 'rc_crawler.html'
+CRAWLER_NAME = 'screenshot_tool.html'
 DEFAULT_LIST = os.path.join(SCRIPT_DIR, 'images.csv')
 FIELDS = ['image', 'type', 'documentation', 'command', 'tab', 'url', 'notes']
 
@@ -159,14 +160,43 @@ def read_list(file_name):
             if row['documentation'].lower() in DOC_EXCLUDED_ALIASES:
                 row['documentation'] = DOC_EXCLUDED
             rows.append(row)
-        return rows
+    report_duplicates(rows)
+    return rows
+
+
+def report_duplicates(rows):
+    """Two rows with the same image name write the same file, so the later image overwrites the earlier one."""
+    names = {}
+    for row in rows:
+        names.setdefault(row['image'], []).append(row)
+    for image, same in names.items():
+        if len(same) > 1:
+            print('Duplicate image name {0} in {1} rows ({2}): the images overwrite each other, rename them by hand'.format(
+                image, len(same), ', '.join('command={0} tab={1}'.format(row['command'], row['tab']) for row in same)))
+
+
+def unique_image_name(image, rows):
+    """Returns image, or image_2, image_3, ... if the name is already used by another row."""
+    names = {row['image'] for row in rows}
+    if image not in names:
+        return image
+    number = 2
+    while '{0}_{1}'.format(image, number) in names:
+        number += 1
+    return '{0}_{1}'.format(image, number)
+
+
+def sort_key(row):
+    """Sorts by image name (case insensitive), then by type, command and tab to get a stable order."""
+    return (row['image'].lower(), row['image'], row['type'], row['command'], row['tab'])
 
 
 def write_list(file_name, rows):
+    """Writes the image list, always sorted by the image name."""
     with open(file_name, 'w', newline='', encoding='utf-8') as file:
         writer = csv.DictWriter(file, fieldnames=FIELDS, delimiter=';', lineterminator='\n')
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(sorted(rows, key=sort_key))
 
 
 def default_image_name(command, tab):
@@ -478,6 +508,7 @@ def generate_list(arguments, crawler):
             image = default_button_name(entry['command'])
         else:
             image = default_image_name(entry['command'], entry['tab'])
+        image = unique_image_name(image, rows)
         excluded = EXCLUDED_BY_DEFAULT.search(image) or EXCLUDED_BY_DEFAULT.search(entry['command'])
         rows.append({
             'image': image,

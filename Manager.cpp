@@ -121,7 +121,6 @@ Manager::Manager(Config& config)
 	if (cs2tcpserver || cs2udpserver)
 	{
 		controls[ControlIdCS2Server] = new Server::CS2::CS2Server(*this, cs2tcpserver, cs2udpserver);
-		serverEnabled = true;
 	}
 
 	storage->AllHardwareParams(hardwareParams);
