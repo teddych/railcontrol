@@ -12,10 +12,22 @@ RailControl screenshot tool: list generator and image generator for the popups a
             with the Documentation directory. Needs neither RailControl nor Firefox.
 
     images  Creates the images listed in the image list, popups optionally in all languages,
-            buttons once (language independent).
+            buttons once (language independent). Rows marked as "excluded" are skipped,
+            unless --include-excluded is given.
+
+    list and images always start an own RailControl with an empty database in a temporary directory
+    on a free port and stop it afterwards. So the images do not depend on the local layout and are reproducible.
+    An already running RailControl is not used and not affected.
+    Popup URLs with fixed ids (e.g. ...&loco=3) fail, use placeholders instead (see below).
+    Before crawling, one control of every hardware type is created (see SAMPLE_CONTROLS) and
+    one object of every other type per language (en, de, es) with a name in that language (see SAMPLE_OBJECTS).
+    Popup URLs can reference them by placeholder, e.g. /?cmd=controledit&control={cs2tcp},
+    /?cmd=locoedit&loco={loco} (object of the language of the image) or /?cmd=locoedit&loco={loco_de}.
+    list writes placeholders instead of the ids of these objects into new rows.
+    list and check add a row for the edit popup of every sample control, if missing.
 
 Requirements:
-    - RailControl must be running (list, images)
+    - Compiled RailControl (list, images), see --railcontrol
     - Firefox (list, images)
     - Python 3.8+ and Selenium 4.11+ (pip install -r tools/screenshots/requirements.txt)
       Selenium Manager downloads geckodriver automatically if it is not in PATH.
@@ -58,9 +70,12 @@ import csv
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
+import tempfile
 import time
+import urllib.parse
 import urllib.request
 
 
@@ -96,11 +111,10 @@ def parse_arguments():
                                help='Documentation directory used for the column "documentation". Default: <repository>/Documentation')
 
     common = argparse.ArgumentParser(add_help=False, parents=[documentation])
-    common.add_argument('--base-url', default='http://127.0.0.1:8082', help='URL of RailControl. Default: http://127.0.0.1:8082')
-    common.add_argument('--html-dir', default=os.path.join(REPO_ROOT, 'html'),
-                        help='html directory served by RailControl. Default: <repository>/html')
     common.add_argument('--firefox', default=None, help='Path to the Firefox binary (optional)')
     common.add_argument('--no-headless', action='store_true', help='Show the Firefox window')
+    common.add_argument('--railcontrol', default=None,
+                        help='RailControl binary started with an empty database. Default: <repository>/railcontrol')
 
     parser = argparse.ArgumentParser(description='List generator and image generator for the RailControl web UI popups and buttons.')
     subparsers = parser.add_subparsers(dest='action', required=True)
@@ -116,6 +130,8 @@ def parse_arguments():
     images_parser.add_argument('--type', default='all', choices=['all', TYPE_POPUP, TYPE_BUTTON],
                                help='Type of the images to create. Default: all')
     images_parser.add_argument('--filter', default='', help='Regular expression matched against the image name')
+    images_parser.add_argument('--include-excluded', action='store_true',
+                               help='Create the images of rows marked as "excluded" in the column "documentation" as well')
     images_parser.add_argument('--out-dir', default=os.path.join(REPO_ROOT, 'screenshots'),
                                help='Output directory. Default: <repository>/screenshots. Use Documentation to update the documentation.')
     images_parser.add_argument('--name', default='{lang}/{image}_{lang}.png',
@@ -382,12 +398,475 @@ def import_selenium():
         sys.exit('Selenium is missing. Install it with: pip install -r tools/screenshots/requirements.txt')
 
 
-def check_railcontrol(base_url):
+def is_reachable(base_url):
     try:
         with urllib.request.urlopen(base_url + '/style.css', timeout=5) as response:
             response.read()
-    except Exception as error:
-        sys.exit('RailControl is not reachable at {0} ({1}). Start RailControl first.'.format(base_url, error))
+        return True
+    except Exception:
+        return False
+
+
+# ---------------------------------------------------------------------------
+# Own RailControl instance with an empty database
+# ---------------------------------------------------------------------------
+
+START_ATTEMPTS = 3      # number of ports tried, if RailControl can not be reached
+POLL_ATTEMPTS = 20      # number of checks per start attempt
+POLL_INTERVAL = 0.5     # seconds between two checks
+SHUTDOWN_TIMEOUT = 10   # seconds to wait for a graceful shutdown
+
+
+def free_port():
+    """Asks the operating system for a free TCP port. It is released before RailControl is started,
+    so another process may take it in between. This is handled by retrying with a new port."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(('127.0.0.1', 0))
+        return sock.getsockname()[1]
+
+
+def find_railcontrol(binary):
+    candidates = [binary] if binary else [os.path.join(REPO_ROOT, 'railcontrol'), os.path.join(REPO_ROOT, 'railcontrol.exe')]
+    for candidate in candidates:
+        if os.path.isfile(candidate):
+            return os.path.abspath(candidate)
+    sys.exit('RailControl binary not found ({0}). Compile RailControl first or use --railcontrol.'.format(', '.join(candidates)))
+
+
+class RailControlInstance:
+    """RailControl started by this tool with an empty database in a temporary directory.
+    The working directory is the repository, because RailControl serves the files of ./html."""
+
+    def __init__(self, binary):
+        self.binary = find_railcontrol(binary)
+        self.directory = None
+        self.process = None
+        self.base_url = None
+
+    def start(self):
+        self.directory = tempfile.mkdtemp(prefix='railcontrol_screenshots_')
+        for _ in range(START_ATTEMPTS):
+            if self.try_start(free_port()):
+                print('RailControl started with an empty database at {0}'.format(self.base_url))
+                return self.base_url
+        log = self.read_log()
+        self.remove_directory()
+        sys.exit('Could not start RailControl {0}.\n{1}'.format(self.binary, log))
+
+    def try_start(self, port):
+        # every attempt starts with an empty database, a failed attempt may have created one
+        database = os.path.join(self.directory, 'railcontrol.sqlite')
+        if os.path.exists(database):
+            os.remove(database)
+        # Config.cpp reads the values literally: no quotes, otherwise they are part of the value
+        config_file = os.path.join(self.directory, 'railcontrol.conf')
+        with open(config_file, 'w', encoding='utf-8') as file:
+            file.write('dbfilename = {0}\n'
+                       'webserverport = {1}\n'
+                       'dbkeepbackups = 0\n'
+                       'logkeepbackups = 0\n'.format(database, port))
+        command = [self.binary, '--silent', '--config=' + config_file, '--logfile=' + self.log_file()]
+        self.process = subprocess.Popen(command, cwd=REPO_ROOT,
+                                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.base_url = 'http://127.0.0.1:{0}'.format(port)
+        for _ in range(POLL_ATTEMPTS):
+            if self.process.poll() is not None:
+                return False
+            if is_reachable(self.base_url):
+                return True
+            time.sleep(POLL_INTERVAL)
+        # Not reachable (e.g. port taken by another process in the meantime). Do not use the command
+        # 'shutdown' here, because the port may belong to another RailControl.
+        self.terminate()
+        return False
+
+    def stop(self):
+        if (self.process is not None) and (self.process.poll() is None):
+            try:
+                urllib.request.urlopen(self.base_url + '/?cmd=shutdown', timeout=SHUTDOWN_TIMEOUT).read()
+            except Exception:
+                # RailControl may close the connection while shutting down
+                pass
+            try:
+                self.process.wait(timeout=SHUTDOWN_TIMEOUT)
+            except subprocess.TimeoutExpired:
+                print('RailControl did not shut down via web server, terminating it')
+                self.terminate()
+        self.remove_directory()
+
+    def terminate(self):
+        if (self.process is None) or (self.process.poll() is not None):
+            return
+        self.process.terminate()
+        try:
+            self.process.wait(timeout=SHUTDOWN_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            self.process.kill()
+            self.process.wait()
+
+    def log_file(self):
+        return os.path.join(self.directory, 'railcontrol.log')
+
+    def read_log(self):
+        try:
+            with open(self.log_file(), encoding='utf-8', errors='replace') as file:
+                return 'Last lines of the RailControl log:\n' + ''.join(file.readlines()[-20:])
+        except OSError:
+            return 'No RailControl log written.'
+
+    def remove_directory(self):
+        if self.directory is not None:
+            shutil.rmtree(self.directory, ignore_errors=True)
+            self.directory = None
+
+
+# ---------------------------------------------------------------------------
+# Objects created in the empty database
+# ---------------------------------------------------------------------------
+
+# IP addresses of TEST-NET-1 (RFC 5737): reserved for documentation, never routed. So the controls of the
+# tool never reach a real command station in the local network. A TCP control waits up to 3 seconds for the
+# connection, so creating all controls takes some seconds.
+SAMPLE_IP = '192.0.2.{0}'
+# Serial controls get no serial port, so they never open a real serial device.
+NO_SERIAL_PORT = ''
+S88_MODULES = '0'
+CS2MS2_MAIN_DEVICE = '0'
+
+# One control of every HardwareType of DataTypes.h, created in the empty database before the crawler starts.
+#   key          placeholder in the popup URLs of the image list, e.g. /?cmd=controledit&control={cs2tcp}
+#   image        image name of the control edit popup in the image list (added by "list" if missing)
+#   hardwaretype value of HardwareType in DataTypes.h
+#   arg1..arg5   arguments of the control (see GetArgumentTypesAndHint of the hardware)
+SAMPLE_CONTROLS = [
+    {'key': 'virtual', 'image': 'virtual_config', 'name': 'Virtual Command Station', 'hardwaretype': 1},
+    {'key': 'cs2udp', 'image': 'cs2_udp_config', 'name': 'Märklin CS2 UDP', 'hardwaretype': 2,
+     'arg1': SAMPLE_IP.format(2)},
+    {'key': 'm6051', 'image': 'm6051_config', 'name': 'Märklin Interface 6051', 'hardwaretype': 3,
+     'arg1': NO_SERIAL_PORT, 'arg2': S88_MODULES},
+    {'key': 'opendcc', 'image': 'opendcc_config', 'name': 'OpenDCC Z1', 'hardwaretype': 5,
+     'arg1': NO_SERIAL_PORT, 'arg2': S88_MODULES, 'arg3': S88_MODULES, 'arg4': S88_MODULES},
+    {'key': 'hsi88', 'image': 'hsi88_config', 'name': 'LDT HSI-88', 'hardwaretype': 6,
+     'arg1': NO_SERIAL_PORT, 'arg2': S88_MODULES, 'arg3': S88_MODULES, 'arg4': S88_MODULES},
+    {'key': 'z21', 'image': 'z21_config', 'name': 'Roco Z21', 'hardwaretype': 7,
+     'arg1': SAMPLE_IP.format(7)},
+    {'key': 'ccschnitte', 'image': 'ccschnitte_config', 'name': 'CC-Schnitte', 'hardwaretype': 8,
+     'arg1': NO_SERIAL_PORT, 'arg2': CS2MS2_MAIN_DEVICE},
+    {'key': 'ecos', 'image': 'ecos_config', 'name': 'ESU Ecos', 'hardwaretype': 9,
+     'arg1': SAMPLE_IP.format(9)},
+    {'key': 'cs2tcp', 'image': 'cs2_tcp_config', 'name': 'Märklin CS2 TCP', 'hardwaretype': 10,
+     'arg1': SAMPLE_IP.format(10)},
+    {'key': 'intellibox', 'image': 'intellibox_config', 'name': 'Uhlenbrock Intellibox', 'hardwaretype': 11,
+     'arg1': NO_SERIAL_PORT, 'arg2': S88_MODULES},
+    {'key': 'mastercontrol', 'image': 'mastercontrol_config', 'name': 'Tams MasterControl', 'hardwaretype': 12,
+     'arg1': NO_SERIAL_PORT, 'arg2': S88_MODULES},
+    {'key': 'twincenter', 'image': 'twincenter_config', 'name': 'Fleischmann TwinCenter', 'hardwaretype': 13,
+     'arg1': NO_SERIAL_PORT, 'arg2': S88_MODULES},
+    {'key': 'mastercontrol2', 'image': 'mastercontrol2_config', 'name': 'Tams MasterControl 2', 'hardwaretype': 14,
+     'arg1': SAMPLE_IP.format(14), 'arg2': S88_MODULES},
+    {'key': 'redbox', 'image': 'redbox_config', 'name': 'Tams RedBox', 'hardwaretype': 15,
+     'arg1': NO_SERIAL_PORT, 'arg2': S88_MODULES},
+    {'key': 'rektor', 'image': 'rektor_config', 'name': 'LoDi-Rektor', 'hardwaretype': 16,
+     'arg1': SAMPLE_IP.format(16)},
+    {'key': 'dr5000', 'image': 'dr5000_config', 'name': 'Digikeijs DR5000', 'hardwaretype': 17,
+     'arg1': SAMPLE_IP.format(17)},
+    {'key': 'cs1', 'image': 'cs1_config', 'name': 'Märklin CS1', 'hardwaretype': 18,
+     'arg1': SAMPLE_IP.format(18)},
+    {'key': 'dccextcp', 'image': 'dccex_tcp_config', 'name': 'DCC-EX TCP', 'hardwaretype': 19,
+     'arg1': SAMPLE_IP.format(19)},
+    {'key': 'dccexserial', 'image': 'dccex_serial_config', 'name': 'DCC-EX Serial', 'hardwaretype': 20,
+     'arg1': NO_SERIAL_PORT},
+    {'key': 'intellibox2', 'image': 'intellibox2_config', 'name': 'Uhlenbrock Intellibox II', 'hardwaretype': 21,
+     'arg1': NO_SERIAL_PORT},
+    {'key': 'loconet63120', 'image': 'loconet63120_config', 'name': 'Uhlenbrock Adapter 63120', 'hardwaretype': 22,
+     'arg1': NO_SERIAL_PORT},
+    {'key': 'loconet63820', 'image': 'loconet63820_config', 'name': 'Uhlenbrock Adapter 63820', 'hardwaretype': 23,
+     'arg1': NO_SERIAL_PORT},
+    {'key': 'systemcontrol7', 'image': 'systemcontrol7_config', 'name': 'KM1 System Control 7', 'hardwaretype': 24,
+     'arg1': NO_SERIAL_PORT},
+]
+CONTROL_FIELDS = ('name', 'hardwaretype', 'arg1', 'arg2', 'arg3', 'arg4', 'arg5')
+PLACEHOLDER = re.compile(r'\{(\w+)\}')
+
+# Codes of the languages of the web UI (see languageCodes in screenshot_tool.html)
+OBJECT_LANGUAGES = ('en', 'de', 'es')
+
+# Feedbacks of a track: (en, de, es)
+TRACK_FEEDBACKS = [('entry', 'Einfahrt', 'entrada'), ('braking', 'Bremsen', 'frenado'),
+                   ('stop', 'Halt', 'parada'), ('exit', 'Ausfahrt', 'salida')]
+SAMPLE_TRACKS = 2
+
+# Objects of every type (except controls) per language, created in the empty database after the controls.
+# Each entry is (type, [names of object 1, names of object 2, ...]), the names are (en, de, es).
+# Each object has a meaningful name in its language, so the image of a language shows a name of that language.
+#   - every multiple unit contains both locos of its language
+#   - every track has 4 feedbacks and 1 signal (exit signal) of its language
+#   - every cluster contains both tracks of its language
+#   - every route goes from track 1 to track 2 (automode), brakes and stops at the feedbacks of track 2
+#     and sets the switch and the exit signal of track 1 at lock
+# Placeholders in the popup URLs (<n> is the number of the object, omitted for the first one):
+#   {<type><n>}         object of the language of the image, e.g. /?cmd=locoedit&loco={loco} or {loco2}
+#   {<type><n>_<lang>}  object of a fixed language,          e.g. /?cmd=locoedit&loco={loco_de}
+# The order is the creation order: referenced objects have to exist first.
+SAMPLE_OBJECTS = [
+    ('loco',         [('Steam locomotive', 'Dampflok', 'Locomotora de vapor'),
+                      ('Diesel locomotive', 'Diesellok', 'Locomotora diésel')]),
+    ('multipleunit', [('Double header', 'Doppeltraktion', 'Doble tracción')]),
+    ('layer',        [('Station', 'Bahnhof', 'Estación')]),
+    ('switch',       [('Entry switch', 'Einfahrweiche', 'Desvío de entrada')]),
+    ('signal',       [('Exit signal track {0}'.format(track), 'Ausfahrsignal Gleis {0}'.format(track),
+                       'Señal de salida vía {0}'.format(track)) for track in range(1, SAMPLE_TRACKS + 1)]),
+    ('accessory',    [('Street light', 'Straßenlaterne', 'Farola')]),
+    ('feedback',     [('Track {0} {1}'.format(track, en), 'Gleis {0} {1}'.format(track, de), 'Vía {0} {1}'.format(track, es))
+                      for track in range(1, SAMPLE_TRACKS + 1) for en, de, es in TRACK_FEEDBACKS]),
+    ('track',        [('Platform track {0}'.format(track), 'Bahnsteiggleis {0}'.format(track),
+                       'Vía de andén {0}'.format(track)) for track in range(1, SAMPLE_TRACKS + 1)]),
+    ('cluster',      [('Station tracks', 'Bahnhofsgleise', 'Vías de estación')]),
+    ('route',        [('From track 1 to track 2', 'Von Gleis 1 nach Gleis 2', 'De vía 1 a vía 2')]),
+    ('counter',      [('Counter', 'Zähler', 'Contador')]),
+    ('text',         [('Welcome', 'Willkommen', 'Bienvenido')]),
+]
+SAMPLE_OBJECT_TYPES = [object_type for object_type, _ in SAMPLE_OBJECTS]
+
+
+def sample_key(object_type, number):
+    """Placeholder of the sample object with the given number (1 based): loco, loco2, loco3, ..."""
+    return object_type if number == 1 else '{0}{1}'.format(object_type, number)
+
+
+# placeholder (without language) -> object type
+SAMPLE_KEYS = {sample_key(object_type, number): object_type
+               for object_type, objects in SAMPLE_OBJECTS for number in range(1, len(objects) + 1)}
+SAMPLE_OBJECT_CONTROL = 'virtual'  # key of the sample control used by locos, switches, signals, ...
+PROTOCOL_NONE = 0
+LAYER_DEFAULT = 1
+ROTATION_0 = 0
+TRACK_TYPE_STRAIGHT = 0
+VISIBLE_NO = 0
+VISIBLE_YES = 1
+AUTOMODE_YES = 1
+# Position (1 based) of the feedbacks of a track in TRACK_FEEDBACKS
+FEEDBACK_BRAKING = 2
+FEEDBACK_STOP = 3
+# Values of ObjectType (DataTypes.h) and of the states (DataModel/AccessoryBase.h) used in route relations
+OBJECT_TYPE_SWITCH = 5
+OBJECT_TYPE_SIGNAL = 8
+SWITCH_STATE_STRAIGHT = 1
+SIGNAL_STATE_CLEAR = 1
+# Each layout object type gets its own row in the layout, each object its own column
+LAYOUT_ROW = {'switch': 5, 'signal': 7, 'accessory': 9, 'feedback': 11, 'track': 13, 'route': 15, 'counter': 17, 'text': 19}
+# First address of each type, each object gets its own address
+FIRST_ADDRESS = {'loco': 10, 'multipleunit': 100, 'switch': 200, 'signal': 300, 'accessory': 400}
+OBJECT_PARAMETER = re.compile(r'([?&])(\w+)=(\d+)')
+HARDWARE_TYPE_ENUM = re.compile(r'enum HardwareType\b[^{]*\{(.*?)\};', re.DOTALL)
+HARDWARE_TYPE_VALUE = re.compile(r'^\s*(HardwareType\w+)\s*=\s*(\d+)', re.MULTILINE)
+
+
+def add_sample_control_rows(rows):
+    """Adds a row for the edit popup of every sample control, if missing. A row without a popup URL
+    (e.g. "manual") gets the URL with the placeholder. Returns the number of added rows."""
+    added = 0
+    by_image = {row['image']: row for row in rows}
+    for control in SAMPLE_CONTROLS:
+        expected = sample_control_row(control)
+        row = by_image.get(control['image'])
+        if row is None:
+            if any(row['url'] == expected['url'] for row in rows):
+                continue
+            rows.append(expected)
+            by_image[control['image']] = expected
+            added += 1
+            continue
+        if not is_popup_url(row['url']):
+            row['url'] = expected['url']
+            row['type'] = TYPE_POPUP
+            row['command'] = expected['command']
+        # generated notes are kept up to date, notes written by hand are kept
+        if row['notes'].startswith('controledit of'):
+            row['notes'] = expected['notes']
+    return added
+
+
+EDIT_URL = re.compile(r'^/\?cmd=(\w+)edit(?:&(\w+)=(\d+))?$')
+
+
+def use_sample_objects(rows):
+    """Edit popups of a sample object type without an id or with id 0 open a new, empty object and show
+    a default name. They get the placeholder of the sample object of the image language instead.
+    Returns the number of changed rows."""
+    changed = 0
+    for row in rows:
+        match = EDIT_URL.match(row['url'])
+        if not match:
+            continue
+        object_type = match.group(1)
+        if object_type not in SAMPLE_OBJECT_TYPES:
+            continue
+        if match.group(2) and ((match.group(2) != object_type) or (match.group(3) != '0')):
+            continue
+        row['url'] = '/?cmd={0}edit&{0}={{{0}}}'.format(object_type)
+        changed += 1
+    return changed
+
+
+def check_sample_controls():
+    """Warns about hardware types of DataTypes.h without a sample control (e.g. a newly added hardware)."""
+    try:
+        with open(os.path.join(REPO_ROOT, 'DataTypes.h'), encoding='utf-8', errors='replace') as file:
+            enum = HARDWARE_TYPE_ENUM.search(file.read())
+    except OSError:
+        return
+    if not enum:
+        return
+    known = {control['hardwaretype'] for control in SAMPLE_CONTROLS}
+    for name, value in HARDWARE_TYPE_VALUE.findall(enum.group(1)):
+        if (name != 'HardwareTypeNone') and (int(value) not in known):
+            print('No sample control for {0} ({1}): add it to SAMPLE_CONTROLS in screenshot_tool.py'.format(name, value))
+
+
+def sample_control_row(control):
+    return {
+        'image': control['image'],
+        'type': TYPE_POPUP,
+        'documentation': '',
+        'command': 'controledit',
+        'tab': '',
+        'url': '/?cmd=controledit&control={' + control['key'] + '}',
+        'notes': 'controledit of the sample control {0} created by the tool'.format(control['name']),
+    }
+
+
+def railcontrol_command(base_url, **parameters):
+    url = base_url + '/?' + urllib.parse.urlencode(parameters)
+    with urllib.request.urlopen(url, timeout=30) as response:
+        return response.read().decode('utf-8', errors='replace')
+
+
+def find_object_id(base_url, object_type, name):
+    html = railcontrol_command(base_url, cmd=object_type + 'list')
+    pattern = '<td>' + re.escape(name) + r'</td>(?:<td>[^<]*</td>)*<td><button id="skip_' + object_type + r'edit_(\d+)"'
+    match = re.search(pattern, html)
+    if not match:
+        sys.exit('{0} {1} not found in {0}list'.format(object_type, name))
+    return match.group(1)
+
+
+def save_object(base_url, object_type, name, **parameters):
+    """Creates a new object (id 0) and returns its id."""
+    parameters[object_type] = 0
+    parameters['name'] = name
+    text = railcontrol_command(base_url, cmd=object_type + 'save', **parameters)
+    # info messages start with 'i', error messages with 'e'
+    if '<html>i' not in text:
+        sys.exit('Could not create {0} {1}: {2}'.format(object_type, name, text))
+    return find_object_id(base_url, object_type, name)
+
+
+def sample_object_parameters(object_type, number, count, index, ids):
+    """Parameters of the save command of the sample object number (1 based, count objects of this type per language)
+    of the language with the given index."""
+    language = OBJECT_LANGUAGES[index]
+
+    def sample_id(key):
+        return ids['{0}_{1}'.format(key, language)]
+
+    control = ids[SAMPLE_OBJECT_CONTROL]
+    column = index * count + number - 1
+    width = 4 if object_type == 'text' else 2
+    position = {'posx': column * width, 'posy': LAYOUT_ROW.get(object_type, 0), 'posz': LAYER_DEFAULT, 'rotation': ROTATION_0}
+    address = FIRST_ADDRESS.get(object_type, 0) + column
+    if object_type == 'loco':
+        return {'control': control, 'protocol': PROTOCOL_NONE, 'address': address, 'length': 1}
+    if object_type == 'multipleunit':
+        return {'control': control, 'address': address, 'length': 1,
+                'slavecounter': 2, 'slave_id_1': sample_id('loco'), 'slave_id_2': sample_id('loco2')}
+    if object_type == 'layer':
+        return {}
+    if object_type == 'track':
+        # 4 feedbacks and the exit signal of this track
+        feedbacks = len(TRACK_FEEDBACKS)
+        parameters = dict(position, tracktype=TRACK_TYPE_STRAIGHT, length=1,
+                          feedbackcounter=feedbacks, signalcounter=1, signal_id_1=sample_id(sample_key('signal', number)))
+        for feedback in range(1, feedbacks + 1):
+            parameters['feedback_id_{0}'.format(feedback)] = sample_id(sample_key('feedback', (number - 1) * feedbacks + feedback))
+        return parameters
+    if object_type == 'cluster':
+        return {'trackcounter': 2, 'track_id_1': sample_id('track'), 'track_id_2': sample_id('track2')}
+    if object_type in ('switch', 'accessory'):
+        return dict(position, control=control, protocol=PROTOCOL_NONE, address=address)
+    if object_type == 'signal':
+        return dict(position, control=control, protocol=PROTOCOL_NONE, address=address, length=1)
+    if object_type == 'feedback':
+        return dict(position, control=control, pin=1 + column, visible=VISIBLE_YES)
+    if object_type == 'route':
+        # from track 1 to track 2 (only kept with automode), braking and stop at the feedbacks of track 2,
+        # at lock: switch straight and exit signal of track 1 clear
+        feedbacks = len(TRACK_FEEDBACKS)
+        return {'visible': VISIBLE_NO, 'posx': position['posx'], 'posy': position['posy'], 'posz': LAYER_DEFAULT,
+                'automode': AUTOMODE_YES, 'fromtrack': sample_id('track'), 'totrack': sample_id('track2'),
+                'feedbackreduced': sample_id(sample_key('feedback', feedbacks + FEEDBACK_BRAKING)),
+                'feedbackstop': sample_id(sample_key('feedback', feedbacks + FEEDBACK_STOP)),
+                'relationcounteratlock': 2,
+                'relation_atlock_1_type': OBJECT_TYPE_SWITCH, 'relation_atlock_1_id': sample_id('switch'),
+                'relation_atlock_1_state': SWITCH_STATE_STRAIGHT,
+                'relation_atlock_2_type': OBJECT_TYPE_SIGNAL, 'relation_atlock_2_id': sample_id('signal'),
+                'relation_atlock_2_state': SIGNAL_STATE_CLEAR}
+    if object_type == 'counter':
+        return dict(position, min=0, max=10)
+    if object_type == 'text':
+        return dict(position, width=3)
+    raise ValueError('Unknown sample object type ' + object_type)
+
+
+def create_sample_objects(base_url):
+    """Creates SAMPLE_CONTROLS and SAMPLE_OBJECTS and returns their ids by placeholder key
+    (control key, <type><n>_<lang> for the other objects)."""
+    ids = {}
+    for control in SAMPLE_CONTROLS:
+        parameters = {key: value for key, value in control.items() if (key in CONTROL_FIELDS) and (key != 'name')}
+        ids[control['key']] = save_object(base_url, 'control', control['name'], **parameters)
+    print('Created controls: ' + ', '.join('{0}={1}'.format(control['key'], ids[control['key']]) for control in SAMPLE_CONTROLS))
+    created = 0
+    for object_type, objects in SAMPLE_OBJECTS:
+        for index, language in enumerate(OBJECT_LANGUAGES):
+            for number, names in enumerate(objects, 1):
+                parameters = sample_object_parameters(object_type, number, len(objects), index, ids)
+                key = '{0}_{1}'.format(sample_key(object_type, number), language)
+                ids[key] = save_object(base_url, object_type, names[index], **parameters)
+                created += 1
+    print('Created {0} objects ({1} types in {2} languages)'.format(created, len(SAMPLE_OBJECTS), len(OBJECT_LANGUAGES)))
+    return ids
+
+
+def resolve_url(url, ids, language=None):
+    """Replaces the placeholders {<key>} by the ids of the created objects. {<type>} is the object of the given
+    language (code, e.g. "de"). Returns None for an unknown key."""
+    def value(key):
+        if key in ids:
+            return ids[key]
+        return ids.get('{0}_{1}'.format(key, language))
+    if any(value(key) is None for key in PLACEHOLDER.findall(url)):
+        return None
+    return PLACEHOLDER.sub(lambda match: value(match.group(1)), url)
+
+
+def url_with_placeholders(url, ids):
+    """Replaces the ids of the created objects in a discovered URL by placeholders (inverse of resolve_url),
+    so the URL works in every language and with every new database."""
+    reverse = {}
+    for key, value in ids.items():
+        base, _, language = key.rpartition('_')
+        if (base in SAMPLE_KEYS) and (language in OBJECT_LANGUAGES):
+            reverse[(SAMPLE_KEYS[base], value)] = base
+        else:
+            reverse[('control', value)] = key
+
+    def replace(match):
+        placeholder = reverse.get((match.group(2), match.group(3)))
+        if placeholder is None:
+            return match.group(0)
+        return '{0}{1}={{{2}}}'.format(match.group(1), match.group(2), placeholder)
+    return OBJECT_PARAMETER.sub(replace, url)
 
 
 def cygpath(option, path):
@@ -457,14 +936,25 @@ class Crawler:
 
 
 def with_crawler(arguments, function):
+    """Starts an own RailControl with an empty database and Firefox, calls function(crawler) and stops both."""
     import_selenium()
-    check_railcontrol(arguments.base_url)
-    crawler_target = os.path.join(arguments.html_dir, CRAWLER_NAME)
+    railcontrol = RailControlInstance(arguments.railcontrol)
+    base_url = railcontrol.start()
+    try:
+        arguments.object_ids = create_sample_objects(base_url)
+        return with_running_railcontrol(arguments, base_url, function)
+    finally:
+        railcontrol.stop()
+
+
+def with_running_railcontrol(arguments, base_url, function):
+    # RailControl is started within the repository, so it serves <repository>/html
+    crawler_target = os.path.join(REPO_ROOT, 'html', CRAWLER_NAME)
     shutil.copyfile(os.path.join(SCRIPT_DIR, CRAWLER_NAME), crawler_target)
     driver = None
     try:
         driver = create_driver(arguments)
-        return function(Crawler(driver, arguments.base_url))
+        return function(Crawler(driver, base_url))
     finally:
         if driver is not None:
             driver.quit()
@@ -479,7 +969,8 @@ def with_crawler(arguments, function):
 # ---------------------------------------------------------------------------
 
 def generate_list(arguments, crawler):
-    discovered = [{'type': TYPE_POPUP, 'command': entry['command'], 'tab': entry['tab'], 'url': entry['url']}
+    discovered = [{'type': TYPE_POPUP, 'command': entry['command'], 'tab': entry['tab'],
+                   'url': url_with_placeholders(entry['url'], arguments.object_ids)}
                   for entry in crawler.call('discover', arguments.depth)]
     discovered += [{'type': TYPE_BUTTON, 'command': entry['command'], 'tab': '', 'url': ''}
                    for entry in crawler.call('buttons')]
@@ -525,6 +1016,8 @@ def generate_list(arguments, crawler):
                if (row['type'] in (TYPE_POPUP, TYPE_BUTTON)) and row['command']
                and (row_key(row) not in discovered_by_key) and (row['url'] != 'manual')]
 
+    add_sample_control_rows(rows)
+    use_sample_objects(rows)
     suggestions, unreferenced = update_documentation(rows, arguments.doc_dir)
     write_list(arguments.list, rows)
     print('{0} popup states and buttons discovered, {1} URLs filled in, {2} rows added, {3} rows in {4}'.format(
@@ -542,9 +1035,13 @@ def check_list(arguments):
     rows = read_list(arguments.list)
     if not rows:
         sys.exit('Image list {0} is empty or does not exist. Run "list" first.'.format(arguments.list))
+    added = add_sample_control_rows(rows)
+    changed = use_sample_objects(rows)
+    check_sample_controls()
     suggestions, unreferenced = update_documentation(rows, arguments.doc_dir)
     write_list(arguments.list, rows)
-    print('{0} rows in {1}'.format(len(rows), arguments.list))
+    print('{0} rows added for sample controls, {1} URLs changed to sample objects, {2} rows in {3}'.format(
+        added, changed, len(rows), arguments.list))
     report_documentation(rows, suggestions, unreferenced)
 
 
@@ -604,7 +1101,12 @@ def generate_popup_images(arguments, crawler, rows, failed):
             for row in rows:
                 file_name = output_file(arguments.out_dir, arguments.name,
                                         lang=language['code'], image=row['image'], command=row['command'], tab=row['tab'])
-                if not crawler.call('show', row['url'], row['tab'], arguments.settle):
+                url = resolve_url(row['url'], arguments.object_ids, language['code'])
+                if url is None:
+                    failed.append('{0} ({1})'.format(row['image'], language['code']))
+                    print('FAILED  {0} (unknown placeholder in {1})'.format(file_name, row['url']))
+                    continue
+                if not crawler.call('show', url, row['tab'], arguments.settle):
                     failed.append('{0} ({1})'.format(row['image'], language['code']))
                     print('FAILED  ' + file_name)
                     continue
@@ -623,6 +1125,11 @@ def generate_images(arguments, crawler):
     if arguments.filter:
         pattern = re.compile(arguments.filter)
         rows = [row for row in rows if pattern.search(row['image'])]
+    if not arguments.include_excluded:
+        excluded = [row for row in rows if row['documentation'] == DOC_EXCLUDED]
+        if excluded:
+            print('{0} rows marked as "{1}" skipped (use --include-excluded to create them)'.format(len(excluded), DOC_EXCLUDED))
+        rows = [row for row in rows if row['documentation'] != DOC_EXCLUDED]
     popup_rows = [row for row in rows if (row['type'] == TYPE_POPUP) and is_popup_url(row['url'])]
     button_rows = [row for row in rows if (row['type'] == TYPE_BUTTON) and row['command']]
     if arguments.type == TYPE_POPUP:
@@ -630,7 +1137,7 @@ def generate_images(arguments, crawler):
     elif arguments.type == TYPE_BUTTON:
         popup_rows = []
     if (not popup_rows) and (not button_rows):
-        sys.exit('No images to create. Run "list" first or check --filter and --type.')
+        sys.exit('No images to create. Run "list" first or check --filter, --type and --include-excluded.')
 
     failed = []
     count = 0

@@ -14,7 +14,9 @@ The images have the same size as the ones in `Documentation` (626 x 626 px for a
 
 ## Requirements
 
-- RailControl is running (default `http://127.0.0.1:8082`).
+- Compiled RailControl (default `<repository>/railcontrol`, see `--railcontrol`).
+  `list` and `images` always start an own RailControl with an **empty database** in a temporary directory
+  on a free port and stop it afterwards. An already running RailControl is not used and not affected.
 - Firefox. Selenium Manager downloads `geckodriver` automatically.
 - Python 3 with Selenium:
 
@@ -61,6 +63,7 @@ python3 tools/screenshots/screenshot_tool.py images --type button --out-dir Docu
 - Creates one image per popup row and language as `<out-dir>/<lang>/<image>_<lang>.png` (as in `Documentation`).
 - Creates one image per button row (language independent) as `<out-dir>/<image>.png` (as in `Documentation`).
   Buttons hidden by the window width (e.g. the config menu button) are made visible temporarily.
+- Rows marked as `excluded` in the column `documentation` are skipped by default. Use `--include-excluded` to create them as well.
 - With `--out-dir Documentation` the images of the documentation are updated directly.
 - The language is switched with the real settings form, so all other settings keep their values.
   The original language is restored at the end.
@@ -113,7 +116,82 @@ The part `[suggestion: ...]` is generated: it is removed and recreated by every 
 
 Popup rows without a URL starting with `/?cmd=` are skipped by `images`.
 
-The URLs reference objects of the current database (e.g. `loco=2`). To show a specific object, edit the URL.
+The database is always empty, so URLs with fixed ids (e.g. `loco=2`) fail. Use placeholders instead (see below).
+
+### Sample objects
+
+After the controls, the tool creates the following objects **per language** (en, de, es),
+each with a meaningful name in its language (see `SAMPLE_OBJECTS` in `screenshot_tool.py`).
+Locos, switches, signals, accessories and feedbacks use the control `{virtual}`, layout objects are on the first layer.
+
+| Type           | Count | English (examples)         | Deutsch (Beispiele)        | Español (ejemplos)         |
+|----------------|-------|----------------------------|----------------------------|----------------------------|
+| `loco`         | 2     | Steam / Diesel locomotive  | Dampflok / Diesellok       | Locomotora de vapor / diésel |
+| `multipleunit` | 1     | Double header              | Doppeltraktion             | Doble tracción             |
+| `layer`        | 1     | Station                    | Bahnhof                    | Estación                   |
+| `switch`       | 1     | Entry switch               | Einfahrweiche              | Desvío de entrada          |
+| `signal`       | 2     | Exit signal track 1        | Ausfahrsignal Gleis 1      | Señal de salida vía 1      |
+| `accessory`    | 1     | Street light               | Straßenlaterne             | Farola                     |
+| `feedback`     | 8     | Track 1 entry              | Gleis 1 Einfahrt           | Vía 1 entrada              |
+| `track`        | 2     | Platform track 1           | Bahnsteiggleis 1           | Vía de andén 1             |
+| `cluster`      | 1     | Station tracks             | Bahnhofsgleise             | Vías de estación           |
+| `route`        | 1     | From track 1 to track 2    | Von Gleis 1 nach Gleis 2   | De vía 1 a vía 2           |
+| `counter`      | 1     | Counter                    | Zähler                     | Contador                   |
+| `text`         | 1     | Welcome                    | Willkommen                 | Bienvenido                 |
+
+Relations (all within the same language):
+
+- the multiple unit contains both locos
+- every track has 4 feedbacks (entry, braking, stop, exit) and its exit signal
+- the cluster contains both tracks
+- the route (automode) goes from track 1 to track 2, reduces the speed at "track 2 braking", stops at "track 2 stop"
+  and sets at lock the switch to straight and the exit signal of track 1 to clear
+
+Placeholders (`<n>` is the number of the object, omitted for the first one):
+
+- `{<type><n>}`: object of the language of the image, e.g. `/?cmd=locoedit&loco={loco}` shows `Dampflok` in the German image,
+  `{loco2}` shows `Diesellok`.
+- `{<type><n>_<lang>}`: object of a fixed language, e.g. `/?cmd=locoedit&loco={loco_es}` or `{track2_de}`.
+
+`list` writes these placeholders instead of the ids of the sample objects into new rows.
+
+### Sample controls
+Before crawling, the tool creates one control of every hardware type in the empty database
+(see `SAMPLE_CONTROLS` in `screenshot_tool.py`). URLs can reference them by placeholder, which is replaced
+by the id of the control. `list` and `check` add a row `<image>` for the edit popup of every control, if missing.
+If a hardware type of `DataTypes.h` has no sample control, the tool prints a warning.
+
+- IP based controls use addresses of TEST-NET-1 (`192.0.2.x`, RFC 5737). They are never routed, so the
+  tool never connects to a real command station. A TCP control waits up to 3 s for the connection.
+- Serial controls get no serial port, so no real serial device is opened.
+
+| Placeholder        | Image                   | Hardware type                    |
+|--------------------|-------------------------|----------------------------------|
+| `{virtual}`        | `virtual_config`        | Virtual Command Station          |
+| `{cs2udp}`         | `cs2_udp_config`        | Märklin CS2/3 UDP (192.0.2.2)    |
+| `{m6051}`          | `m6051_config`          | Märklin Interface 6050/6051      |
+| `{opendcc}`        | `opendcc_config`        | OpenDCC Z1                       |
+| `{hsi88}`          | `hsi88_config`          | LDT HSI-88 RS-232                |
+| `{z21}`            | `z21_config`            | Roco Z21 (192.0.2.7)             |
+| `{ccschnitte}`     | `ccschnitte_config`     | CAN-Digital-Bahn CC-Schnitte     |
+| `{ecos}`           | `ecos_config`           | ESU Ecos (192.0.2.9)             |
+| `{cs2tcp}`         | `cs2_tcp_config`        | Märklin CS2/3 TCP (192.0.2.10)   |
+| `{intellibox}`     | `intellibox_config`     | Uhlenbrock Intellibox            |
+| `{mastercontrol}`  | `mastercontrol_config`  | Tams MasterControl               |
+| `{twincenter}`     | `twincenter_config`     | Fleischmann TwinCenter           |
+| `{mastercontrol2}` | `mastercontrol2_config` | Tams MasterControl 2 (192.0.2.14)|
+| `{redbox}`         | `redbox_config`         | Tams RedBox                      |
+| `{rektor}`         | `rektor_config`         | LoDi-Rektor (192.0.2.16)         |
+| `{dr5000}`         | `dr5000_config`         | Digikeijs DR5000 (192.0.2.17)    |
+| `{cs1}`            | `cs1_config`            | Märklin CS1 (192.0.2.18)         |
+| `{dccextcp}`       | `dccex_tcp_config`      | DCC-EX TCP (192.0.2.19)          |
+| `{dccexserial}`    | `dccex_serial_config`   | DCC-EX Serial                    |
+| `{intellibox2}`    | `intellibox2_config`    | Uhlenbrock Intellibox II         |
+| `{loconet63120}`   | `loconet63120_config`   | Uhlenbrock Adapter 63120         |
+| `{loconet63820}`   | `loconet63820_config`   | Uhlenbrock Adapter 63820         |
+| `{systemcontrol7}` | `systemcontrol7_config` | KM1 System Control 7             |
+
+Example: `/?cmd=controledit&control={cs2tcp}`. Rows with an unknown placeholder fail.
 
 ## Options
 
@@ -121,14 +199,14 @@ The URLs reference objects of the current database (e.g. `loco=2`). To show a sp
 |-----------------|-----------------|--------------------------------|-------------------------------------------------------------------------------------|
 | `--list`        | all             | `tools/screenshots/images.csv` | Image list                                                                          |
 | `--doc-dir`     | all             | `<repository>/Documentation`   | Documentation directory used for the column `documentation`                         |
-| `--base-url`    | `list` `images` | `http://127.0.0.1:8082`        | URL of RailControl                                                                  |
-| `--html-dir`    | `list` `images` | `<repository>/html`            | html directory served by RailControl (the crawler page is copied there temporarily) |
+| `--railcontrol` | `list` `images` | `<repository>/railcontrol`     | RailControl binary started with an empty database                                   |
 | `--firefox`     | `list` `images` |                                | Path to the Firefox binary                                                          |
 | `--no-headless` | `list` `images` |                                | Show the Firefox window                                                             |
 | `--depth`       | `list`          | `3`                            | Maximum nesting depth of popups                                                     |
 | `--languages`   | `images`        | `current`                      | `current`, `all` or comma separated keys or codes (`0`/`en`, `1`/`de`, `2`/`es`)    |
 | `--type`        | `images`        | `all`                          | `all`, `popup` or `button`                                                          |
 | `--filter`      | `images`        |                                | Regular expression matched against the image name                                   |
+| `--include-excluded` | `images`   |                                | Create the images of rows marked as `excluded` as well                              |
 | `--out-dir`     | `images`        | `<repository>/screenshots`     | Output directory                                                                    |
 | `--name`        | `images`        | `{lang}/{image}_{lang}.png`    | File name pattern of popups. Placeholders: `{lang}` `{image}` `{command}` `{tab}`   |
 | `--button-name` | `images`        | `{image}.png`                  | File name pattern of buttons. Placeholders: `{image}` `{command}`                   |
