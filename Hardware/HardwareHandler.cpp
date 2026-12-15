@@ -343,14 +343,35 @@ namespace Hardware
 		{
 			return;
 		}
-		instance->SetLocoIdOfMatchKey(locoId, matchKey);
+
+		// LocoSettings is called for every control. Only link the matchKey
+		// if the loco really belongs to this control. Otherwise only remove
+		// an eventually existing old link of this loco.
+		Manager* manager = params.GetManager();
+		const DataModel::Loco* loco = (manager ? manager->GetLocoByMatchKey(GetControlID(), matchKey) : nullptr);
+		if ((loco != nullptr) && (loco->GetID() == locoId))
+		{
+			instance->SetLocoIdOfMatchKey(locoId, matchKey);
+			return;
+		}
+
+		// remove all links of locoId on this control without linking a new entry
+		instance->SetLocoIdOfMatchKey(locoId, std::string());
 	}
 
-	void HardwareHandler::LocoDelete(__attribute__((unused)) const LocoID locoID,
+	void HardwareHandler::LocoDelete(const LocoID locoID,
 		__attribute__((unused)) const std::string& name,
 		const std::string& matchKey)
 	{
 		if (!instance)
+		{
+			return;
+		}
+
+		// LocoDelete is called for every control. Only unlink the entry
+		// if it is linked to the deleted loco.
+		const DataModel::LocoConfig cacheEntry = instance->GetLocoByMatchKey(matchKey);
+		if (cacheEntry.GetLocoID() != locoID)
 		{
 			return;
 		}

@@ -425,7 +425,6 @@ namespace Server { namespace Web
 		content.AddChildTag(HtmlTag("h1").AddContent(Languages::TextLocos));
 		HtmlTag table("table");
 		const map<string,LocoConfig> locoList = manager.LocoConfigsByName();
-		map<string,string> locoArgument;
 		for (const std::pair<const string,LocoConfig>& loco : locoList)
 		{
 			const LocoConfig& locoConfig = loco.second;
@@ -435,6 +434,7 @@ namespace Server { namespace Web
 			row.AddChildTag(HtmlTag("td").AddContent(to_string(locoConfig.GetAddress())));
 			const LocoID locoId = locoConfig.GetLocoID();
 			const string& locoIdString = to_string(locoId);
+			map<string,string> locoArgument;
 			locoArgument["loco"] = locoIdString;
 			if (locoId == LocoNone)
 			{
