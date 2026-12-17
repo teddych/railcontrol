@@ -9,6 +9,12 @@ En la pantalla principal se puede ir a la configuración de las unidades múltip
 ### Nombre
 El nombre de la unidad múltiple es la identificación única. El mismo nombre sólo puede usarse una vez.
 
+### Control
+"Independiente del control" significa que RailControl controla la unidad múltiple y reenvía todos los comandos a las locomotoras. Además se muestran los controles que soportan unidades múltiples (por ejemplo Märklin CS2/CS3). Si ningún control configurado soporta unidades múltiples, "Independiente del control" es la única opción.
+
+### Importar desde el control
+Si el control tiene su propia base de datos de unidades múltiples (por ejemplo Märklin CS2/CS3) y RailControl la ha leído, las unidades múltiples que todavía no están vinculadas se muestran en la lista de unidades múltiples con el botón "Importar". Se importan el nombre, las funciones y las locomotoras de la unidad múltiple. Las locomotoras de la unidad múltiple se tienen que importar antes; las locomotoras que no existen en RailControl no se añaden.
+
 ### Dirección de servidor Z21
 Este campo solamente está visible si el servidor Z21 está activado en railcontrol.conf (`z21server = true`). Con esta dirección los clientes Z21, como la app Z21 o la WLANmaus, controlan la unidad múltiple. Una unidad múltiple no tiene dirección digital propia. Si se introduce 0, se usa la dirección interna por defecto 3. Por eso se debería introducir una dirección que no use ninguna locomotora.
 

@@ -9,6 +9,12 @@ On the main screen one can open the configuration of the multiple units with the
 ### Name
 The name of the multiple unit is a unique identification. The same name can be used only once.
 
+### Control
+"Independent of control" means that RailControl itself controls the multiple unit and forwards all commands to the locomotives. Additionally the controls that support multiple units (e.g. Märklin CS2/CS3) are shown. If no configured control supports multiple units, "Independent of control" is the only option.
+
+### Import from control
+If the control has its own database of multiple units (e.g. Märklin CS2/CS3) and RailControl has read it, the multiple units that are not linked yet are shown in the list of multiple units with the button "Import". The name, the functions and the locomotives of the multiple unit are imported. The locomotives of the multiple unit have to be imported first; locomotives that do not exist in RailControl are not added.
+
 ### Z21 Server Address
 This field is only visible if the Z21 server is enabled in railcontrol.conf (`z21server = true`). Z21 clients like the Z21 app or the WLANmaus control the multiple unit with this address. A multiple unit has no digital address of its own. If 0 is entered, the internal default address 3 is used. Therefore an address should be entered that is not used by any locomotive.
 

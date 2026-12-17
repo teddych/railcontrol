@@ -70,20 +70,13 @@ td {
   vertical-align: middle;
 }
 
-col:first-child {
-  width: 1px !important;
-}
-
-col:nth-child(2) {
+.menu col,
+.arguments col {
   width: auto !important;
 }
 
-td:first-child {
-  width: 1px;
+.arguments td:first-child,
+.arguments td:nth-child(2) {
   white-space: nowrap;
-}
-
-td:first-child img {
-  display: block;
 }
 

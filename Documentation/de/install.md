@@ -1,0 +1,185 @@
+# Installieren
+
+## Installieren unter Windows
+
+RailControl für Windows kann auf der [Download](https://www.railcontrol.org/index.php/de/download-de "Download-Seite")-Seite heruntergeladen werden. Die vorkompilierte Version ist nicht immer auf dem neuesten veröffentlichten Stand. Die neuesten Funktionen sind dann möglicherweise noch nicht verfügbar.
+
+Unter Windows muss beachtet werden, dass RailControl in einem Unterverzeichnis entpackt wird. z.B. ist D:\\ nicht zulässig, D:\\Modellbahn\\ hingegen ist in Ordnung.
+
+## Installieren unter Debian GNU/Linux
+
+Ab Debian GNU/Linux 13 "trixie" ist RailControl in der Paketverwaltung von Debian enthalten. Mit folgendem Befehl wird RailControl installiert:
+
+```
+sudo apt install railcontrol
+```
+
+**Hinweis:** Debian-spezifische Dokumentation befindet sich im Verzeichnis
+`/usr/share/doc/railcontrol`.
+
+## Installieren unter anderen Betriebssystemen oder der aktuellsten Entwicklerversion
+
+Für alle anderen Betriebssysteme, oder wenn die aktuellste Entwicklerversion verwendet werden soll, muss die Entwicklerversion von [GitHub RailControl](https://github.com/teddych/railcontrol) verwendet werden. Der Source-Code ist unter der [GPLv3](https://www.gnu.org/licenses/gpl-3.0.html) Open-Source-Lizenz freigegeben.
+
+Die Entwicklerversion wird jeweils auf folgenden Systemen getestet:
+
+- Windows mit Cygwin
+- Ubuntu Linux
+- macOS
+
+RailControl sollte auf allen POSIX-Systemen kompilierbar sein, auf denen ein GCC- oder Clang-Compiler installiert ist.
+
+### Kompilieren unter Windows
+
+RailControl ist auf eine POSIX-Umgebung angewiesen. Windows bietet dies von Haus aus nicht an, jedoch kann eine POSIX-Umgebung in Form von [Cygwin](https://www.cygwin.com/) nachgerüstet werden. Um die benötigten Entwickler-Werkzeuge mitzuinstallieren, müssen folgende Pakete zusätzlich ausgewählt werden:
+
+```
+gcc-g++
+make
+git
+libsqlite3-devel
+zlib-devel
+ImageMagick
+```
+
+Nach der Installation von Cygwin kann in einem Cygwin-Terminal der Quellcode geholt werden:
+
+```
+git clone https://github.com/teddych/railcontrol.git
+```
+
+Der Quellcode ist nun im Verzeichnis railcontrol. In dieses Verzeichnis muss nun gewechselt werden:
+
+```
+cd railcontrol
+```
+
+Nun kann RailControl kompiliert werden:
+
+```
+make
+```
+
+Anschließend ist die Datei railcontrol.exe zu starten.
+
+Dieter hat eine [ausführliche Schritt-für-Schritt-Anleitung](https://www.railcontrol.org/forum/download/file.php?id=93) erstellt.
+
+#### Aktualisieren
+
+Ein Update kann folgendermaßen durchgeführt werden:
+
+```
+git pull
+make
+```
+
+#### Cygwin in 32-Bit
+
+Cygwin gibt es zwar noch in einer 32-Bit-Variante, diese wird jedoch nur noch mit niedriger Priorität betreut. RailControl sollte auch auf der 32-Bit-Version noch voll funktionsfähig sein. Jedoch wird dies unsererseits nicht generell unterstützt.
+
+### Kompilieren unter Linux bzw. unter einer POSIX-Umgebung
+
+Auf Debian-basierten Systemen können die nötigen Entwickler-Werkzeuge in einem Terminal folgendermaßen installiert werden (je nach Distribution kann dies etwas abweichen):
+
+```
+sudo apt-get install g++ binutils make git libsqlite3-dev zlib1g-dev imagemagick
+```
+
+Nach der Installation der Entwickler-Werkzeuge kann der Quellcode geholt werden:
+
+```
+git clone https://github.com/teddych/railcontrol.git
+```
+
+Der Quellcode ist nun im Verzeichnis railcontrol. In dieses Verzeichnis muss nun gewechselt werden:
+
+```
+cd railcontrol
+```
+
+Nun kann RailControl kompiliert werden:
+
+```
+make
+```
+
+Anschließend ist die Datei railcontrol zu starten:
+
+```
+./railcontrol
+```
+
+#### Aktualisieren
+
+Ein Update kann folgendermaßen durchgeführt werden:
+
+```
+git pull
+make
+```
+
+### Kompilieren unter macOS
+
+Die nötigen Entwickler-Werkzeuge können in einem Terminal folgendermaßen installiert werden:
+
+```
+sudo xcode-select --install
+```
+
+SQLite, zlib und ImageMagick können mit [Homebrew](https://brew.sh/) installiert werden:
+
+```
+brew install sqlite zlib imagemagick
+```
+
+Nach der Installation der Entwickler-Werkzeuge kann der Quellcode geholt werden:
+
+```
+git clone https://github.com/teddych/railcontrol.git
+```
+
+Der Quellcode ist nun im Verzeichnis railcontrol. In dieses Verzeichnis muss nun gewechselt werden:
+
+```
+cd railcontrol
+```
+
+Nun kann RailControl kompiliert werden:
+
+```
+make
+```
+
+Anschließend ist die Datei railcontrol zu starten:
+
+```
+./railcontrol
+```
+
+#### Aktualisieren
+
+Ein Update kann folgendermaßen durchgeführt werden:
+
+```
+git pull
+make
+```
+
+## Konfigurations-Datei
+Im ausgepackten Archiv befindet sich eine Vorlage der Konfigurations-Datei (railcontrol.conf.dist). Diese wird beim ersten Start von RailControl nach railcontrol.conf kopiert. Üblicherweise ist es nicht nötig darin Einstellungen zu ändern.
+
+## Argumente beim Programmstart
+RailControl kann direkt vom Windows-Explorer, von einem Linux-Explorer oder von der Kommandozeile aus gestartet werden.
+
+Wenn RailControl von der Kommandozeile aus gestartet wird stehen verschiedene Optionen zur Verfügung, mit denen RailControl gestartet werden kann:
+
+::: {.arguments}
+| Kurz | Lang | Beschreibung |
+|---|---|---|
+| | `--config=ConfigFile` | Lese die Konfigurationsdatei mit dem Namen ConfigFile. (Standard ConfigFile: railcontrol.conf) |
+| `-d` | `--daemonize` | Dämonisiere RailControl. Impliziert -s. |
+| | `--logfile=LogFile` | Schreibe eine Log-Datei mit dem Namen LogFile (Standard LogFile: railcontrol.log). Wenn keine Log-Datei gewünscht ist, dann muss LogFile leer gelassen werden. |
+| `-h` | `--help` | Zeige eine Hilfe in Englisch an |
+| `-s` | `--silent` | Unterdrücke jegliche Ausgaben in der Konsole. |
+:::
+

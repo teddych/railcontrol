@@ -9,6 +9,12 @@ Im Hauptbildschirm kann man über das Icon ![](../menu_multipleunit.png) zur Kon
 ### Name
 Der Name einer Mehrfachtraktion ist eine eindeutige Identifikation. Derselbe Name kann nur ein Mal vergeben werden.
 
+### Zentrale
+"Unabhängig der Zentrale" bedeutet, dass RailControl die Mehrfachtraktion selbst steuert und alle Befehle an die Lokomotiven weiterleitet. Zusätzlich werden die Zentralen angezeigt, die Mehrfachtraktionen unterstützen (z.B. Märklin CS2/CS3). Unterstützt keine konfigurierte Zentrale Mehrfachtraktionen, so ist "Unabhängig der Zentrale" die einzige Auswahl.
+
+### Import aus der Zentrale
+Hat die Zentrale eine eigene Datenbank mit Mehrfachtraktionen (z.B. Märklin CS2/CS3) und hat RailControl diese gelesen, so werden die noch nicht verknüpften Mehrfachtraktionen in der Liste der Mehrfachtraktionen mit dem Knopf "Importieren" angezeigt. Importiert werden der Name, die Funktionen und die Lokomotiven der Mehrfachtraktion. Die Lokomotiven der Mehrfachtraktion müssen vorher importiert werden; Lokomotiven, die in RailControl nicht existieren, werden nicht hinzugefügt.
+
 ### Z21 Server Adresse
 Dieses Feld wird nur angezeigt, wenn der Z21 Server in railcontrol.conf aktiviert ist (`z21server = true`). Mit dieser Adresse steuern Z21 Clients wie die Z21 App oder die WLANmaus die Mehrfachtraktion. Eine Mehrfachtraktion hat keine eigene Digital-Adresse. Wird 0 eingegeben, so wird die interne Standardadresse 3 verwendet. Deshalb sollte eine Adresse eingegeben werden, die von keiner Lokomotive verwendet wird.
 
