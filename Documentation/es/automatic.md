@@ -1,8 +1,6 @@
 # Operación automática
 ## Principio básico
-Un tren tiene que correr siempre sobre un itinerario. Un itinerario empieza y termina en una vía. La vía de destino necesita por lo menos una retroseñal configurado.
-
-Usar semáforos como inicio o destino en un itinerario es obsoleto.
+Un tren circula siempre sobre un itinerario. Un itinerario empieza en una vía y termina en otra vía. Estas dos vías se tienen que indicar en la pestaña "Modo automático". Todos los elementos – sobre todo todos los desvíos, pero también todas las vías entre la vía de inicio y la vía de destino – se tienen que indicar en el itinerario en la pestaña "Durante bloquear". Para que RailControl sepa cuándo el tren ha llegado a la vía de destino, hay que configurar por lo menos una retroseñal "Parar a" en el itinerario. Para poder seleccionar una retroseñal en el itinerario, antes hay que añadir una retroseñal a la vía. A diferencia de los ferrocarriles reales, los semáforos no tienen un significado relevante en una maqueta. Son solamente decoración y también se pueden incluir en el itinerario.
 
 ## Guía rápida
 

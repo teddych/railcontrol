@@ -426,7 +426,9 @@ endif()
 
 set(DOC_DE
 	Documentation/de/index.md
-	Documentation/de/startup-arguments.md
+	Documentation/de/install.md
+	Documentation/de/start_stop.md
+	Documentation/de/main_functions.md
 	Documentation/de/general-settings.md
 	Documentation/de/programmer.md
 	Documentation/de/config-controls.md
@@ -500,7 +502,9 @@ set(DOCDATA_DE
 
 set(DOC_EN
 	Documentation/en/index.md
-	Documentation/en/startup-arguments.md
+	Documentation/en/install.md
+	Documentation/en/start_stop.md
+	Documentation/en/main_functions.md
 	Documentation/en/general-settings.md
 	Documentation/en/programmer.md
 	Documentation/en/config-controls.md
@@ -571,7 +575,9 @@ set(DOCDATA_EN
 
 set(DOC_ES
 	Documentation/es/index.md
-	Documentation/es/startup-arguments.md
+	Documentation/es/install.md
+	Documentation/es/start_stop.md
+	Documentation/es/main_functions.md
 	Documentation/es/general-settings.md
 	Documentation/es/programmer.md
 	Documentation/es/config-controls.md

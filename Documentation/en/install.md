@@ -1,11 +1,12 @@
 # Installation
 
-## Installing on Windows
-RailControl for Windows can be downloaded on the [Download](https://www.railcontrol.org/index.php/en/download-en)-page. The precompiled version is not always up to date with the latest release. The newest features might therefore not yet be available.
+## Windows
+
+RailControl for Windows can be downloaded on the [Download](https://www.railcontrol.org/index.php/en/download-en)-page. The precompiled version is not always up to date with the latest release. The newest features might therefore not yet be available. It is recommended to install the development version instead (see [Development version](#development-version)).
 
 On Windows the archive has to be extracted in a subdirectory. For example D:\\ is not allowed, D:\\ModelRailway\\ is OK.
 
-## Installing on Debian GNU/Linux
+## Debian GNU/Linux
 
 Since Debian GNU/Linux 13 "trixie" RailControl is included in the package management of Debian. To install, execute the following command in a terminal:
 
@@ -16,9 +17,13 @@ sudo apt install railcontrol
 **Note:** Debian-specific documentation is located in the directory
 `/usr/share/doc/railcontrol`.
 
-## Installing on other operating systems or the latest development version
+## Other operating systems
 
-For all other operating systems, or if the latest development version should be used, the development version from [GitHub RailControl](https://github.com/teddych/railcontrol) has to be used. The source code is released under the [GPLv3](https://www.gnu.org/licenses/gpl-3.0.html) open source license.
+For all other systems no precompiled versions are available. RailControl can be compiled from the source code on any POSIX environment. See the next section [Development version](#development-version).
+
+## Development version
+
+If the latest development version should be used, the development version from [GitHub RailControl](https://github.com/teddych/railcontrol) has to be used. The source code is released under the [GPLv3](https://www.gnu.org/licenses/gpl-3.0.html) open source license.
 
 The development version is tested on the following systems:
 
@@ -28,7 +33,7 @@ The development version is tested on the following systems:
 
 RailControl should be compilable on all POSIX systems with a GCC or Clang compiler installed.
 
-### Compiling on Windows
+### Windows
 
 RailControl depends on a POSIX environment. Windows does not provide this out of the box, but a POSIX environment can be added with [Cygwin](https://www.cygwin.com/). To install the required development tools as well, the following packages have to be selected additionally:
 
@@ -76,7 +81,7 @@ make
 
 Cygwin is still available in a 32-bit variant, but it is only maintained with low priority. RailControl should still be fully functional on the 32-bit version. However, this is not generally supported by us.
 
-### Compiling on Linux or in a POSIX environment
+### Linux or POSIX environment
 
 On Debian-based systems the required development tools can be installed in a terminal as follows (depending on the distribution this may differ slightly):
 
@@ -117,7 +122,7 @@ git pull
 make
 ```
 
-### Compiling on macOS
+### macOS
 
 The required development tools can be installed in a terminal as follows:
 

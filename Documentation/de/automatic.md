@@ -1,8 +1,6 @@
 # Automatikbetrieb
 ## Grundprinzip
-Ein Zug fährt immer auf einer Fahrstrasse. Eine Fahrstrasse startet und endet bei einem Gleis. Alle Elemente zwischen dem Start- und dem Zielgleis müssen in der Fahrstrasse in der Lasche „Beim Sperren“ eingetragen werden. Das Zielgleis muss mit mindestens einem Rückmelder konfiguriert sein, damit RailControl weiss wann der Zug das Zielgleis erreicht hat.
-
-Die Verwendung von Signalen als Start oder Ziel ist obsolet.
+Ein Zug fährt immer auf einer Fahrstrasse. Eine Fahrstrasse startet auf einem Gleis und endet auf einem anderen Gleis. Diese beiden Gleise müssen in der Lasche "Automode" eingetragen werden. Sämtliche Elemente – insbesondere alle Weichen, aber auch alle Gleise zwischen dem Start- und dem Zielgleis – müssen in der Fahrstrasse in der Lasche "Beim Einstellen" eingetragen werden. Damit RailControl auch weiss, wann der Zug das Zielgleis erreicht, muss mindestens ein Rückmelder "Anhalten bei" in der Fahrstrasse konfiguriert sein. Damit ein Rückmelder in der Fahrstrasse ausgewählt werden kann, muss vorgängig ein Rückmelder zum Gleis hinzugefügt werden. Im Gegensatz zum Vorbild haben Signale bei einer Modellbahn keine relevante Bedeutung. Sie sind lediglich Dekoration und können auch in die Fahrstrasse eingebunden werden.
 
 ## Schnellanleitung
 

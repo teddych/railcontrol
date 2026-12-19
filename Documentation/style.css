@@ -70,6 +70,7 @@ td {
   vertical-align: middle;
 }
 
+.controls col,
 .menu col,
 .arguments col {
   width: auto !important;

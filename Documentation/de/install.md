@@ -1,12 +1,12 @@
 # Installieren
 
-## Installieren unter Windows
+## Windows
 
-RailControl für Windows kann auf der [Download](https://www.railcontrol.org/index.php/de/download-de "Download-Seite")-Seite heruntergeladen werden. Die vorkompilierte Version ist nicht immer auf dem neuesten veröffentlichten Stand. Die neuesten Funktionen sind dann möglicherweise noch nicht verfügbar.
+RailControl für Windows kann auf der [Download](https://www.railcontrol.org/index.php/de/download-de "Download-Seite")-Seite heruntergeladen werden. Die vorkompilierte Version ist nicht immer auf dem neuesten veröffentlichten Stand. Die neuesten Funktionen sind dann möglicherweise noch nicht verfügbar. Es wird empfohlen, stattdessen die Entwicklerversion zu installieren (siehe [Entwicklerversion](#entwicklerversion)).
 
 Unter Windows muss beachtet werden, dass RailControl in einem Unterverzeichnis entpackt wird. z.B. ist D:\\ nicht zulässig, D:\\Modellbahn\\ hingegen ist in Ordnung.
 
-## Installieren unter Debian GNU/Linux
+## Debian GNU/Linux
 
 Ab Debian GNU/Linux 13 "trixie" ist RailControl in der Paketverwaltung von Debian enthalten. Mit folgendem Befehl wird RailControl installiert:
 
@@ -17,9 +17,13 @@ sudo apt install railcontrol
 **Hinweis:** Debian-spezifische Dokumentation befindet sich im Verzeichnis
 `/usr/share/doc/railcontrol`.
 
-## Installieren unter anderen Betriebssystemen oder der aktuellsten Entwicklerversion
+## Andere Betriebssysteme
 
-Für alle anderen Betriebssysteme, oder wenn die aktuellste Entwicklerversion verwendet werden soll, muss die Entwicklerversion von [GitHub RailControl](https://github.com/teddych/railcontrol) verwendet werden. Der Source-Code ist unter der [GPLv3](https://www.gnu.org/licenses/gpl-3.0.html) Open-Source-Lizenz freigegeben.
+Für alle weiteren Systeme stehen keine vorkompilierten Versionen zur Verfügung. RailControl kann aus dem Source-Code auf allen POSIX-Umgebungen selbst kompiliert werden. Siehe dazu den nächsten Abschnitt [Entwicklerversion](#entwicklerversion).
+
+## Entwicklerversion
+
+Wenn die aktuellste Entwicklerversion verwendet werden soll, muss die Entwicklerversion von [GitHub RailControl](https://github.com/teddych/railcontrol) verwendet werden. Der Source-Code ist unter der [GPLv3](https://www.gnu.org/licenses/gpl-3.0.html) Open-Source-Lizenz freigegeben.
 
 Die Entwicklerversion wird jeweils auf folgenden Systemen getestet:
 
@@ -29,7 +33,7 @@ Die Entwicklerversion wird jeweils auf folgenden Systemen getestet:
 
 RailControl sollte auf allen POSIX-Systemen kompilierbar sein, auf denen ein GCC- oder Clang-Compiler installiert ist.
 
-### Kompilieren unter Windows
+### Windows
 
 RailControl ist auf eine POSIX-Umgebung angewiesen. Windows bietet dies von Haus aus nicht an, jedoch kann eine POSIX-Umgebung in Form von [Cygwin](https://www.cygwin.com/) nachgerüstet werden. Um die benötigten Entwickler-Werkzeuge mitzuinstallieren, müssen folgende Pakete zusätzlich ausgewählt werden:
 
@@ -77,7 +81,7 @@ make
 
 Cygwin gibt es zwar noch in einer 32-Bit-Variante, diese wird jedoch nur noch mit niedriger Priorität betreut. RailControl sollte auch auf der 32-Bit-Version noch voll funktionsfähig sein. Jedoch wird dies unsererseits nicht generell unterstützt.
 
-### Kompilieren unter Linux bzw. unter einer POSIX-Umgebung
+### Linux bzw. POSIX-Umgebung
 
 Auf Debian-basierten Systemen können die nötigen Entwickler-Werkzeuge in einem Terminal folgendermaßen installiert werden (je nach Distribution kann dies etwas abweichen):
 
@@ -118,7 +122,7 @@ git pull
 make
 ```
 
-### Kompilieren unter macOS
+### macOS
 
 Die nötigen Entwickler-Werkzeuge können in einem Terminal folgendermaßen installiert werden:
 
