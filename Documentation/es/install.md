@@ -6,6 +6,8 @@ Se puede descargar RailControl para Windows de la página [Download](https://www
 
 En Windows se tiene que extraer el archivo en una subcarpeta. D:\\ no vale, D:\\Modelismo está bien.
 
+**Nota: También en Windows se recomienda instalar la versión de desarrollo.**
+
 ## Debian GNU/Linux
 
 Desde Debian GNU/Linux 13 "trixie", RailControl está incluido en el gestor de paquetes de Debian. Se puede instalar con el siguiente comando:

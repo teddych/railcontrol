@@ -426,6 +426,7 @@ endif()
 
 set(DOC_DE
 	Documentation/de/index.md
+	Documentation/de/support.md
 	Documentation/de/install.md
 	Documentation/de/start_stop.md
 	Documentation/de/main_functions.md
@@ -458,6 +459,8 @@ set(DOC_DE
 	Documentation/de/config-texts.md
 	Documentation/de/config-counter.md
 	Documentation/de/automatic.md
+	Documentation/de/support.md
+	Documentation/de/legal_notice.md
 )
 
 set(DOCDATA_DE
@@ -502,6 +505,7 @@ set(DOCDATA_DE
 
 set(DOC_EN
 	Documentation/en/index.md
+	Documentation/en/support.md
 	Documentation/en/install.md
 	Documentation/en/start_stop.md
 	Documentation/en/main_functions.md
@@ -534,6 +538,8 @@ set(DOC_EN
 	Documentation/en/config-texts.md
 	Documentation/en/config-counter.md
 	Documentation/en/automatic.md
+	Documentation/en/support.md
+	Documentation/en/legal_notice.md
 )
 set(DOCDATA_EN
 	${PROJECT_SOURCE_DIR}/Documentation/en/config_layers_en.png
@@ -575,6 +581,7 @@ set(DOCDATA_EN
 
 set(DOC_ES
 	Documentation/es/index.md
+	Documentation/es/support.md
 	Documentation/es/install.md
 	Documentation/es/start_stop.md
 	Documentation/es/main_functions.md
@@ -607,6 +614,8 @@ set(DOC_ES
 	Documentation/es/config-texts.md
 	Documentation/es/config-counter.md
 	Documentation/es/automatic.md
+	Documentation/es/support.md
+	Documentation/es/legal_notice.md
 )
 set(DOCDATA_ES
 	${PROJECT_SOURCE_DIR}/Documentation/es/config_layers_es.png
@@ -710,6 +719,8 @@ add_custom_command(
 		--metadata-file=Documentation/de/metadata.yaml
 		--output=${OUTPUT_HTML_DE_INDEX_PANDOC} ${DOC_DE}
 	DEPENDS ${DOC_DE}
+		Documentation/de/metadata.yaml
+		Documentation/template.html
 	WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
 	COMMENT "Generating German HTML documentation"
 	VERBATIM
@@ -722,6 +733,8 @@ add_custom_command(
 		--metadata-file=Documentation/en/metadata.yaml
 		--output=${OUTPUT_HTML_EN_INDEX_PANDOC} ${DOC_EN}
 	DEPENDS ${DOC_EN}
+		Documentation/en/metadata.yaml
+		Documentation/template.html
 	WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
 	COMMENT "Generating English HTML documentation"
 	VERBATIM
@@ -734,6 +747,8 @@ add_custom_command(
 		--metadata-file=Documentation/es/metadata.yaml
 		--output=${OUTPUT_HTML_ES_INDEX_PANDOC} ${DOC_ES}
 	DEPENDS ${DOC_ES}
+		Documentation/es/metadata.yaml
+		Documentation/template.html
 	WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
 	COMMENT "Generating Spanish HTML documentation"
 	VERBATIM

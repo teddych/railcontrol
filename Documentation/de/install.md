@@ -6,6 +6,8 @@ RailControl für Windows kann auf der [Download](https://www.railcontrol.org/ind
 
 Unter Windows muss beachtet werden, dass RailControl in einem Unterverzeichnis entpackt wird. z.B. ist D:\\ nicht zulässig, D:\\Modellbahn\\ hingegen ist in Ordnung.
 
+**Hinweis: Es wird empfohlen, auch unter Windows die Entwicklerversion zu installieren.**
+
 ## Debian GNU/Linux
 
 Ab Debian GNU/Linux 13 "trixie" ist RailControl in der Paketverwaltung von Debian enthalten. Mit folgendem Befehl wird RailControl installiert:
