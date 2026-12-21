@@ -1,13 +1,18 @@
-# Arrancar RailControl
-Con un doble clic en railcontrol.exe (Windows) o railcontrol (otros sistemas) se puede poner en marcha RailControl. Se recomienda utilizar RailControl en un terminal para recibir más información sobre RailControl. También en un terminal se puede cambiar el funcionamiento de RailControl con argumentos de inicio.
+# Usar RailControl
+RailControl está concebido como una aplicación cliente-servidor. La aplicación RailControl propiamente dicha es el servidor. Los clientes son navegadores web que acceden al servidor.
 
-# Navegador Internet
-Después de poner RailControl en marcha, se puede conectar a RailControl con un navegador de internet actual. RailControl muestra los enlaces posibles durante el inicio. Se puede copiar uno de los enlaces al navegador de internet. Los enlaces con localhost, 127.0.0.1 y [::1] solamente funcionan en el mismo dispositivo que RailControl.
+## Arrancar el servidor
+Se puede arrancar RailControl con un doble clic en el archivo ejecutable railcontrol.exe (Windows) o railcontrol (otros sistemas operativos). Para obtener información detallada se recomienda arrancar RailControl desde la línea de comandos. Al arrancarlo desde la línea de comandos, el comportamiento de RailControl se puede ajustar con diferentes [argumentos de inicio](#argumentos-de-inicio).
 
-# Terminar RailControl
-Se puede terminar RailControl introduciendo q+Enter o Ctrl+C en el terminal de RailControl, o usando el botón en el navegador de internet.
+## Manejar con un navegador web
+RailControl se maneja con un navegador web en cualquier dispositivo. Se pueden usar PCs, tabletas y smartphones.
 
-**Importante: Usar la X arriba a la derecha del terminal de RailControl puede causar problemas al guardar los ajustes y al arrancar RailControl otra vez.**
+Cuando RailControl está en marcha, uno se puede conectar a RailControl con un navegador actual. RailControl muestra los enlaces posibles en su ventana. Se puede copiar uno de estos enlaces al navegador. Los enlaces con localhost, 127.0.0.1 y [::1] solamente funcionan en el dispositivo en el que se ejecuta RailControl. Los otros enlaces funcionan también en otros dispositivos.
 
-Introducir q+Enter o Ctrl+C en el terminal, o usar el botón en el navegador varias veces, terminará RailControl inmediatamente. Use esta opción solamente si RailControl no termina correctamente.
+## Terminar el servidor
+RailControl se debería terminar introduciendo q+Enter o pulsando Ctrl+C en la consola del servidor, o haciendo clic en el botón correspondiente en el navegador.
+
+**Importante: Si simplemente se hace clic en la X arriba a la derecha, los ajustes no se guardan por completo y pueden surgir problemas en el siguiente arranque.**
+
+Pulsar varias veces q+Enter, Ctrl+C o el botón de terminar en el navegador termina RailControl de forma prematura. Esto solamente se debería hacer si RailControl no termina correctamente.
 

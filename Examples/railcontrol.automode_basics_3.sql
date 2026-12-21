@@ -2,7 +2,7 @@
 -- Timestamp: 1797843919
 
 -- Table hardware
-INSERT INTO hardware (controlid, hardwaretype, name, arg1, arg2, arg3, arg4, arg5) VALUES (10, 1, 'Virtaul', '', '', '', '', '');
+INSERT INTO hardware (controlid, hardwaretype, name, arg1, arg2, arg3, arg4, arg5) VALUES (10, 1, 'Virtual', '', '', '', '', '');
 
 -- Table objects
 INSERT INTO objects (objecttype, objectid, name, object) VALUES (1, 1, 'TGV', 'objectType=Loco;objectID=1;name=TGV;controlID=10;protocol=0;address=3;serveraddress=3;functions=;orientation=1;track=2;length=0;pushpull=1;maxspeed=1023;travelspeed=700;reducedspeed=400;creepingspeed=100;propulsion=8;type=2;matchkey=;image=;cs2image=;mfxuid=0');
