@@ -19,7 +19,10 @@ along with RailControl; see the file LICENCE. If not see
 */
 
 #include <ctime>
+#include <fstream>
+#include <iomanip>
 #include <map>
+#include <sstream>
 #include <string>
 
 #include "Languages.h"
@@ -488,5 +491,259 @@ namespace Storage
 			output += input[i];
 		}
 		return output;
+	}
+
+	static const char* const ExportedTables[] = { "hardware", "objects", "relations", "settings" };
+	static const char* const ExportHeader = "-- RailControl database export";
+
+	bool SQLite::IsExportedTable(const string& table)
+	{
+		for (const char* const exportedTable : ExportedTables)
+		{
+			if (table.compare(exportedTable) == 0)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	bool SQLite::IsDatabaseEmpty()
+	{
+		for (const char* const table : ExportedTables)
+		{
+			vector<string> values;
+			const bool ret = Execute(string("SELECT COUNT(*) FROM ") + table + ";", CallbackStringVector, &values);
+			if ((!ret) || (values.size() != 1))
+			{
+				// in case of doubt the database is not empty
+				return false;
+			}
+			if (Utils::Integer::StringToInteger(values[0], 0) != 0)
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	bool SQLite::ExportDump(string& dump)
+	{
+		if (!db)
+		{
+			return false;
+		}
+
+		// order of the rows in the export for each table
+		static const char* const ExportOrder[] =
+		{
+			"controlid",
+			"objecttype, objectid",
+			"type, objectid1, objecttype2, objectid2, priority",
+			"key"
+		};
+
+		dump = string(ExportHeader) + "\n";
+		dump += "-- Timestamp: " + to_string(std::time(nullptr)) + "\n";
+		const size_t numberOfTables = sizeof(ExportedTables) / sizeof(ExportedTables[0]);
+		for (size_t table = 0; table < numberOfTables; ++table)
+		{
+			const bool ret = ExportTable(ExportedTables[table], ExportOrder[table], dump);
+			if (!ret)
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	bool SQLite::ExportTable(const string& table, const string& order, string& dump)
+	{
+		const string query = "SELECT * FROM " + table + " ORDER BY " + order + ";";
+		sqlite3_stmt* statement = nullptr;
+		int rc = sqlite3_prepare_v2(db, query.c_str(), -1, &statement, nullptr);
+		if (rc != SQLITE_OK)
+		{
+			logger->Error(Languages::TextSQLiteErrorQuery, sqlite3_errmsg(db), query);
+			sqlite3_finalize(statement);
+			return false;
+		}
+
+		const int columns = sqlite3_column_count(statement);
+		string insert = "INSERT INTO " + table + " (";
+		for (int column = 0; column < columns; ++column)
+		{
+			if (column > 0)
+			{
+				insert += ", ";
+			}
+			insert += sqlite3_column_name(statement, column);
+		}
+		insert += ") VALUES (";
+
+		dump += "\n-- Table " + table + "\n";
+		while (true)
+		{
+			rc = sqlite3_step(statement);
+			if (rc == SQLITE_DONE)
+			{
+				break;
+			}
+			if (rc != SQLITE_ROW)
+			{
+				logger->Error(Languages::TextSQLiteErrorQuery, sqlite3_errmsg(db), query);
+				sqlite3_finalize(statement);
+				return false;
+			}
+
+			dump += insert;
+			for (int column = 0; column < columns; ++column)
+			{
+				if (column > 0)
+				{
+					dump += ", ";
+				}
+				switch (sqlite3_column_type(statement, column))
+				{
+					case SQLITE_NULL:
+						dump += "NULL";
+						break;
+
+					case SQLITE_INTEGER:
+						dump += to_string(sqlite3_column_int64(statement, column));
+						break;
+
+					case SQLITE_FLOAT:
+					{
+						std::ostringstream stream;
+						stream << std::setprecision(17) << sqlite3_column_double(statement, column);
+						dump += stream.str();
+						break;
+					}
+
+					case SQLITE_BLOB:
+					{
+						const unsigned char* const blob = static_cast<const unsigned char*>(sqlite3_column_blob(statement, column));
+						const int size = sqlite3_column_bytes(statement, column);
+						std::ostringstream stream;
+						stream << "X'" << std::hex << std::setfill('0');
+						for (int i = 0; i < size; ++i)
+						{
+							stream << std::setw(2) << static_cast<unsigned int>(blob[i]);
+						}
+						stream << "'";
+						dump += stream.str();
+						break;
+					}
+
+					case SQLITE_TEXT:
+					default:
+					{
+						const char* const text = reinterpret_cast<const char*>(sqlite3_column_text(statement, column));
+						const int size = sqlite3_column_bytes(statement, column);
+						dump += "'" + EscapeString(text == nullptr ? string() : string(text, size)) + "'";
+						break;
+					}
+				}
+			}
+			dump += ");\n";
+		}
+		sqlite3_finalize(statement);
+		return true;
+	}
+
+	int SQLite::AuthorizerImport(__attribute__((unused)) void* data,
+		int action,
+		const char* argument1,
+		__attribute__((unused)) const char* argument2,
+		__attribute__((unused)) const char* database,
+		__attribute__((unused)) const char* trigger)
+	{
+		// Only INSERT statements into the RailControl tables are allowed while importing
+		if ((action != SQLITE_INSERT) || (argument1 == nullptr))
+		{
+			return SQLITE_DENY;
+		}
+		return IsExportedTable(argument1) ? SQLITE_OK : SQLITE_DENY;
+	}
+
+	bool SQLite::ImportFile(const string& importFileName)
+	{
+		if (!db)
+		{
+			logger->Error(Languages::TextUnableToImportDatabase, importFileName, filename);
+			return false;
+		}
+
+		logger->Info(Languages::TextImportingDatabase, importFileName);
+
+		std::ifstream importFile(importFileName, std::ios::in | std::ios::binary);
+		if (!importFile.is_open())
+		{
+			logger->Error(Languages::TextUnableToOpenFile, importFileName);
+			return false;
+		}
+		std::stringstream buffer;
+		buffer << importFile.rdbuf();
+		const string dump = buffer.str();
+		importFile.close();
+
+		const string header = ExportHeader;
+		if (dump.compare(0, header.size(), header) != 0)
+		{
+			logger->Error(Languages::TextUnableToImportDatabase, importFileName, "no RailControl database export");
+			return false;
+		}
+
+		// Backup of the actual database before it gets overwritten (not needed if the database is empty)
+		if (!IsDatabaseEmpty())
+		{
+			Utils::Utils::CopyFile(logger, filename, filename + ".beforeimport." + to_string(std::time(nullptr)));
+		}
+
+		if (!Execute("BEGIN TRANSACTION;"))
+		{
+			return false;
+		}
+
+		bool ret = true;
+		for (const char* const table : ExportedTables)
+		{
+			ret = Execute(string("DELETE FROM ") + table + ";");
+			if (!ret)
+			{
+				break;
+			}
+		}
+
+		if (ret)
+		{
+			sqlite3_set_authorizer(db, AuthorizerImport, nullptr);
+			char* dbError = nullptr;
+			const int rc = sqlite3_exec(db, dump.c_str(), nullptr, nullptr, &dbError);
+			sqlite3_set_authorizer(db, nullptr, nullptr);
+			if (rc != SQLITE_OK)
+			{
+				logger->Error(Languages::TextUnableToImportDatabase, importFileName, (dbError == nullptr ? sqlite3_errmsg(db) : dbError));
+				ret = false;
+			}
+			sqlite3_free(dbError);
+		}
+
+		if (!ret)
+		{
+			Execute("ROLLBACK;");
+			return false;
+		}
+
+		ret = Execute("COMMIT;");
+		if (!ret)
+		{
+			Execute("ROLLBACK;");
+			return false;
+		}
+
+		logger->Info(Languages::TextDatabaseImported, importFileName);
+		return true;
 	}
 } // namespace Storage

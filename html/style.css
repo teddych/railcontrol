@@ -670,6 +670,12 @@ button:active {
 	width: 90px;
 }
 
+.text_button {
+	height: 30px;
+	width: auto;
+	padding: 0px 10px;
+}
+
 .small_button {
 	height: 25px;
 	width: 25px;

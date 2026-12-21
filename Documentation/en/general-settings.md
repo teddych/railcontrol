@@ -63,3 +63,11 @@ Longest unused: The route that is not used for the longest time will be chosen.
 ### Number of routes to reserve
 The number of routes (1 or 2) that will be reserved in advance in automatic operation. If only one route is reserved the train stops at the end of each route. If two routes are reserved RailControl already reserves the following route while the train is running and the train can continue without stopping.
 
+## Database
+### Export database
+With the button "Export database" the complete database of RailControl (controls, all objects, relations and settings) is downloaded as SQL file with the name railcontrol.&lt;timestamp&gt;.sql. The rows are sorted by type and ID, so two exports can be compared easily.
+
+Before exporting, RailControl saves all objects with their current state. Exporting is only possible if no locomotive and no multiple unit is in automode. If a locomotive is in automode, its name is displayed instead of the button.
+
+The exported file can be imported again with the [startup argument](#startup-arguments) `--import`.
+

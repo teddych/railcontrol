@@ -23,6 +23,7 @@ along with RailControl; see the file LICENCE. If not see
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>		//memset
+#include <ctime>
 #include <fstream>
 #include <netinet/in.h>
 #include <signal.h>
@@ -584,6 +585,7 @@ namespace Server { namespace Web
 	{
 		commands.Add("askshutdown", [this](const Arguments&) { HandleAskShutdown(); });
 		commands.Add("shutdown", [this](const Arguments&) { HandleShutdown(); });
+		commands.Add("exportdatabase", [this](const Arguments&) { HandleExportDatabase(); });
 		commands.Add("booster", [this](const Arguments& arguments) { HandleBooster(arguments); });
 		commands.Add("stopallimmediately", [this](const Arguments&) { manager.LocoBaseStopAllImmediately(ControlTypeWebServer); });
 		commands.Add("startall", [this](const Arguments&) { manager.LocoBaseStartAll(); });
@@ -613,6 +615,37 @@ namespace Server { namespace Web
 	{
 		ReplyResponse(ResponseInfo, Languages::TextShutdownRailControl);
 		shutdownRailControlWebserver();
+	}
+
+	void WebClient::HandleExportDatabase()
+	{
+		string dump;
+		string result;
+		const bool exported = manager.ExportDatabase(dump, result);
+		if (!exported)
+		{
+			HtmlTag body("body");
+			body.AddChildTag(HtmlTag("h1").AddContent(Languages::TextExportDatabase));
+			body.AddChildTag(HtmlTag("p").AddContent(result));
+			body.AddChildTag(HtmlTag("p").AddChildTag(HtmlTag("a").AddAttribute("href", "/").AddContent("RailControl")));
+			connection->Send(ResponseHtmlFull(Languages::GetText(Languages::TextExportDatabase), body));
+			return;
+		}
+
+		Response response;
+		response.AddHeader("Cache-Control", "no-cache, must-revalidate");
+		response.AddHeader("Pragma", "no-cache");
+		response.AddHeader("Expires", "Sun, 12 Feb 2016 00:00:00 GMT");
+		response.AddHeader("Content-Type", "application/sql; charset=utf-8");
+		response.AddHeader("Content-Disposition", "attachment; filename=\"railcontrol." + to_string(std::time(nullptr)) + ".sql\"");
+		response.AddHeader("Content-Length", to_string(dump.size()));
+		connection->Send(response);
+
+		if (headOnly)
+		{
+			return;
+		}
+		connection->Send(dump);
 	}
 
 	void WebClient::HandleBooster(const map<string, string>& arguments)

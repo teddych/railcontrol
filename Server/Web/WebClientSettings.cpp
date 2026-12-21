@@ -83,6 +83,7 @@ namespace Server { namespace Web
 		tabMenu.AddChildTag(WebClientStatic::HtmlTagTabMenuItem("feedback", Languages::TextFeedback));
 		tabMenu.AddChildTag(WebClientStatic::HtmlTagTabMenuItem("accessory", Languages::TextAccessory));
 		tabMenu.AddChildTag(WebClientStatic::HtmlTagTabMenuItem("automode", Languages::TextAutomode));
+		tabMenu.AddChildTag(WebClientStatic::HtmlTagTabMenuItem("database", Languages::TextDatabase));
 		content.AddChildTag(tabMenu);
 
 		HtmlTag formContent("form");
@@ -126,6 +127,27 @@ namespace Server { namespace Web
 		automodeContent.AddChildTag(WebClientStatic::HtmlTagSelectSelectRouteApproach(selectRouteApproach, false));
 		automodeContent.AddChildTag(WebClientStatic::HtmlTagNrOfTracksToReserve(nrOfTracksToReserve));
 		formContent.AddChildTag(automodeContent);
+
+		HtmlTag databaseContent("div");
+		databaseContent.AddId("tab_database");
+		databaseContent.AddClass("tab_content");
+		databaseContent.AddClass("hidden");
+		databaseContent.AddChildTag(HtmlTag("p").AddContent(Languages::TextExportDatabaseDescription));
+		string locoBaseName;
+		if (manager.IsAnyLocoBaseInAutoMode(locoBaseName))
+		{
+			databaseContent.AddChildTag(HtmlTag("p").AddContent(Logger::Logger::Format(Languages::GetText(Languages::TextCanNotExportLocoInAutomode), locoBaseName)));
+		}
+		else
+		{
+			databaseContent.AddChildTag(HtmlTag("button")
+				.AddClass("text_button")
+				.AddAttribute("type", "button")
+				.AddAttribute("name", "skip_exportdatabase")
+				.AddAttribute("onclick", "window.location.href = '/?cmd=exportdatabase'; return false;")
+				.AddContent(Languages::TextExportDatabase));
+		}
+		formContent.AddChildTag(databaseContent);
 
 		content.AddChildTag(HtmlTag("div").AddClass("popup_content").AddChildTag(formContent));
 		content.AddChildTag(HtmlTagButtonCancel());

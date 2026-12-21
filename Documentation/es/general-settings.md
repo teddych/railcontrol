@@ -63,3 +63,11 @@ El más largo sin usar: Se elige el itinerario que lleva más tiempo sin usarse.
 ### Número de itinerarios a reservar
 El número de itinerarios (1 o 2) que se reservan por adelantado en el modo automático. Si se reserva solamente un itinerario, el tren se detiene al final de cada itinerario. Si se reservan dos itinerarios, RailControl ya reserva el itinerario siguiente durante el viaje y el tren puede continuar sin detenerse.
 
+## Base de datos
+### Exportar base de datos
+Con el botón "Exportar base de datos" se descarga la base de datos completa de RailControl (controles, todos los objetos, relaciones y opciones) como archivo SQL con el nombre railcontrol.&lt;timestamp&gt;.sql. Las filas están ordenadas por tipo e ID, así se pueden comparar fácilmente dos exportaciones.
+
+Antes de exportar, RailControl guarda todos los objetos con su estado actual. Exportar sólo es posible si ninguna locomotora y ninguna unidad múltiple está en modo automático. Si una locomotora está en modo automático, se muestra su nombre en lugar del botón.
+
+El archivo exportado se puede importar de nuevo con el [argumento de inicio](#argumentos-de-inicio) `--import`.
+

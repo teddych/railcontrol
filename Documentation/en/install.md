@@ -184,6 +184,15 @@ If RailControl is started from the command line there are some options available
 | `-d` | `--daemonize` | Daemonize RailControl. Implies -s. |
 | | `--logfile=LogFile` | Write a logfile to file LogFile (default LogFile: railcontrol.log). If no logfile is required LogFile has to be empty. |
 | `-h` | `--help` | Show help with argument descriptions |
+| | `--import=ImportFile` | Replace the content of the database with the content of ImportFile before starting. ImportFile has to be a file exported by RailControl. |
 | `-s` | `--silent` | Omit writing to console |
 :::
+
+## Import of a database
+A database exported in the [general settings](#database) can be imported with the startup argument `--import=ImportFile`. The import is done before the data is loaded, so RailControl starts directly with the imported data.
+
+- If no database exists, a new one is created and the data is imported.
+- If the existing database is not empty, a backup with the name &lt;dbfilename&gt;.beforeimport.&lt;timestamp&gt; is created before importing.
+- The content of the database is replaced completely. Only INSERT statements into the tables of RailControl are allowed.
+- If the import fails, the database remains unchanged, an error message is written to the console and to the logfile and RailControl does not start.
 

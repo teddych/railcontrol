@@ -32,6 +32,8 @@ along with RailControl; see the file LICENCE. If not see
 #include "Manager.h"
 #include "Network/Select.h"
 #include "RailControl.h"
+#include "Storage/Sqlite.h"
+#include "Storage/StorageParams.h"
 #include "Version.h"
 #include "Utils/Backtrace.h"
 #include "Utils/Utils.h"
@@ -102,6 +104,7 @@ int main (int argc, char* argv[])
 	argumentMap["daemonize"] = 'd';
 	argumentMap["logfile"] = 'l';
 	argumentMap["help"] = 'h';
+	argumentMap["import"] = 'i';
 	argumentMap["silent"] = 's';
 	ArgumentHandler argumentHandler(argc, argv, argumentMap, 'c');
 
@@ -114,6 +117,7 @@ int main (int argc, char* argv[])
 		std::cout << "-d --daemonize           Daemonize RailControl. Implies -s" << std::endl;
 		std::cout << "   --logfile=LogFile     Write a logfile to file LogFile (default LogFile: railcontrol.log)" << std::endl;
 		std::cout << "-h --help                Show this help" << std::endl;
+		std::cout << "   --import=ImportFile   Replace the database content with the content of ImportFile (exported by the web client) before starting" << std::endl;
 		std::cout << "-s --silent              Omit writing to console" << std::endl;
 		return EXIT_SUCCESS;
 	}
@@ -197,6 +201,25 @@ int main (int argc, char* argv[])
 
 	unsigned int logKeepBackups = config.getIntValue("logkeepbackups", 10);
 	Utils::Utils::RemoveOldBackupFiles(logger, logFileName, logKeepBackups);
+
+	const string importFileName = argumentHandler.GetArgumentString('i', "");
+	if (importFileName.length() > 0)
+	{
+		// import must be done before the manager loads the data from the database
+		Storage::StorageParams storageParams;
+		storageParams.module = "Sqlite";
+		storageParams.filename = config.getStringValue("dbfilename", "railcontrol.sqlite");
+		storageParams.keepBackups = config.getIntValue("dbkeepbackups", 10);
+		bool imported = false;
+		{
+			Storage::SQLite sqlite(&storageParams);
+			imported = sqlite.ImportFile(importFileName);
+		}
+		if (!imported)
+		{
+			return EXIT_FAILURE;
+		}
+	}
 
 	char input = 0;
 	{

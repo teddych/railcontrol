@@ -63,3 +63,11 @@ Am längsten ungenutzt: Es wird die am längsten nicht genutzte Fahrstrasse gew�
 ### Anzahl der zu reservierenden Fahrstrassen
 Die Anzahl der Fahrstrassen (1 oder 2), die im Automatikbetrieb im Voraus reserviert werden. Wenn nur eine Fahrstrasse reserviert wird, stoppt der Zug am Ende jeder Fahrstrasse. Werden zwei Fahrstrassen reserviert, so reserviert RailControl die nachfolgende Fahrstrasse bereits während der Fahrt und der Zug kann ohne Halt weiterfahren.
 
+## Datenbank
+### Datenbank exportieren
+Mit dem Knopf "Datenbank exportieren" wird die gesamte Datenbank von RailControl (Zentralen, alle Objekte, Beziehungen und Einstellungen) als SQL-Datei mit dem Namen railcontrol.&lt;Zeitstempel&gt;.sql heruntergeladen. Die Einträge sind nach Typ und ID sortiert, damit zwei Exporte einfach verglichen werden können.
+
+Vor dem Export speichert RailControl alle Objekte mit ihrem aktuellen Zustand. Der Export ist nur möglich, wenn keine Lokomotive und keine Mehrfachtraktion im Automodus ist. Ist eine Lokomotive im Automodus, wird anstelle des Knopfes ihr Name angezeigt.
+
+Die exportierte Datei kann mit dem [Startparameter](#argumente-beim-programmstart) `--import` wieder importiert werden.
+

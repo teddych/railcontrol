@@ -5030,6 +5030,94 @@ void Manager::LocoBaseStopAllImmediately(__attribute__((unused)) const ControlTy
 	// FIXME: publishing is missing
 }
 
+bool Manager::IsAnyLocoBaseInAutoMode(string& locoBaseName) const
+{
+	{
+		std::lock_guard<std::mutex> guard(locoMutex);
+		for (const std::pair<const LocoID,Loco*>& loco : locos)
+		{
+			if (!loco.second->IsInManualMode())
+			{
+				locoBaseName = loco.second->GetName();
+				return true;
+			}
+		}
+	}
+	{
+		std::lock_guard<std::mutex> guard(multipleUnitMutex);
+		for (const std::pair<const LocoID,MultipleUnit*>& multipleUnit : multipleUnits)
+		{
+			if (!multipleUnit.second->IsInManualMode())
+			{
+				locoBaseName = multipleUnit.second->GetName();
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+bool Manager::ExportDatabase(string& dump, string& result)
+{
+	if (!storage)
+	{
+		result = Languages::GetText(Languages::TextUnableToExportDatabase);
+		return false;
+	}
+
+	string locoBaseName;
+	if (IsAnyLocoBaseInAutoMode(locoBaseName))
+	{
+		result = Logger::Logger::Format(Languages::GetText(Languages::TextCanNotExportLocoInAutomode), locoBaseName);
+		logger->Warning(Languages::TextCanNotExportLocoInAutomode, locoBaseName);
+		return false;
+	}
+
+	logger->Info(Languages::TextExportingDatabase);
+
+	// save the actual state of all objects so that the export is up to date
+	{
+		std::lock_guard<std::mutex> guard(hardwareMutex);
+		Storage::TransactionGuard transactionGuard(storage);
+		for (const std::pair<const ControlID,HardwareParams*>& hardwareParam : hardwareParams)
+		{
+			storage->Save(*(hardwareParam.second));
+		}
+	}
+	SaveAllMapEntries(layers, layerMutex);
+	SaveAllMapEntries(texts, textMutex);
+	SaveAllMapEntries(accessories, accessoryMutex);
+	SaveAllMapEntries(feedbacks, feedbackMutex);
+	SaveAllMapEntries(signals, signalMutex);
+	SaveAllMapEntries(tracks, trackMutex);
+	SaveAllMapEntries(switches, switchMutex);
+	SaveAllMapEntries(clusters, clusterMutex);
+	SaveAllMapEntries(routes, routeMutex);
+	SaveAllMapEntries(counters, counterMutex);
+	SaveAllMapEntries(locos, locoMutex);
+	SaveAllMapEntries(multipleUnits, multipleUnitMutex);
+
+	const bool exported = storage->Export(dump);
+	if (!exported)
+	{
+		result = Languages::GetText(Languages::TextUnableToExportDatabase);
+		logger->Error(Languages::TextUnableToExportDatabase);
+		return false;
+	}
+
+	// a loco may have been started while saving: then the export is not consistent
+	if (IsAnyLocoBaseInAutoMode(locoBaseName))
+	{
+		dump.clear();
+		result = Logger::Logger::Format(Languages::GetText(Languages::TextCanNotExportLocoInAutomode), locoBaseName);
+		logger->Warning(Languages::TextCanNotExportLocoInAutomode, locoBaseName);
+		return false;
+	}
+
+	logger->Info(Languages::TextDatabaseExported);
+	return true;
+}
+
 bool Manager::LocoBaseAddTimeTable(const ObjectIdentifier& locoBaseIdentifier,
 	const RouteID routeID,
 	const bool automode)

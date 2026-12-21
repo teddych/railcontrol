@@ -53,6 +53,12 @@ namespace Storage
 			void StartTransaction() override;
 			void CommitTransaction() override;
 
+			// Writes the content of all tables as SQL INSERT statements to dump
+			bool ExportDump(std::string& dump);
+
+			// Replaces the content of all tables with the SQL INSERT statements of file importFileName
+			bool ImportFile(const std::string& importFileName);
+
 		private:
 			sqlite3 *db;
 			const std::string filename;
@@ -73,6 +79,11 @@ namespace Storage
 			bool CheckTableRelations();
 			bool UpdateTableRelations1();
 			bool RenameTable(const std::string& oldName, const std::string& newName);
+			bool ExportTable(const std::string& table, const std::string& order, std::string& dump);
+			bool IsDatabaseEmpty();
+
+			static bool IsExportedTable(const std::string& table);
+			static int AuthorizerImport(void* data, int action, const char* argument1, const char* argument2, const char* database, const char* trigger);
 
 			static int CallbackTableInfo(void *v, int argc, char **argv, char **colName);
 			static int CallbackListTables(void *v, int argc, char **argv, char **colName);

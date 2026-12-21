@@ -680,6 +680,13 @@ class Manager
 
 		void LocoBaseStopAllImmediately(const ControlType controlType);
 
+		// Saves all objects and exports the database as SQL dump.
+		// Only possible if no loco and no multiple unit is in automode.
+		bool ExportDatabase(std::string& dump, std::string& result);
+
+		// Returns true if any loco or multiple unit is not in manual mode
+		bool IsAnyLocoBaseInAutoMode(std::string& locoBaseName) const;
+
 		bool LocoBaseAddTimeTable(const DataModel::ObjectIdentifier& locoBaseIdentifier,
 			const RouteID routeID,
 			const bool automode);
@@ -1020,6 +1027,17 @@ class Manager
 					storage->Save(*content);
 				}
 				delete content;
+			}
+		}
+
+		template<class Key, class Value>
+		void SaveAllMapEntries(std::map<Key,Value*>& m, std::mutex& x)
+		{
+			std::lock_guard<std::mutex> Guard(x);
+			Storage::TransactionGuard transactionGuard(storage);
+			for (typename std::map<Key,Value*>::iterator it = m.begin(); it != m.end(); ++it)
+			{
+				storage->Save(*(it->second));
 			}
 		}
 
