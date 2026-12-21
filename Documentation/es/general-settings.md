@@ -3,7 +3,7 @@ Para usar RailControl algunas opciones son necesarias.
 
 En la pantalla principal se puede ir a la configuración de las opciones con el icono ![](../menu_settings.png):
 
-![](settings_es.png)
+![Opciones: Datos básicos](settings_basics_es.png)
 
 ## Datos básicos
 ### Idioma
@@ -23,6 +23,9 @@ Información: Se registran todas las acciones importantes. Esta opción está re
 Depurar: Se registran todas las acciones. Esta opción es especialmente útil para la búsqueda de errores.
 
 ## Iniciar
+
+![Opciones: Iniciar](settings_startup_es.png)
+
 ### Inicialización de las locomotoras
 Las locomotoras pueden inicializarse al iniciar RailControl. La velocidad se establece en 0 para todas las locomotoras y las funciones se establecen en los últimos estados conocidos.
 
@@ -33,6 +36,9 @@ Sólo velocidad: La velocidad de las locomotoras se pone a 0 al arrancar RailCon
 Velocidad y funciones: La velocidad de las locomotoras se pone a 0 al arrancar RailControl y las funciones se establecen a los últimos estados conocidos.
 
 ## Retroseñal
+
+![Opciones: Retroseñal](settings_feedback_es.png)
+
 ### Añadir retroseñales desconocidas automáticamente
 La mayoría de los controles informan automáticamente a RailControl de [retroseñales](#configuración-de-las-retroseñales) activadas sin configurar en RailControl. RailControl puede usar esta información para configurarlas automáticamente.
 
@@ -40,6 +46,9 @@ La mayoría de los controles informan automáticamente a RailControl de [retrose
 RailControl puede apagar la corriente y bloquear una vía, si una retroseñal está activada en esta vía pero RailControl no espera un tren.
 
 ## Accesorio
+
+![Opciones: Accesorio](settings_accessory_es.png)
+
 ### Duración de conmutación por defecto (ms)
 Después del procedimiento de conmutación se tienen que apagar los accesorios. Para accesorios nuevos suelen bastar 100ms. Accesorios más viejos o lentos a veces necesitan 250ms. Algunos controles apagan los accesorios automáticamente con un valor que se puede configurar directamente en el control. En este caso se puede configurar 0ms aquí.
 
@@ -49,6 +58,9 @@ si está en la posición incorrecta: RailControl sólo envía una orden de conmu
 siempre: RailControl siempre envía una orden de conmutación al control, independientemente de la posición del accesorio.
 
 ## Modo automático
+
+![Opciones: Modo automático](settings_automode_es.png)
+
 ### Seleccionar itinerario por
 En el modo automático RailControl tiene que elegir qué itinerario usar. Hay diferentes conceptos disponibles. Los itinerarios en uso nunca se eligen.
 
@@ -64,6 +76,9 @@ El más largo sin usar: Se elige el itinerario que lleva más tiempo sin usarse.
 El número de itinerarios (1 o 2) que se reservan por adelantado en el modo automático. Si se reserva solamente un itinerario, el tren se detiene al final de cada itinerario. Si se reservan dos itinerarios, RailControl ya reserva el itinerario siguiente durante el viaje y el tren puede continuar sin detenerse.
 
 ## Base de datos
+
+![Opciones: Base de datos](settings_database_es.png)
+
 ### Exportar base de datos
 Con el botón "Exportar base de datos" se descarga la base de datos completa de RailControl (controles, todos los objetos, relaciones y opciones) como archivo SQL con el nombre railcontrol.&lt;timestamp&gt;.sql. Las filas están ordenadas por tipo e ID, así se pueden comparar fácilmente dos exportaciones.
 

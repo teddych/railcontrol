@@ -86,11 +86,12 @@ routes_atunlock;popup;yes;routeedit;relationatunlock;/?cmd=routeedit&route={rout
 routes_automode;popup;yes;routeedit;automode;/?cmd=routeedit&route={route};
 routes_basics;popup;yes;routeedit;basic;/?cmd=routeedit&route={route};
 routes_position;popup;yes;routeedit;position;/?cmd=routeedit&route={route};
-settings;popup;yes;settingsedit;basic;/?cmd=settingsedit;
-settingsedit_accessory;popup;missing;settingsedit;accessory;/?cmd=settingsedit;
-settingsedit_automode;popup;missing;settingsedit;automode;/?cmd=settingsedit;
-settingsedit_feedback;popup;missing;settingsedit;feedback;/?cmd=settingsedit;
-settingsedit_startup;popup;missing;settingsedit;startup;/?cmd=settingsedit;
+settings_basics;popup;yes;settingsedit;basic;/?cmd=settingsedit;
+settings_accessory;popup;yes;settingsedit;accessory;/?cmd=settingsedit;
+settings_automode;popup;yes;settingsedit;automode;/?cmd=settingsedit;
+settings_database;popup;yes;settingsedit;database;/?cmd=settingsedit;
+settings_feedback;popup;yes;settingsedit;feedback;/?cmd=settingsedit;
+settings_startup;popup;yes;settingsedit;startup;/?cmd=settingsedit;
 signalaskdelete;popup;excluded;signalaskdelete;;/?cmd=signalaskdelete&signal={signal};
 signallist;popup;missing;signallist;;/?cmd=signallist;
 signals_addresses;popup;yes;signaledit;address;/?cmd=signaledit&signal={signal};

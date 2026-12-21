@@ -3,7 +3,7 @@ To run RailControl correctly, some settings are required.
 
 On the main screen one can open the configuration of the setting with the icon ![](../menu_settings.png):
 
-![](settings_en.png)
+![Settings: Basic data](settings_basics_en.png)
 
 ## Basic Data
 ### Language
@@ -23,6 +23,9 @@ Information: All actions will be logged. This setting is recommended.
 Debug: All actions will be logged. Especially if you want to find an error this setting makes sense.
 
 ## Startup
+
+![Settings: Startup](settings_startup_en.png)
+
 ### Initialization of locos
 The locomotives can be initialized when starting RailControl. The speed is set to 0 for all locomotives and the functions are set to the last known statuses.
 
@@ -33,6 +36,9 @@ Speed only: The speed of the locomotives is set to 0 when RailControl is started
 Speed and functions: The speed of the locomotives is set to 0 when RailControl is started and the functions are set to the last known states.
 
 ## Feedback
+
+![Settings: Feedback](settings_feedback_en.png)
+
 ### Automatically add unknown feedbacks
 Most controls send information about changing [feedbacks](#configuration-of-feedbacks) even if they are not configured by RailControl. RailControl can use this information to automatically configure those feedbacks.
 
@@ -40,6 +46,9 @@ Most controls send information about changing [feedbacks](#configuration-of-feed
 If this option is selected RailControl turns off current and blocks a track if a feedback is activated in a given track but RailControl does not expect a train in this track.
 
 ## Accessory
+
+![Settings: Accessory](settings_accessory_en.png)
+
 ### Default switching duration (ms)
 The accessories have to be turned on and after the effective switching turned off again. New accessories can switch within 100ms. Older and inert accessories require 250ms to switch. Some controls handle the switching time itself, so 0ms can be choosen.
 
@@ -49,6 +58,9 @@ when in wrong position: RailControl only sends a switching command to the contro
 always: RailControl always sends a switching command to the control center, regardless of the position of the accessory item.
 
 ## Automode
+
+![Settings: Automode](settings_automode_en.png)
+
 ### Select route by
 In automatic operation RailControl has to choose a route if there are several possibilities. The priority to choose a route can be controlled with different concepts. Routes that are actually used will never be chosen.
 
@@ -64,6 +76,9 @@ Longest unused: The route that is not used for the longest time will be chosen.
 The number of routes (1 or 2) that will be reserved in advance in automatic operation. If only one route is reserved the train stops at the end of each route. If two routes are reserved RailControl already reserves the following route while the train is running and the train can continue without stopping.
 
 ## Database
+
+![Settings: Database](settings_database_en.png)
+
 ### Export database
 With the button "Export database" the complete database of RailControl (controls, all objects, relations and settings) is downloaded as SQL file with the name railcontrol.&lt;timestamp&gt;.sql. The rows are sorted by type and ID, so two exports can be compared easily.
 

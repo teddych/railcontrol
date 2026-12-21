@@ -3,7 +3,7 @@ Für den Betrieb von RailControl sind einige wenige Einstellungen nötig, die da
 
 Im Hauptbildschirm kann man über das Icon ![](../menu_settings.png) zur Konfiguration der Zentralen gelangen:
 
-![](settings_de.png)
+![Einstellungen: Basisdaten](settings_basics_de.png)
 
 ## Basisdaten
 ### Sprache
@@ -23,6 +23,9 @@ Informationen: Es werden alle wichtigen Aktionen aufgezeichnet. Diese Einstellun
 Debug: Es werden alle Aktionen aufgezeichnet. Insbesondere für die Fehlersuche ist diese Einstellung sinnvoll.
 
 ## Start
+
+![Einstellungen: Start](settings_startup_de.png)
+
 ### Initialisierung der Lokomotiven
 Beim Start von RailControl können die Lokomotiven initialisiert werden. Dabei wird bei allen Lokomotiven die Geschwindigkeit auf 0 gesetzt und die Funktionen auf die letzten bekannten Zustände gesetzt.
 
@@ -33,6 +36,9 @@ Nur Geschwindigkeit: Die Geschwindigkeit der Lokomotiven wird beim Start von Rai
 Geschwindigkeit und Funktionen: Die Geschwindigkeit der Lokomotiven wird beim Start von RailControl auf 0 gesetzt und die Funktionen auf die letzten bekannten Zustände.
 
 ## Rückmelder
+
+![Einstellungen: Rückmelder](settings_feedback_de.png)
+
 ### Füge unbekannte Rückmelder automatisch hinzu
 Die meisten Zentralen liefern die Information über betätigte [Rückmelder](#konfiguration-der-rückmelder) ohne dass diese in RailControl konfiguriert wurden. RailControl kann diese Information nutzen um die Rückmelder automatisch zu konfigurieren.
 
@@ -40,6 +46,9 @@ Die meisten Zentralen liefern die Information über betätigte [Rückmelder](#ko
 Wenn diese Option gewählt ist schaltet RailControl den Strom aus und blockiert das Gleis wenn ein Rückmelder des Gleises betätigt wird, obwohl kein Zug in dem Gleis erwartet wird.
 
 ## Zubehörartikel
+
+![Einstellungen: Zubehörartikel](settings_accessory_de.png)
+
 ### Standard Schaltzeit (ms)
 Die Magnetartikel müssen nach dem eigentlichen Schaltvorgang wieder ausgeschaltet werden. Bei neueren Magnetartikeln reichen dazu 100ms, ältere und trägere Magnetartikel erfordern machmal 250ms. Manche Zentralen schalten selbständig mit einem dort konfigurierten Wert wieder aus, dann kann hier 0ms angegeben werden.
 
@@ -49,6 +58,9 @@ wenn in falscher Lage: RailControl sendet ein Schaltkommando nur an die Zentrale
 immer: RailControl sendet ein Schaltkommando immer an die Zentrale, unabhängig von der Lage des Zubehörartikels.
 
 ## Automode
+
+![Einstellungen: Automode](settings_automode_de.png)
+
 ### Wähle Fahrstraße nach
 Im Automatikbetrieb muss RailControl bei mehreren möglichen Fahrstrassen eine auswählen. Dabei kann nach verschiedenen Konzepten vorgegangen werden. Fahrstrassen die aktuell in Benutzung sind werden nie gewählt.
 
@@ -64,6 +76,9 @@ Am längsten ungenutzt: Es wird die am längsten nicht genutzte Fahrstrasse gew�
 Die Anzahl der Fahrstrassen (1 oder 2), die im Automatikbetrieb im Voraus reserviert werden. Wenn nur eine Fahrstrasse reserviert wird, stoppt der Zug am Ende jeder Fahrstrasse. Werden zwei Fahrstrassen reserviert, so reserviert RailControl die nachfolgende Fahrstrasse bereits während der Fahrt und der Zug kann ohne Halt weiterfahren.
 
 ## Datenbank
+
+![Einstellungen: Datenbank](settings_database_de.png)
+
 ### Datenbank exportieren
 Mit dem Knopf "Datenbank exportieren" wird die gesamte Datenbank von RailControl (Zentralen, alle Objekte, Beziehungen und Einstellungen) als SQL-Datei mit dem Namen railcontrol.&lt;Zeitstempel&gt;.sql heruntergeladen. Die Einträge sind nach Typ und ID sortiert, damit zwei Exporte einfach verglichen werden können.
 
