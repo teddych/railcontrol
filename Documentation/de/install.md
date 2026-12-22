@@ -183,12 +183,16 @@ Wenn RailControl von der Kommandozeile aus gestartet wird stehen verschiedene Op
 | Kurz | Lang | Beschreibung |
 |---|---|---|
 | | `--config=ConfigFile` | Lese die Konfigurationsdatei mit dem Namen ConfigFile. (Standard ConfigFile: railcontrol.conf) |
-| `-d` | `--daemonize` | Dämonisiere RailControl. Impliziert -s. |
+| `-d` | `--daemonize` | Dämonisiere RailControl: RailControl läuft als Dämon im Hintergrund und die Kommandozeile steht sofort wieder zur Verfügung. Impliziert -s. |
 | | `--logfile=LogFile` | Schreibe eine Log-Datei mit dem Namen LogFile (Standard LogFile: railcontrol.log). Wenn keine Log-Datei gewünscht ist, dann muss LogFile leer gelassen werden. |
 | `-h` | `--help` | Zeige eine Hilfe in Englisch an |
 | | `--import=ImportFile` | Ersetze vor dem Start den Inhalt der Datenbank mit dem Inhalt von ImportFile. ImportFile muss eine von RailControl exportierte Datei sein. |
-| `-s` | `--silent` | Unterdrücke jegliche Ausgaben in der Konsole. |
+| `-s` | `--silent` | Unterdrücke jegliche Ausgaben in der Konsole. Die Log-Datei wird trotzdem geschrieben. |
 :::
+
+Mit `--daemonize` wird RailControl von der Kommandozeile gelöst: Der gestartete Prozess beendet sich sofort, während RailControl ohne Ein- und Ausgaben in der Konsole im Hintergrund weiterläuft. Das ist z.B. sinnvoll, um RailControl beim Hochfahren des Computers automatisch zu starten. Als Dämon kann RailControl nicht mit der Taste `q` beendet werden, sondern über die Weboberfläche oder mit einem Signal (z.B. `kill`).
+
+Die Log-Datei wird in jedem Fall geschrieben, auch mit `--silent` und `--daemonize`. Nur mit einem leeren `--logfile=` wird keine Log-Datei geschrieben.
 
 ## Import einer Datenbank
 Eine in den [allgemeinen Einstellungen](#datenbank) exportierte Datenbank kann mit dem Startparameter `--import=ImportFile` importiert werden. Der Import erfolgt, bevor die Daten geladen werden, RailControl startet also direkt mit den importierten Daten.

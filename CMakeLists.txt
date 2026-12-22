@@ -428,6 +428,7 @@ endif()
 
 set(DOC_DE
 	Documentation/de/index.md
+	Documentation/de/supported_controls.md
 	Documentation/de/support.md
 	Documentation/de/install.md
 	Documentation/de/start_stop.md
@@ -435,6 +436,7 @@ set(DOC_DE
 	Documentation/de/general-settings.md
 	Documentation/de/programmer.md
 	Documentation/de/config-controls.md
+	Documentation/de/supported_controls.md
 	Documentation/de/control-cc-schnitte.md
 	Documentation/de/control-twincenter.md
 	Documentation/de/control-hsi88.md
@@ -512,6 +514,7 @@ set(DOCDATA_DE
 
 set(DOC_EN
 	Documentation/en/index.md
+	Documentation/en/supported_controls.md
 	Documentation/en/support.md
 	Documentation/en/install.md
 	Documentation/en/start_stop.md
@@ -519,6 +522,7 @@ set(DOC_EN
 	Documentation/en/general-settings.md
 	Documentation/en/programmer.md
 	Documentation/en/config-controls.md
+	Documentation/en/supported_controls.md
 	Documentation/en/control-cc-schnitte.md
 	Documentation/en/control-twincenter.md
 	Documentation/en/control-hsi88.md
@@ -593,6 +597,7 @@ set(DOCDATA_EN
 
 set(DOC_ES
 	Documentation/es/index.md
+	Documentation/es/supported_controls.md
 	Documentation/es/support.md
 	Documentation/es/install.md
 	Documentation/es/start_stop.md
@@ -600,6 +605,7 @@ set(DOC_ES
 	Documentation/es/general-settings.md
 	Documentation/es/programmer.md
 	Documentation/es/config-controls.md
+	Documentation/es/supported_controls.md
 	Documentation/es/control-cc-schnitte.md
 	Documentation/es/control-twincenter.md
 	Documentation/es/control-hsi88.md

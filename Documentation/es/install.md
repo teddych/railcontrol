@@ -183,12 +183,16 @@ Si RailControl está iniciado de la línea de comando hay algunas opciones dispo
 | Corto | Largo | Descripción |
 |---|---|---|
 | | `--config=ConfigFile` | Lee el archivo de configuración con el nombre ConfigFile (ConfigFile por defecto: railcontrol.conf) |
-| `-d` | `--daemonize` | Ejecuta RailControl como daemon. Implica -s. |
+| `-d` | `--daemonize` | Ejecuta RailControl como daemon: RailControl se ejecuta en segundo plano y la línea de comando queda disponible inmediatamente. Implica -s. |
 | | `--logfile=LogFile` | Escribe un archivo de registro con el nombre LogFile (LogFile por defecto: railcontrol.log). Si no se requiere un archivo de registro, LogFile tiene que estar vacío. |
 | `-h` | `--help` | Muestra una ayuda en inglés |
 | | `--import=ImportFile` | Reemplaza antes de iniciar el contenido de la base de datos con el contenido de ImportFile. ImportFile tiene que ser un archivo exportado por RailControl. |
-| `-s` | `--silent` | Omite escribir en la consola |
+| `-s` | `--silent` | Omite escribir en la consola. El archivo de registro se escribe de todos modos. |
 :::
+
+Con `--daemonize` RailControl se separa de la línea de comando: el proceso iniciado termina inmediatamente, mientras RailControl sigue ejecutándose en segundo plano sin entrada ni salida en la consola. Esto es útil p.ej. para iniciar RailControl automáticamente al arrancar el ordenador. Como daemon RailControl no se puede parar con la tecla `q`, sino a través de la interfaz web o con una señal (p.ej. `kill`).
+
+El archivo de registro se escribe en todo caso, también con `--silent` y `--daemonize`. Solamente con un `--logfile=` vacío no se escribe ningún archivo de registro.
 
 ## Importación de una base de datos
 Una base de datos exportada en las [opciones generales](#base-de-datos) se puede importar con el argumento de inicio `--import=ImportFile`. La importación se hace antes de cargar los datos, así RailControl inicia directamente con los datos importados.
