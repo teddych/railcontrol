@@ -19,8 +19,11 @@ along with RailControl; see the file LICENCE. If not see
 */
 
 #include <climits>
+#include <deque>
+#include <limits>
 #include <map>
 #include <string>
+#include <vector>
 
 #include "DataModel/DataModel.h"
 #include "DataModel/Layer.h"
@@ -58,7 +61,7 @@ namespace Server { namespace Web
 		commands.Add("layerdelete", [this](const Arguments& arguments) { HandleLayerDelete(arguments); });
 		commands.Add("layerselector", [this](const Arguments& arguments) { HandleLayerSelector(arguments); });
 		commands.Add("layout", [this](const Arguments& arguments) { HandleLayout(arguments); });
-		commands.Add("newposition", [this](const Arguments& arguments) { HandleNewPosition(arguments); });
+		commands.Add("movegroup", [this](const Arguments& arguments) { HandleMoveGroup(arguments); });
 		commands.Add("rotate", [this](const Arguments& arguments) { HandleRotate(arguments); });
 	}
 
@@ -309,28 +312,37 @@ namespace Server { namespace Web
 		client.ReplyHtmlWithHeader(content);
 	}
 
-	void WebClientLayer::HandleNewPosition(const map<string, string>& arguments)
+	void WebClientLayer::HandleMoveGroup(const map<string, string>& arguments)
 	{
+		// expected arguments: ids=track3,switch5,... dx=<int> dy=<int>
+		const int deltaX = Utils::Utils::GetIntegerMapEntry(arguments, "dx", 0);
+		const int deltaY = Utils::Utils::GetIntegerMapEntry(arguments, "dy", 0);
+		const int maxDelta = static_cast<int>(std::numeric_limits<LayoutPosition>::max());
+		if ((deltaX < -maxDelta) || (deltaX > maxDelta) || (deltaY < -maxDelta) || (deltaY > maxDelta))
+		{
+			client.ReplyResponse(WebClientReply::ResponseError, Languages::TextUnableToCalculatePosition);
+			return;
+		}
+
+		std::deque<string> idStrings;
+		Utils::Utils::SplitString(Utils::Utils::GetStringMapEntry(arguments, "ids"), ",", idStrings);
+		std::vector<ObjectIdentifier> identifiers;
+		for (const string& idString : idStrings)
+		{
+			if (idString.empty())
+			{
+				continue;
+			}
+			identifiers.push_back(ObjectIdentifier(idString));
+		}
+
 		string result;
-		HandleNewPositionInternal(arguments, result);
-		client.ReplyHtmlWithHeaderAndParagraph(result);
-	}
-
-	void WebClientLayer::HandleNewPositionInternal(const map<string, string>& arguments, string& result)
-	{
-		const LayoutPosition posX = static_cast<LayoutPosition>(Utils::Utils::GetIntegerMapEntry(arguments, "x", -1));
-		if (posX == -1)
+		if (!manager.LayoutItemsMove(identifiers, static_cast<LayoutPosition>(deltaX), static_cast<LayoutPosition>(deltaY), result))
 		{
+			client.ReplyResponse(WebClientReply::ResponseError, result);
 			return;
 		}
-
-		const LayoutPosition posY = static_cast<LayoutPosition>(Utils::Utils::GetIntegerMapEntry(arguments, "y", -1));
-		if (posY == -1)
-		{
-			return;
-		}
-
-		manager.LayoutItemNewPosition(ObjectIdentifier(arguments), posX, posY, result);
+		client.ReplyResponse(WebClientReply::ResponseInfo, result);
 	}
 
 	void WebClientLayer::HandleRotate(const map<string, string>& arguments)

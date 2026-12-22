@@ -73,11 +73,15 @@ Die Position des Element in Quadraten ab dem linken Rand des Gleisbildes. Es wir
 ### Position Y
 Die Position des Element in Quadraten ab dem oberen Rand des Gleisbildes. Es wird bei null angefangen zu zählen. Ist ein Element grösser als ein Quadrat ist das Quadrat oben links relevant für die Zählung.
 
+Elemente können im Gleisbild mit der Maus verschoben werden, während die Ctrl-Taste (Cmd unter macOS) gedrückt wird. Ctrl+Klick wählt ein Element aus oder hebt die Auswahl auf. Wird ein ausgewähltes Element verschoben, werden alle ausgewählten Elemente gemeinsam verschoben. Würde eines der Elemente ein anderes Element überdecken, wird nichts verschoben. Esc oder ein Klick auf eine leere Stelle im Gleisbild hebt die Auswahl auf.
+
 ### Schicht
 Die Schicht auf der das Element sichtbar sein soll.
 
 ### Drehung
 Die Elemente können jeweils in 90 Grad Schritten gedreht werden.
+
+Elemente können im Gleisbild mit einem Klick gedreht werden, während die Shift-Taste gedrückt wird.
 
 ## Rückmelder
 Obsolet. Wird nur noch angezeigt, wenn schon Rückmelder konfiguriert waren. Wird in künftigen Versionen ganz entfernt werden.

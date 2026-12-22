@@ -7,3 +7,20 @@ Mit der rechten Maustaste auf einen leeren Bereich im Gleisbild können zusätzl
 
 ![](config_layers_de.png)
 
+## Elemente verschieben und drehen
+Elemente können direkt im Gleisbild mit der Maus verschoben und gedreht werden:
+
+| Aktion | Ergebnis |
+|---|---|
+| Shift + Klick | Dreht das Element um 90 Grad. |
+| Ctrl + Klick (Cmd + Klick unter macOS) | Wählt das Element aus oder hebt die Auswahl auf. Ausgewählte Elemente werden mit einem gestrichelten Rahmen markiert. |
+| Ctrl + Ziehen (Cmd + Ziehen unter macOS) | Verschiebt das Element. Ist das Element ausgewählt, werden alle ausgewählten Elemente gemeinsam verschoben. |
+| Esc | Bricht ein laufendes Verschieben ab. Sonst wird die Auswahl aufgehoben. |
+| Klick auf eine leere Stelle | Hebt die Auswahl auf. |
+
+Ohne Ctrl-Taste können Elemente nicht verschoben werden. Ein normaler Klick bedient also nur das Element.
+
+Beim Verschieben mehrerer Elemente werden zuerst alle neuen Positionen geprüft. Würde eines der Elemente ein nicht verschobenes Element überdecken oder das Gleisbild verlassen, wird nichts verschoben und eine Fehlermeldung angezeigt.
+
+Elemente können nur auf normalen Schichten verschoben werden, nicht auf den Rückmelderschichten.
+

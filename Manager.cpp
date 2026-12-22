@@ -18,6 +18,7 @@ along with RailControl; see the file LICENCE. If not see
 <http://www.gnu.org/licenses/>.
 */
 
+#include <algorithm>
 #include <chrono>
 #include <iostream>
 #include <limits>
@@ -5483,7 +5484,24 @@ bool Manager::CheckPositionFree(const LayoutPosition posX, const LayoutPosition 
 		&& CheckLayoutPositionFree(posX, posY, posZ, result, switches, switchMutex)
 		&& CheckLayoutPositionFree(posX, posY, posZ, result, routes, routeMutex)
 		&& CheckLayoutPositionFree(posX, posY, posZ, result, signals, signalMutex)
-		&& CheckLayoutPositionFree(posX, posY, posZ, result, texts, textMutex);
+		&& CheckLayoutPositionFree(posX, posY, posZ, result, texts, textMutex)
+		&& CheckLayoutPositionFree(posX, posY, posZ, result, counters, counterMutex);
+}
+
+bool Manager::CheckPositionFreeIgnoring(const LayoutPosition posX,
+	const LayoutPosition posY,
+	const LayoutPosition posZ,
+	const vector<const LayoutItem*>& ignoredItems,
+	string& result) const
+{
+	return CheckLayoutPositionFree(posX, posY, posZ, ignoredItems, result, accessories, accessoryMutex)
+		&& CheckLayoutPositionFree(posX, posY, posZ, ignoredItems, result, tracks, trackMutex)
+		&& CheckLayoutPositionFree(posX, posY, posZ, ignoredItems, result, feedbacks, feedbackMutex)
+		&& CheckLayoutPositionFree(posX, posY, posZ, ignoredItems, result, switches, switchMutex)
+		&& CheckLayoutPositionFree(posX, posY, posZ, ignoredItems, result, routes, routeMutex)
+		&& CheckLayoutPositionFree(posX, posY, posZ, ignoredItems, result, signals, signalMutex)
+		&& CheckLayoutPositionFree(posX, posY, posZ, ignoredItems, result, texts, textMutex)
+		&& CheckLayoutPositionFree(posX, posY, posZ, ignoredItems, result, counters, counterMutex);
 }
 
 bool Manager::CheckPositionFree(const LayoutPosition posX,
@@ -5609,6 +5627,33 @@ bool Manager::CheckLayoutPositionFree(const LayoutPosition posX, const LayoutPos
 	std::lock_guard<std::mutex> guard(mutex);
 	for (auto& layout : layoutVector)
 	{
+		if (layout.second->CheckPositionFree(posX, posY, posZ))
+		{
+			continue;
+		}
+		result.assign(Logger::Logger::Format(Languages::GetText(Languages::TextPositionAlreadyInUse), static_cast<int>(posX), static_cast<int>(posY), static_cast<int>(posZ), layout.second->GetLayoutType(), layout.second->GetName()));
+		return false;
+	}
+	return true;
+}
+
+template<class Type>
+bool Manager::CheckLayoutPositionFree(const LayoutPosition posX,
+	const LayoutPosition posY,
+	const LayoutPosition posZ,
+	const vector<const LayoutItem*>& ignoredItems,
+	string& result,
+	const map<ObjectID, Type*>& layoutVector,
+	std::mutex& mutex) const
+{
+	std::lock_guard<std::mutex> guard(mutex);
+	for (const pair<const ObjectID, Type*>& layout : layoutVector)
+	{
+		const LayoutItem* const item = layout.second;
+		if (std::find(ignoredItems.begin(), ignoredItems.end(), item) != ignoredItems.end())
+		{
+			continue;
+		}
 		if (layout.second->CheckPositionFree(posX, posY, posZ))
 		{
 			continue;
@@ -6111,6 +6156,219 @@ bool Manager::LayoutItemNewPosition(const DataModel::ObjectIdentifier& identifie
 		default:
 			return false;
 	}
+}
+
+bool Manager::LayoutItemsMove(const vector<ObjectIdentifier>& identifiers,
+	const LayoutPosition deltaX,
+	const LayoutPosition deltaY,
+	string& result)
+{
+	if ((deltaX == 0) && (deltaY == 0))
+	{
+		return true;
+	}
+
+	// collect all items, ignore duplicates
+	vector<pair<ObjectType,LayoutItem*>> items;
+	vector<const LayoutItem*> groupItems;
+	for (const ObjectIdentifier& identifier : identifiers)
+	{
+		const ObjectType type = identifier.GetObjectType();
+		const ObjectID id = identifier.GetObjectID();
+		LayoutItem* item = nullptr;
+		switch (type)
+		{
+			case ObjectTypeAccessory:
+				item = GetAccessory(id);
+				if (item == nullptr)
+				{
+					result = Languages::GetText(Languages::TextAccessoryDoesNotExist);
+					return false;
+				}
+				break;
+
+			case ObjectTypeFeedback:
+				item = GetFeedback(id);
+				if (item == nullptr)
+				{
+					result = Languages::GetText(Languages::TextFeedbackDoesNotExist);
+					return false;
+				}
+				break;
+
+			case ObjectTypeRoute:
+				item = GetRoute(id);
+				if (item == nullptr)
+				{
+					result = Languages::GetText(Languages::TextRouteDoesNotExist);
+					return false;
+				}
+				break;
+
+			case ObjectTypeSignal:
+				item = GetSignal(id);
+				if (item == nullptr)
+				{
+					result = Languages::GetText(Languages::TextSignalDoesNotExist);
+					return false;
+				}
+				break;
+
+			case ObjectTypeSwitch:
+				item = GetSwitch(id);
+				if (item == nullptr)
+				{
+					result = Languages::GetText(Languages::TextSwitchDoesNotExist);
+					return false;
+				}
+				break;
+
+			case ObjectTypeText:
+				item = GetText(id);
+				if (item == nullptr)
+				{
+					result = Languages::GetText(Languages::TextTextDoesNotExist);
+					return false;
+				}
+				break;
+
+			case ObjectTypeTrack:
+				item = GetTrack(id);
+				if (item == nullptr)
+				{
+					result = Languages::GetText(Languages::TextTrackDoesNotExist);
+					return false;
+				}
+				break;
+
+			case ObjectTypeCounter:
+				item = GetCounter(id);
+				if (item == nullptr)
+				{
+					result = Languages::GetText(Languages::TextCounterDoesNotExist);
+					return false;
+				}
+				break;
+
+			default:
+				result = Languages::GetText(Languages::TextUnableToCalculatePosition);
+				return false;
+		}
+
+		if (std::find(groupItems.begin(), groupItems.end(), item) != groupItems.end())
+		{
+			continue;
+		}
+		items.push_back(pair<ObjectType,LayoutItem*>(type, item));
+		groupItems.push_back(item);
+	}
+
+	if (items.empty())
+	{
+		return true;
+	}
+
+	// phase 1: check all new positions, items of the group are treated as free
+	const int maxPosition = static_cast<int>(std::numeric_limits<LayoutPosition>::max());
+	for (const pair<ObjectType,LayoutItem*>& entry : items)
+	{
+		const LayoutItem* const item = entry.second;
+		if (item->GetVisible() != LayoutItem::VisibleYes)
+		{
+			result = Languages::GetText(Languages::TextUnableToCalculatePosition);
+			return false;
+		}
+
+		const int newPosX = static_cast<int>(item->GetPosX()) + static_cast<int>(deltaX);
+		const int newPosY = static_cast<int>(item->GetPosY()) + static_cast<int>(deltaY);
+		if ((newPosX < 0) || (newPosY < 0) || (newPosX > maxPosition) || (newPosY > maxPosition))
+		{
+			result = Languages::GetText(Languages::TextUnableToCalculatePosition);
+			return false;
+		}
+
+		LayoutPosition x;
+		LayoutPosition y;
+		LayoutItemSize w;
+		LayoutItemSize h;
+		const bool mapped = LayoutItem::MapPosition(static_cast<LayoutPosition>(newPosX),
+			static_cast<LayoutPosition>(newPosY),
+			item->GetWidth(),
+			item->GetHeight(),
+			item->GetRotation(),
+			x, y, w, h);
+		if ((!mapped) || (w == 0) || (h == 0))
+		{
+			result = Languages::GetText(Languages::TextUnableToCalculatePosition);
+			return false;
+		}
+
+		const int endX = static_cast<int>(x) + static_cast<int>(w);
+		const int endY = static_cast<int>(y) + static_cast<int>(h);
+		if ((endX - 1 > maxPosition) || (endY - 1 > maxPosition))
+		{
+			result = Languages::GetText(Languages::TextUnableToCalculatePosition);
+			return false;
+		}
+
+		for (int ix = x; ix < endX; ++ix)
+		{
+			for (int iy = y; iy < endY; ++iy)
+			{
+				if (!CheckPositionFreeIgnoring(static_cast<LayoutPosition>(ix), static_cast<LayoutPosition>(iy), item->GetPosZ(), groupItems, result))
+				{
+					return false;
+				}
+			}
+		}
+	}
+
+	// phase 2: move all items, save and publish
+	for (const pair<ObjectType,LayoutItem*>& entry : items)
+	{
+		LayoutItem* const item = entry.second;
+		item->SetPosX(static_cast<LayoutPosition>(item->GetPosX() + deltaX));
+		item->SetPosY(static_cast<LayoutPosition>(item->GetPosY() + deltaY));
+
+		switch (entry.first)
+		{
+			case ObjectTypeAccessory:
+				AccessorySaveAndPublishSettings(static_cast<Accessory*>(item));
+				break;
+
+			case ObjectTypeFeedback:
+				FeedbackSaveAndPublishSettings(static_cast<Feedback*>(item));
+				break;
+
+			case ObjectTypeRoute:
+				RouteSaveAndPublishSettings(static_cast<Route*>(item));
+				break;
+
+			case ObjectTypeSignal:
+				SignalSaveAndPublishSettings(static_cast<Signal*>(item));
+				break;
+
+			case ObjectTypeSwitch:
+				SwitchSaveAndPublishSettings(static_cast<Switch*>(item));
+				break;
+
+			case ObjectTypeText:
+				TextSaveAndPublishSettings(static_cast<Text*>(item));
+				break;
+
+			case ObjectTypeTrack:
+				TrackSaveAndPublishSettings(static_cast<Track*>(item));
+				break;
+
+			case ObjectTypeCounter:
+				CounterSaveAndPublishSettings(static_cast<Counter*>(item));
+				break;
+
+			default:
+				break;
+		}
+	}
+	return true;
 }
 
 LocoConfig Manager::GetLocoOfServerAddress(const Address serverAddress) const

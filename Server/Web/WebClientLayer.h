@@ -50,11 +50,8 @@ namespace Server { namespace Web
 			void HandleLayerDelete(const std::map<std::string,std::string>& arguments);
 			void HandleLayerSelector(const std::map<std::string,std::string>& arguments);
 			void HandleLayout(const std::map<std::string,std::string>& arguments);
-			void HandleNewPosition(const std::map<std::string,std::string>& arguments);
+			void HandleMoveGroup(const std::map<std::string,std::string>& arguments);
 			void HandleRotate(const std::map<std::string,std::string>& arguments);
-
-		private:
-			void HandleNewPositionInternal(const std::map<std::string,std::string>& arguments, std::string& result);
 	};
 }} // namespace Server::Web
 

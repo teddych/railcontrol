@@ -33,8 +33,12 @@ La posición del contador en cuadros desde la izquierda del diagrama de vías. S
 ### Posición Y
 La posición del contador en cuadros desde arriba del diagrama de vías. Se empieza a contar con cero.
 
+Los elementos se pueden mover en la capa arrastrándolos con el ratón mientras se mantiene pulsada la tecla Ctrl (Cmd en macOS). Ctrl+clic selecciona un elemento o quita la selección. Si se arrastra un elemento seleccionado, se mueven juntos todos los elementos seleccionados. Si uno de los elementos se superpusiera a otro elemento, no se mueve nada. Esc o un clic en una zona vacía de la capa quita la selección.
+
 ### Capa
 La capa en la que el contador debe estar visible.
 
 ### Rotación
 La representación del contador con vía se puede rotar en pasos de 90 grados.
+
+Los elementos se pueden rotar en la capa con un clic mientras se mantiene pulsada la tecla de mayúsculas.

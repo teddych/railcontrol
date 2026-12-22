@@ -890,8 +890,6 @@ namespace Server { namespace Web
 		body.AddChildTag(HtmlTag("div").AddClass("layer_selector").AddId("layer_selector").AddChildTag(html.HtmlTagLayerSelector()));
 		body.AddChildTag(HtmlTag("div").AddClass("layout").AddId("layout")
 			.AddAttribute("oncontextmenu", "loadLayoutContext(event);")
-			.AddAttribute("ondragover", "allowDrop(event);")
-			.AddAttribute("ondrop", "drop(event);")
 			);
 		body.AddChildTag(HtmlTag("div").AddClass("reduce_locos").AddId("reduce_locos").AddContent("&lt;").AddAttribute("onclick", "reduceLocos(); return false;"));
 		body.AddChildTag(HtmlTag("div").AddClass("extend_locos").AddId("extend_locos").AddContent("&gt;").AddAttribute("onclick", "extendLocos(); return false;"));

@@ -247,6 +247,18 @@ body {
 	width: 36px;
 	position: absolute;
 	border: 0px;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.layout_item_selected > svg {
+	outline: 2px dashed #3399ff;
+	outline-offset: -2px;
+}
+
+.layout_item_moving {
+	opacity: 0.6;
+	z-index: 100;
 }
 
 .button .tooltip {

@@ -166,36 +166,377 @@ function rotateObject(identifier)
 	fireRequestAndForget(url);
 }
 
-function drag(event)
+// Layout editing with Pointer Events:
+// - Shift+click:  rotate layout item
+// - Ctrl+click:   select / unselect layout item (Cmd+click on macOS)
+// - Ctrl+move:    move layout item (Cmd+move on macOS). If the item is selected, all selected items are moved.
+//                 Moving without Ctrl / Cmd is not possible.
+// - Esc or click on empty layout area: clear selection
+var layoutEdgeLength = 36;
+var layoutDragThreshold = 5;
+var layoutSelection = new Set();
+var layoutDrag = null;
+var layoutSuppressClick = false;
+// modifier keys pressed at pointerdown on a layout item. They are used for the whole click
+// (pointerdown, pointerup, click), so pressing or releasing a key during the click has no effect.
+var layoutPointerModifiers = null;
+
+function getModifiers(event)
 {
-	if (!modifierKeyPressed(event))
+	return {
+		shiftKey: event.shiftKey,
+		ctrlKey: event.ctrlKey,
+		altKey: event.altKey,
+		metaKey: event.metaKey
+	};
+}
+
+function layoutEffectiveModifiers(event)
+{
+	if (layoutPointerModifiers)
 	{
-		event.dataTransfer.setData("Text", "");
+		return layoutPointerModifiers;
+	}
+	return getModifiers(event);
+}
+
+function layoutModifierPressed(event)
+{
+	var modifiers = layoutEffectiveModifiers(event);
+	return (modifiers.shiftKey || modifiers.ctrlKey || modifiers.altKey || modifiers.metaKey);
+}
+
+function getLayoutItem(target)
+{
+	if ((!target) || (!target.closest))
+	{
+		return null;
+	}
+	var item = target.closest('.layout_item');
+	if (!item)
+	{
+		return null;
+	}
+	var layout = document.getElementById('layout');
+	if ((!layout) || (!layout.contains(item)))
+	{
+		return null;
+	}
+	return item;
+}
+
+function isRealLayer()
+{
+	var layer = document.getElementById('s_layer');
+	return (layer && (parseInt(layer.value) > 0));
+}
+
+function toggleLayoutSelection(item)
+{
+	if (layoutSelection.has(item.id))
+	{
+		layoutSelection.delete(item.id);
+		item.classList.remove('layout_item_selected');
+	}
+	else
+	{
+		layoutSelection.add(item.id);
+		item.classList.add('layout_item_selected');
+	}
+}
+
+function clearLayoutSelection()
+{
+	layoutSelection.forEach(function(id) {
+		var element = document.getElementById(id);
+		if (element)
+		{
+			element.classList.remove('layout_item_selected');
+		}
+	});
+	layoutSelection.clear();
+}
+
+function applyLayoutSelection()
+{
+	layoutSelection.forEach(function(id) {
+		var element = document.getElementById(id);
+		if (!element)
+		{
+			layoutSelection.delete(id);
+			return;
+		}
+		element.classList.add('layout_item_selected');
+	});
+}
+
+function setLayoutItemsOffset(ids, dx, dy)
+{
+	var transform = 'translate(' + (dx * layoutEdgeLength) + 'px,' + (dy * layoutEdgeLength) + 'px)';
+	ids.forEach(function(id) {
+		var element = document.getElementById(id);
+		if (element)
+		{
+			element.style.transform = transform;
+		}
+	});
+}
+
+function resetLayoutItemsOffset(ids)
+{
+	ids.forEach(function(id) {
+		var element = document.getElementById(id);
+		if (element)
+		{
+			element.style.transform = '';
+			element.classList.remove('layout_item_moving');
+		}
+	});
+}
+
+function applyLayoutItemsOffset(ids, dx, dy)
+{
+	// keep the items at the new position until the server sends the updated items
+	ids.forEach(function(id) {
+		var element = document.getElementById(id);
+		if (!element)
+		{
+			return;
+		}
+		element.classList.remove('layout_item_moving');
+		if (!element.style.transform)
+		{
+			return; // already updated by server
+		}
+		element.style.transform = '';
+		element.style.left = ((parseInt(element.style.left) || 0) + (dx * layoutEdgeLength)) + 'px';
+		element.style.top = ((parseInt(element.style.top) || 0) + (dy * layoutEdgeLength)) + 'px';
+	});
+}
+
+function moveLayoutItems(ids, dx, dy)
+{
+	if ((dx == 0) && (dy == 0))
+	{
+		resetLayoutItemsOffset(ids);
 		return;
 	}
-	event.dataTransfer.setData("Text", event.target.id);
+	var objects = ids.map(function(id) { return parseObjectIdentifier(id).replace('=', ''); });
+	var url = '/?cmd=movegroup&ids=' + encodeURIComponent(objects.join(',')) + '&dx=' + dx + '&dy=' + dy;
+	var xmlHttp = new XMLHttpRequest();
+	xmlHttp.onreadystatechange = function() {
+		if (xmlHttp.readyState !== 4)
+		{
+			return;
+		}
+		var response = xmlHttp.responseText;
+		if ((xmlHttp.status !== 200) || (response[21] != 'i'))
+		{
+			resetLayoutItemsOffset(ids);
+			if (xmlHttp.status === 200)
+			{
+				addInfoBox(response[21], response.substring(22, response.length - 7));
+			}
+			return;
+		}
+		applyLayoutItemsOffset(ids, dx, dy);
+	}
+	xmlHttp.open('GET', url, true);
+	xmlHttp.send(null);
 }
 
-function allowDrop(event)
+// keepUntilPointerUp: the drag object is kept (marked as cancelled) so that the
+// following pointerup / click do not select or move anything
+function cancelLayoutDrag(keepUntilPointerUp)
 {
-	event.preventDefault();
-}
-
-function drop(event) {
-	if (!modifierKeyPressed(event))
+	if (!layoutDrag)
 	{
 		return;
 	}
-	event.preventDefault();
-	var data = event.dataTransfer.getData("Text");
-	var x = Math.round(event.target.scrollLeft + event.offsetX, 0);
-	var y = Math.round(event.target.scrollTop + event.offsetY, 0);
-	x = Math.floor(x / 36);
-	y = Math.floor(y / 36);
-
-	var url = "/?cmd=newposition&" + parseObjectIdentifier(data) + "&x=" + x + "&y=" + y;
-	fireRequestAndForget(url);
+	resetLayoutItemsOffset(layoutDrag.ids);
+	if (keepUntilPointerUp)
+	{
+		layoutDrag.cancelled = true;
+		return;
+	}
+	layoutDrag = null;
 }
+
+document.addEventListener('pointerdown', function(event) {
+	layoutDrag = null;
+	var item = getLayoutItem(event.target);
+	if (!item)
+	{
+		layoutPointerModifiers = null;
+		return;
+	}
+	layoutPointerModifiers = getModifiers(event);
+	if (!layoutModifierPressed(event))
+	{
+		// without modifier key: normal click, moving is not possible
+		layoutPointerModifiers = null;
+		return;
+	}
+	// modifier clicks are handled in the click handler, inline handlers must not see them
+	event.stopPropagation();
+	if ((!layoutPointerModifiers.ctrlKey) && (!layoutPointerModifiers.metaKey))
+	{
+		return;
+	}
+	if ((!event.isPrimary) || (event.button !== 0) || (!isRealLayer()))
+	{
+		return;
+	}
+	var ids = [item.id];
+	if (layoutSelection.has(item.id))
+	{
+		applyLayoutSelection();
+		ids = Array.from(layoutSelection);
+	}
+	layoutDrag = {
+		pointerId: event.pointerId,
+		itemId: item.id,
+		startX: event.clientX,
+		startY: event.clientY,
+		ids: ids,
+		moving: false,
+		cancelled: false,
+		dx: 0,
+		dy: 0
+	};
+}, true);
+
+document.addEventListener('pointermove', function(event) {
+	if ((!layoutDrag) || (event.pointerId !== layoutDrag.pointerId))
+	{
+		return;
+	}
+	var moveX = event.clientX - layoutDrag.startX;
+	var moveY = event.clientY - layoutDrag.startY;
+	if (!layoutDrag.moving)
+	{
+		if ((Math.abs(moveX) < layoutDragThreshold) && (Math.abs(moveY) < layoutDragThreshold))
+		{
+			return;
+		}
+		layoutDrag.moving = true;
+		hideAllContextMenus();
+		layoutDrag.ids.forEach(function(id) {
+			var element = document.getElementById(id);
+			if (element)
+			{
+				element.classList.add('layout_item_moving');
+			}
+		});
+	}
+	event.preventDefault();
+	var dx = Math.round(moveX / layoutEdgeLength);
+	var dy = Math.round(moveY / layoutEdgeLength);
+	if ((dx === layoutDrag.dx) && (dy === layoutDrag.dy))
+	{
+		return;
+	}
+	layoutDrag.dx = dx;
+	layoutDrag.dy = dy;
+	setLayoutItemsOffset(layoutDrag.ids, dx, dy);
+});
+
+document.addEventListener('pointerup', function(event) {
+	var drag = null;
+	if (layoutDrag && (event.pointerId === layoutDrag.pointerId))
+	{
+		drag = layoutDrag;
+		layoutDrag = null;
+	}
+	if ((!drag) || ((!drag.moving) && (!drag.cancelled)))
+	{
+		// no move: Ctrl+click / Shift+click is handled in the click handler
+		if (layoutModifierPressed(event) && getLayoutItem(event.target))
+		{
+			event.stopPropagation();
+		}
+		return;
+	}
+	event.stopPropagation();
+	// suppress the click event that follows this pointerup
+	layoutSuppressClick = true;
+	setTimeout(function() { layoutSuppressClick = false; }, 0);
+	if (drag.cancelled)
+	{
+		return;
+	}
+	moveLayoutItems(drag.ids, drag.dx, drag.dy);
+}, true);
+
+document.addEventListener('pointercancel', function(event) {
+	layoutPointerModifiers = null;
+	if ((!layoutDrag) || (event.pointerId !== layoutDrag.pointerId))
+	{
+		return;
+	}
+	cancelLayoutDrag();
+}, true);
+
+window.addEventListener('blur', function() {
+	layoutPointerModifiers = null;
+	cancelLayoutDrag();
+});
+
+document.addEventListener('click', function(event) {
+	var modifiers = layoutEffectiveModifiers(event);
+	if (layoutPointerModifiers)
+	{
+		// inline click handlers run after this handler and still need the stored modifiers
+		setTimeout(function() { layoutPointerModifiers = null; }, 0);
+	}
+	if (layoutSuppressClick)
+	{
+		layoutSuppressClick = false;
+		event.stopPropagation();
+		event.preventDefault();
+		return;
+	}
+	var item = getLayoutItem(event.target);
+	if (!item)
+	{
+		var layout = document.getElementById('layout');
+		if (layout && (event.target === layout) && (!layoutModifierPressed(event)))
+		{
+			clearLayoutSelection();
+		}
+		return;
+	}
+	if (!layoutModifierPressed(event))
+	{
+		return;
+	}
+	event.stopPropagation();
+	event.preventDefault();
+	hideAllContextMenus();
+	if (modifiers.ctrlKey || modifiers.metaKey)
+	{
+		toggleLayoutSelection(item);
+		return;
+	}
+	if (modifiers.shiftKey)
+	{
+		rotateObject(item.id);
+		return;
+	}
+}, true);
+
+document.addEventListener('keydown', function(event) {
+	if (event.key !== 'Escape')
+	{
+		return;
+	}
+	if (layoutDrag && layoutDrag.moving && (!layoutDrag.cancelled))
+	{
+		cancelLayoutDrag(true);
+		return;
+	}
+	clearLayoutSelection();
+});
 
 function parseObjectIdentifier(identifier)
 {
@@ -2424,6 +2765,8 @@ function loadLayout()
 	var layer = document.getElementById('s_layer');
 	if (layer)
 	{
+		cancelLayoutDrag();
+		clearLayoutSelection();
 		requestUpdateItem('layout', '/?cmd=layout&layer=' + layer.value);
 		var context = document.getElementById('layout_context');
 		if (layer.value > 0)

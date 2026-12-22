@@ -784,6 +784,15 @@ class Manager
 			const DataModel::LayoutItem::LayoutItemSize posY,
 			std::string& result);
 
+		// Moves all given layout items by the same offset (deltaX/deltaY).
+		// All new positions are checked first; positions currently occupied by items
+		// of the group itself are treated as free. If any item would collide with an
+		// item outside the group or leave the valid layout area, nothing is moved.
+		bool LayoutItemsMove(const std::vector<DataModel::ObjectIdentifier>& identifiers,
+			const DataModel::LayoutItem::LayoutPosition deltaX,
+			const DataModel::LayoutItem::LayoutPosition deltaY,
+			std::string& result);
+
 		inline bool IsServerEnabled() const
 		{
 			return serverEnabled;
@@ -968,6 +977,21 @@ class Manager
 		bool CheckLayoutPositionFree(const DataModel::LayoutItem::LayoutPosition posX,
 			const DataModel::LayoutItem::LayoutPosition posY,
 			const DataModel::LayoutItem::LayoutPosition posZ,
+			std::string& result,
+			const std::map<ObjectID, Type*>& layoutVector, std::mutex& mutex) const;
+
+		// Same as CheckPositionFree, but items in ignoredItems are treated as not existing.
+		bool CheckPositionFreeIgnoring(const DataModel::LayoutItem::LayoutPosition posX,
+			const DataModel::LayoutItem::LayoutPosition posY,
+			const DataModel::LayoutItem::LayoutPosition posZ,
+			const std::vector<const DataModel::LayoutItem*>& ignoredItems,
+			std::string& result) const;
+
+		template<class Type>
+		bool CheckLayoutPositionFree(const DataModel::LayoutItem::LayoutPosition posX,
+			const DataModel::LayoutItem::LayoutPosition posY,
+			const DataModel::LayoutItem::LayoutPosition posZ,
+			const std::vector<const DataModel::LayoutItem*>& ignoredItems,
 			std::string& result,
 			const std::map<ObjectID, Type*>& layoutVector, std::mutex& mutex) const;
 
