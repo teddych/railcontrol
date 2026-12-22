@@ -15,11 +15,15 @@ RailControl screenshot tool: list generator and image generator for the popups a
             buttons once (language independent). Rows marked as "excluded" are skipped,
             unless --include-excluded is given.
 
-    list and images always start an own RailControl with an empty database in a temporary directory
+    list and images always start an own RailControl with a database in a temporary directory
     on a free port and stop it afterwards. So the images do not depend on the local layout and are reproducible.
     An already running RailControl is not used and not affected.
+    If the database export tools/screenshots/screenshots.sql (see --database) exists, it is imported at the start
+    (RailControl argument --import) and the sample objects are looked up by name.
+    Otherwise RailControl starts with an empty database, the sample objects are created and the database is
+    exported to that file, so the next run is faster. Delete the file to recreate it (e.g. after adding SAMPLE_CONTROLS).
     Popup URLs with fixed ids (e.g. ...&loco=3) fail, use placeholders instead (see below).
-    Before crawling, one control of every hardware type is created (see SAMPLE_CONTROLS) and
+    The sample objects are one control of every hardware type (see SAMPLE_CONTROLS) and
     one object of every other type per language (en, de, es) with a name in that language (see SAMPLE_OBJECTS).
     Popup URLs can reference them by placeholder, e.g. /?cmd=controledit&control={cs2tcp},
     /?cmd=locoedit&loco={loco} (object of the language of the image) or /?cmd=locoedit&loco={loco_de}.
@@ -83,6 +87,8 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(SCRIPT_DIR))
 CRAWLER_NAME = 'screenshot_tool.html'
 DEFAULT_LIST = os.path.join(SCRIPT_DIR, 'images.csv')
+DEFAULT_DATABASE = os.path.join(SCRIPT_DIR, 'screenshots.sql')
+EXPORT_HEADER = '-- RailControl database export'  # first line of a database export (see Storage/Sqlite.cpp)
 FIELDS = ['image', 'type', 'documentation', 'command', 'tab', 'url', 'notes']
 
 TYPE_POPUP = 'popup'
@@ -114,7 +120,10 @@ def parse_arguments():
     common.add_argument('--firefox', default=None, help='Path to the Firefox binary (optional)')
     common.add_argument('--no-headless', action='store_true', help='Show the Firefox window')
     common.add_argument('--railcontrol', default=None,
-                        help='RailControl binary started with an empty database. Default: <repository>/railcontrol')
+                        help='RailControl binary. Default: <repository>/railcontrol')
+    common.add_argument('--database', default=DEFAULT_DATABASE,
+                        help='Database export with the sample objects. Imported if it exists, otherwise created from an empty '
+                             'database. Default: tools/screenshots/screenshots.sql')
 
     parser = argparse.ArgumentParser(description='List generator and image generator for the RailControl web UI popups and buttons.')
     subparsers = parser.add_subparsers(dest='action', required=True)
@@ -434,11 +443,12 @@ def find_railcontrol(binary):
 
 
 class RailControlInstance:
-    """RailControl started by this tool with an empty database in a temporary directory.
-    The working directory is the repository, because RailControl serves the files of ./html."""
+    """RailControl started by this tool in a temporary directory, with an empty database or with the content
+    of import_file (database export). The working directory is the repository, because RailControl serves the files of ./html."""
 
-    def __init__(self, binary):
+    def __init__(self, binary, import_file=None):
         self.binary = find_railcontrol(binary)
+        self.import_file = os.path.abspath(import_file) if import_file else None
         self.directory = None
         self.process = None
         self.base_url = None
@@ -447,10 +457,15 @@ class RailControlInstance:
         self.directory = tempfile.mkdtemp(prefix='railcontrol_screenshots_')
         for _ in range(START_ATTEMPTS):
             if self.try_start(free_port()):
-                print('RailControl started with an empty database at {0}'.format(self.base_url))
+                if self.import_file:
+                    print('RailControl started with {0} at {1}'.format(self.import_file, self.base_url))
+                else:
+                    print('RailControl started with an empty database at {0}'.format(self.base_url))
                 return self.base_url
         log = self.read_log()
         self.remove_directory()
+        if self.import_file:
+            log += '\nIf {0} can not be imported, delete it to recreate it.'.format(self.import_file)
         sys.exit('Could not start RailControl {0}.\n{1}'.format(self.binary, log))
 
     def try_start(self, port):
@@ -466,6 +481,9 @@ class RailControlInstance:
                        'dbkeepbackups = 0\n'
                        'logkeepbackups = 0\n'.format(database, port))
         command = [self.binary, '--silent', '--config=' + config_file, '--logfile=' + self.log_file()]
+        if self.import_file:
+            # the import is done before the data is loaded, so RailControl starts with the imported objects
+            command.append('--import=' + self.import_file)
         self.process = subprocess.Popen(command, cwd=REPO_ROOT,
                                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.base_url = 'http://127.0.0.1:{0}'.format(port)
@@ -602,6 +620,7 @@ SAMPLE_TRACKS = 2
 #   - every multiple unit contains both locos of its language
 #   - every track has 4 feedbacks and 1 signal (exit signal) of its language
 #   - every cluster contains both tracks of its language
+#   - the English layer is the default layer 1, renamed (see DEFAULT_OBJECTS), the others are created
 #   - every route goes from track 1 to track 2 (automode), brakes and stops at the feedbacks of track 2
 #     and sets the switch and the exit signal of track 1 at lock
 # Placeholders in the popup URLs (<n> is the number of the object, omitted for the first one):
@@ -640,6 +659,9 @@ SAMPLE_KEYS = {sample_key(object_type, number): object_type
 SAMPLE_OBJECT_CONTROL = 'virtual'  # key of the sample control used by locos, switches, signals, ...
 PROTOCOL_NONE = 0
 LAYER_DEFAULT = 1
+# Objects existing by default in an empty database: (type, number, language) -> id. They are renamed instead of created.
+#   - layer 1 ("Layer 1", undeletable) becomes the English layer "Station"
+DEFAULT_OBJECTS = {('layer', 1, OBJECT_LANGUAGES[0]): LAYER_DEFAULT}
 ROTATION_0 = 0
 TRACK_TYPE_STRAIGHT = 0
 VISIBLE_NO = 0
@@ -742,18 +764,23 @@ def railcontrol_command(base_url, **parameters):
         return response.read().decode('utf-8', errors='replace')
 
 
-def find_object_id(base_url, object_type, name):
-    html = railcontrol_command(base_url, cmd=object_type + 'list')
+def object_id_in_list(html, object_type, name):
+    """Id of the object with the given name in the HTML of <type>list, None if not found."""
     pattern = '<td>' + re.escape(name) + r'</td>(?:<td>[^<]*</td>)*<td><button id="skip_' + object_type + r'edit_(\d+)"'
     match = re.search(pattern, html)
-    if not match:
+    return match.group(1) if match else None
+
+
+def find_object_id(base_url, object_type, name):
+    object_id = object_id_in_list(railcontrol_command(base_url, cmd=object_type + 'list'), object_type, name)
+    if object_id is None:
         sys.exit('{0} {1} not found in {0}list'.format(object_type, name))
-    return match.group(1)
+    return object_id
 
 
-def save_object(base_url, object_type, name, **parameters):
-    """Creates a new object (id 0) and returns its id."""
-    parameters[object_type] = 0
+def save_object(base_url, object_type, name, object_id=0, **parameters):
+    """Creates a new object (object_id 0) or changes an existing one and returns its id."""
+    parameters[object_type] = object_id
     parameters['name'] = name
     text = railcontrol_command(base_url, cmd=object_type + 'save', **parameters)
     # info messages start with 'i', error messages with 'e'
@@ -832,10 +859,52 @@ def create_sample_objects(base_url):
             for number, names in enumerate(objects, 1):
                 parameters = sample_object_parameters(object_type, number, len(objects), index, ids)
                 key = '{0}_{1}'.format(sample_key(object_type, number), language)
-                ids[key] = save_object(base_url, object_type, names[index], **parameters)
+                object_id = DEFAULT_OBJECTS.get((object_type, number, language), 0)
+                ids[key] = save_object(base_url, object_type, names[index], object_id, **parameters)
                 created += 1
     print('Created {0} objects ({1} types in {2} languages)'.format(created, len(SAMPLE_OBJECTS), len(OBJECT_LANGUAGES)))
     return ids
+
+
+def find_sample_objects(base_url, database):
+    """Looks up the ids of SAMPLE_CONTROLS and SAMPLE_OBJECTS (imported from the database export) by name.
+    Returns them by placeholder key like create_sample_objects."""
+    lists = {}
+
+    def object_id(object_type, name):
+        if object_type not in lists:
+            lists[object_type] = railcontrol_command(base_url, cmd=object_type + 'list')
+        return object_id_in_list(lists[object_type], object_type, name)
+
+    ids = {}
+    missing = []
+    for control in SAMPLE_CONTROLS:
+        ids[control['key']] = object_id('control', control['name'])
+        if ids[control['key']] is None:
+            missing.append('control ' + control['name'])
+    for object_type, objects in SAMPLE_OBJECTS:
+        for index, language in enumerate(OBJECT_LANGUAGES):
+            for number, names in enumerate(objects, 1):
+                key = '{0}_{1}'.format(sample_key(object_type, number), language)
+                ids[key] = object_id(object_type, names[index])
+                if ids[key] is None:
+                    missing.append('{0} {1}'.format(object_type, names[index]))
+    if missing:
+        sys.exit('Sample objects not found in {0}: {1}\nDelete {0} to recreate it.'.format(database, ', '.join(missing)))
+    print('Found {0} sample controls and objects in {1}'.format(len(ids), database))
+    return ids
+
+
+def export_database(base_url, database):
+    """Saves the database export of RailControl (same as the button in the settings popup) to the given file."""
+    dump = railcontrol_command(base_url, cmd='exportdatabase')
+    if not dump.startswith(EXPORT_HEADER):
+        sys.exit('Could not export the database: {0}'.format(dump))
+    directory = os.path.dirname(os.path.abspath(database))
+    os.makedirs(directory, exist_ok=True)
+    with open(database, 'w', encoding='utf-8', newline='') as file:
+        file.write(dump)
+    print('Database exported to {0}'.format(database))
 
 
 def resolve_url(url, ids, language=None):
@@ -936,12 +1005,20 @@ class Crawler:
 
 
 def with_crawler(arguments, function):
-    """Starts an own RailControl with an empty database and Firefox, calls function(crawler) and stops both."""
+    """Starts an own RailControl and Firefox, calls function(crawler) and stops both.
+    RailControl imports the database export arguments.database if it exists. Otherwise it starts with an empty
+    database, the sample objects are created and the database is exported to arguments.database."""
     import_selenium()
-    railcontrol = RailControlInstance(arguments.railcontrol)
+    database = arguments.database
+    use_import = os.path.isfile(database)
+    railcontrol = RailControlInstance(arguments.railcontrol, database if use_import else None)
     base_url = railcontrol.start()
     try:
-        arguments.object_ids = create_sample_objects(base_url)
+        if use_import:
+            arguments.object_ids = find_sample_objects(base_url, database)
+        else:
+            arguments.object_ids = create_sample_objects(base_url)
+            export_database(base_url, database)
         return with_running_railcontrol(arguments, base_url, function)
     finally:
         railcontrol.stop()

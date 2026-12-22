@@ -10,13 +10,19 @@ The images have the same size as the ones in `Documentation` (626 x 626 px for a
 | `screenshot_tool.py`   | The tool with the actions `list`, `check` and `images`.                                            |
 | `screenshot_tool.html` | Browser side API (discovers popups and tabs, opens them, switches the language). Used by the tool. |
 | `images.csv`           | The image list: which images are created, from which popup URL and tab.                            |
+| `screenshots.sql`      | Database export with the sample objects. Created automatically if missing (see below).             |
 | `requirements.txt`     | Python requirements (Selenium).                                                                    |
 
 ## Requirements
 
 - Compiled RailControl (default `<repository>/railcontrol`, see `--railcontrol`).
-  `list` and `images` always start an own RailControl with an **empty database** in a temporary directory
+  `list` and `images` always start an own RailControl with its own database in a temporary directory
   on a free port and stop it afterwards. An already running RailControl is not used and not affected.
+  - If `screenshots.sql` (see `--database`) exists, RailControl imports it at the start (startup argument `--import`)
+    and the tool looks up the sample objects by name.
+  - Otherwise RailControl starts with an **empty database**, the tool creates the sample objects and exports the
+    database to `screenshots.sql` (same as the button in the settings popup), so the next run is faster.
+  - Delete `screenshots.sql` to recreate it, e.g. after changing `SAMPLE_CONTROLS` or `SAMPLE_OBJECTS`.
 - Firefox. Selenium Manager downloads `geckodriver` automatically.
 - Python 3 with Selenium:
 
@@ -116,7 +122,7 @@ The part `[suggestion: ...]` is generated: it is removed and recreated by every 
 
 Popup rows without a URL starting with `/?cmd=` are skipped by `images`.
 
-The database is always empty, so URLs with fixed ids (e.g. `loco=2`) fail. Use placeholders instead (see below).
+The database contains only the sample objects, so URLs with fixed ids (e.g. `loco=2`) fail. Use placeholders instead (see below).
 
 ### Sample objects
 
@@ -144,6 +150,7 @@ Relations (all within the same language):
 - the multiple unit contains both locos
 - every track has 4 feedbacks (entry, braking, stop, exit) and its exit signal
 - the cluster contains both tracks
+- the English layer `Station` is the default layer 1 (renamed, not created), `Bahnhof` and `Estación` are created
 - the route (automode) goes from track 1 to track 2, reduces the speed at "track 2 braking", stops at "track 2 stop"
   and sets at lock the switch to straight and the exit signal of track 1 to clear
 
@@ -157,7 +164,7 @@ Placeholders (`<n>` is the number of the object, omitted for the first one):
 
 ### Sample controls
 Before crawling, the tool creates one control of every hardware type in the empty database
-(see `SAMPLE_CONTROLS` in `screenshot_tool.py`). URLs can reference them by placeholder, which is replaced
+(see `SAMPLE_CONTROLS` in `screenshot_tool.py`) or imports them from `screenshots.sql`. URLs can reference them by placeholder, which is replaced
 by the id of the control. `list` and `check` add a row `<image>` for the edit popup of every control, if missing.
 If a hardware type of `DataTypes.h` has no sample control, the tool prints a warning.
 
@@ -199,7 +206,8 @@ Example: `/?cmd=controledit&control={cs2tcp}`. Rows with an unknown placeholder 
 |-----------------|-----------------|--------------------------------|-------------------------------------------------------------------------------------|
 | `--list`        | all             | `tools/screenshots/images.csv` | Image list                                                                          |
 | `--doc-dir`     | all             | `<repository>/Documentation`   | Documentation directory used for the column `documentation`                         |
-| `--railcontrol` | `list` `images` | `<repository>/railcontrol`     | RailControl binary started with an empty database                                   |
+| `--railcontrol` | `list` `images` | `<repository>/railcontrol`     | RailControl binary                                                                  |
+| `--database`    | `list` `images` | `tools/screenshots/screenshots.sql` | Database export with the sample objects. Imported if it exists, otherwise created from an empty database |
 | `--firefox`     | `list` `images` |                                | Path to the Firefox binary                                                          |
 | `--no-headless` | `list` `images` |                                | Show the Firefox window                                                             |
 | `--depth`       | `list`          | `3`                            | Maximum nesting depth of popups                                                     |

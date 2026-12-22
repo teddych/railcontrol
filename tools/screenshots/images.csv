@@ -8,7 +8,7 @@ ccschnitte_config;popup;missing;controledit;;/?cmd=controledit&control={ccschnit
 clusteraskdelete;popup;excluded;clusteraskdelete;;/?cmd=clusteraskdelete&cluster={cluster};
 clusterlist;popup;missing;clusterlist;;/?cmd=clusterlist;
 config_layers;other;yes;;;;not a popup: layout context menu (right click on empty layout area), created by hand
-control_list;popup;yes;controllist;;/?cmd=controllist;
+control_list;popup;missing;controllist;;/?cmd=controllist;
 controlaskdelete;popup;excluded;controlaskdelete;;/?cmd=controlaskdelete&control={virtual};
 counter_basics;popup;yes;counteredit;main;/?cmd=counteredit&counter={counter};
 counter_position;popup;yes;counteredit;position;/?cmd=counteredit&counter={counter};
@@ -86,9 +86,9 @@ routes_atunlock;popup;yes;routeedit;relationatunlock;/?cmd=routeedit&route={rout
 routes_automode;popup;yes;routeedit;automode;/?cmd=routeedit&route={route};
 routes_basics;popup;yes;routeedit;basic;/?cmd=routeedit&route={route};
 routes_position;popup;yes;routeedit;position;/?cmd=routeedit&route={route};
-settings_basics;popup;yes;settingsedit;basic;/?cmd=settingsedit;
 settings_accessory;popup;yes;settingsedit;accessory;/?cmd=settingsedit;
 settings_automode;popup;yes;settingsedit;automode;/?cmd=settingsedit;
+settings_basics;popup;yes;settingsedit;basic;/?cmd=settingsedit;
 settings_database;popup;yes;settingsedit;database;/?cmd=settingsedit;
 settings_feedback;popup;yes;settingsedit;feedback;/?cmd=settingsedit;
 settings_startup;popup;yes;settingsedit;startup;/?cmd=settingsedit;
@@ -115,5 +115,5 @@ tracks_feedbacks;popup;yes;trackedit;feedbacks;/?cmd=trackedit&track={track};
 tracks_position;popup;yes;trackedit;position;/?cmd=trackedit&track={track};
 tracksetloco;popup;missing;tracksetloco;;/?cmd=tracksetloco&track={track};
 twincenter_config;popup;missing;controledit;;/?cmd=controledit&control={twincenter};controledit of the sample control Fleischmann TwinCenter created by the tool
-virtual_config;popup;missing;controledit;;/?cmd=controledit&control={virtual};controledit of the sample control Virtual Command Station created by the tool
+virtual_config;popup;yes;controledit;;/?cmd=controledit&control={virtual};controledit of the sample control Virtual Command Station created by the tool
 z21_config;popup;missing;controledit;;/?cmd=controledit&control={z21};controledit of the sample control Roco Z21 created by the tool
