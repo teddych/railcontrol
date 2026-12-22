@@ -336,6 +336,8 @@ Utils/Integer.cpp
 Utils/Integer.h
 Utils/Network.cpp
 Utils/Network.h
+Utils/QrCode.cpp
+Utils/QrCode.h
 Utils/ThreadSafeQueue.h
 Utils/Backtrace.cpp
 Utils/Backtrace.h
@@ -488,7 +490,12 @@ set(DOCDATA_DE
 	${PROJECT_SOURCE_DIR}/Documentation/de/routes_automode_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/routes_basics_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/routes_position_de.png
-	${PROJECT_SOURCE_DIR}/Documentation/de/settings_de.png
+	${PROJECT_SOURCE_DIR}/Documentation/de/settings_accessory_de.png
+	${PROJECT_SOURCE_DIR}/Documentation/de/settings_automode_de.png
+	${PROJECT_SOURCE_DIR}/Documentation/de/settings_basics_de.png
+	${PROJECT_SOURCE_DIR}/Documentation/de/settings_database_de.png
+	${PROJECT_SOURCE_DIR}/Documentation/de/settings_feedback_de.png
+	${PROJECT_SOURCE_DIR}/Documentation/de/settings_startup_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/signals_addresses_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/signals_basics_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/signals_position_de.png
@@ -564,7 +571,12 @@ set(DOCDATA_EN
 	${PROJECT_SOURCE_DIR}/Documentation/en/routes_automode_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/routes_basics_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/routes_position_en.png
-	${PROJECT_SOURCE_DIR}/Documentation/en/settings_en.png
+	${PROJECT_SOURCE_DIR}/Documentation/en/settings_accessory_en.png
+	${PROJECT_SOURCE_DIR}/Documentation/en/settings_automode_en.png
+	${PROJECT_SOURCE_DIR}/Documentation/en/settings_basics_en.png
+	${PROJECT_SOURCE_DIR}/Documentation/en/settings_database_en.png
+	${PROJECT_SOURCE_DIR}/Documentation/en/settings_feedback_en.png
+	${PROJECT_SOURCE_DIR}/Documentation/en/settings_startup_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/signals_addresses_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/signals_basics_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/signals_position_en.png
@@ -640,7 +652,12 @@ set(DOCDATA_ES
 	${PROJECT_SOURCE_DIR}/Documentation/es/routes_automode_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/routes_basics_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/routes_position_es.png
-	${PROJECT_SOURCE_DIR}/Documentation/es/settings_es.png
+	${PROJECT_SOURCE_DIR}/Documentation/es/settings_accessory_es.png
+	${PROJECT_SOURCE_DIR}/Documentation/es/settings_automode_es.png
+	${PROJECT_SOURCE_DIR}/Documentation/es/settings_basics_es.png
+	${PROJECT_SOURCE_DIR}/Documentation/es/settings_database_es.png
+	${PROJECT_SOURCE_DIR}/Documentation/es/settings_feedback_es.png
+	${PROJECT_SOURCE_DIR}/Documentation/es/settings_startup_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/signals_addresses_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/signals_basics_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/signals_position_es.png

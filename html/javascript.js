@@ -2237,6 +2237,18 @@ function loadProtocol(type, ID)
 	requestUpdateItem(elementName, url);
 }
 
+function loadQrCode()
+{
+	var urlElement = document.getElementById('s_defaultclienturl');
+	if (!urlElement)
+	{
+		return;
+	}
+	var url = '/?cmd=qrcode';
+	url += '&url=' + encodeURIComponent(urlElement.value);
+	requestUpdateItem('qrcode', url);
+}
+
 function loadAccessoryAddress()
 {
 	var selectAccessoryType = document.getElementById('s_connectiontype');

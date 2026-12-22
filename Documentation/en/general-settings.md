@@ -22,6 +22,12 @@ Information: All actions will be logged. This setting is recommended.
 
 Debug: All actions will be logged. Especially if you want to find an error this setting makes sense.
 
+### Default client URL
+If RailControl can be reached by more than one URL, the default client URL can be selected. If only one URL is available, no selection is displayed.
+
+### QR code
+A QR code of the default client URL is displayed. Scan it with a smartphone or tablet to connect easily to RailControl.
+
 ## Startup
 
 ![Settings: Startup](settings_startup_en.png)

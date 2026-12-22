@@ -22,6 +22,12 @@ Informationen: Es werden alle wichtigen Aktionen aufgezeichnet. Diese Einstellun
 
 Debug: Es werden alle Aktionen aufgezeichnet. Insbesondere für die Fehlersuche ist diese Einstellung sinnvoll.
 
+### Standard-Client-URL
+Ist RailControl über mehrere URLs erreichbar, kann die Standard-Client-URL ausgewählt werden. Ist nur eine URL verfügbar, wird keine Auswahl angezeigt.
+
+### QR-Code
+Zur Standard-Client-URL wird ein QR-Code angezeigt. Wird dieser mit einem Smartphone oder Tablet gescannt, kann man sich einfach mit RailControl verbinden.
+
 ## Start
 
 ![Einstellungen: Start](settings_startup_de.png)

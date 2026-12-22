@@ -61,11 +61,12 @@ Manager::Manager(Config& config)
 	boosterState(BoosterStateStop),
 	lastMfxSid(0),
 	storage(nullptr),
+	defaultClientUrl(),
 	startupInitLocos(StartupInitLocosAll),
 	defaultAccessoryDuration(DataModel::DefaultAccessoryPulseDuration),
+	executeAccessory(true),
 	autoAddFeedback(false),
 	stopOnFeedbackInFreeTrack(true),
-	executeAccessory(true),
 	selectRouteApproach(DataModel::SelectRouteRandom),
 	nrOfTracksToReserve(DataModel::Loco::ReserveOne),
 	run(false),
@@ -96,13 +97,14 @@ Manager::Manager(Config& config)
 		return;
 	}
 
-	Logger::Logger::SetLogLevel(static_cast<Logger::Logger::Level>(Utils::Integer::StringToInteger(storage->GetSetting("LogLevel"), Logger::Logger::LevelInfo)));
 	Languages::SetDefaultLanguage(static_cast<Languages::Language>(Utils::Integer::StringToInteger(storage->GetSetting("Language"), Languages::EN)));
+	Logger::Logger::SetLogLevel(static_cast<Logger::Logger::Level>(Utils::Integer::StringToInteger(storage->GetSetting("LogLevel"), Logger::Logger::LevelInfo)));
+	defaultClientUrl = storage->GetSetting("DefaultClientUrl");
 	startupInitLocos = static_cast<StartupInitLocos>(Utils::Integer::StringToInteger(storage->GetSetting("StartupInitLocos"), StartupInitLocosAll));
 	defaultAccessoryDuration = Utils::Integer::StringToInteger(storage->GetSetting("DefaultAccessoryDuration"), 250);
+	executeAccessory = Utils::Utils::StringToBool(storage->GetSetting("ExecuteAccessory"), true);
 	autoAddFeedback = Utils::Utils::StringToBool(storage->GetSetting("AutoAddFeedback"));
 	stopOnFeedbackInFreeTrack = Utils::Utils::StringToBool(storage->GetSetting("StopOnFeedbackInFreeTrack"), true);
-	executeAccessory = Utils::Utils::StringToBool(storage->GetSetting("ExecuteAccessory"), true);
 	selectRouteApproach = static_cast<DataModel::SelectRouteApproach>(Utils::Integer::StringToInteger(storage->GetSetting("SelectRouteApproach")));
 	nrOfTracksToReserve = static_cast<DataModel::Loco::NrOfTracksToReserve>(Utils::Integer::StringToInteger(storage->GetSetting("NrOfTracksToReserve"), 2));
 	lastMfxSid = static_cast<Address>(Utils::Integer::StringToInteger(storage->GetSetting("LastMfxSid"), 0));
@@ -5781,25 +5783,27 @@ bool Manager::CheckControlProtocolAddress(const AddressType type, const ControlI
 }
 
 bool Manager::SettingsSave(const Languages::Language language,
+	const Logger::Logger::Level logLevel,
+	const std::string& defaultClientUrl,
 	const StartupInitLocos startupInitLocos,
 	const DataModel::AccessoryPulseDuration duration,
+	const bool executeAccessoryAlways,
 	const bool autoAddFeedback,
 	const bool stopOnFeedbackInFreeTrack,
-	const bool executeAccessoryAlways,
 	const DataModel::SelectRouteApproach selectRouteApproach,
-	const DataModel::Loco::NrOfTracksToReserve nrOfTracksToReserve,
-	const Logger::Logger::Level logLevel
+	const DataModel::Loco::NrOfTracksToReserve nrOfTracksToReserve
 	)
 {
 	Languages::SetDefaultLanguage(language);
+	Logger::Logger::SetLogLevel(logLevel);
+	this->defaultClientUrl = defaultClientUrl;
 	this->startupInitLocos = startupInitLocos;
 	this->defaultAccessoryDuration = duration;
+	this->executeAccessory = executeAccessoryAlways;
 	this->autoAddFeedback = autoAddFeedback;
 	this->stopOnFeedbackInFreeTrack = stopOnFeedbackInFreeTrack;
-	this->executeAccessory = executeAccessoryAlways;
 	this->selectRouteApproach = selectRouteApproach;
 	this->nrOfTracksToReserve = nrOfTracksToReserve;
-	Logger::Logger::SetLogLevel(logLevel);
 
 	if (!storage)
 	{
@@ -5807,14 +5811,15 @@ bool Manager::SettingsSave(const Languages::Language language,
 	}
 	Storage::TransactionGuard guard(storage);
 	storage->SaveSetting("Language", std::to_string(static_cast<int>(language)));
+	storage->SaveSetting("LogLevel", std::to_string(static_cast<int>(logLevel)));
+	storage->SaveSetting("DefaultClientUrl", defaultClientUrl);
 	storage->SaveSetting("StartupInitLocos", std::to_string(static_cast<int>(startupInitLocos)));
 	storage->SaveSetting("DefaultAccessoryDuration", std::to_string(duration));
+	storage->SaveSetting("ExecuteAccessory", std::to_string(executeAccessory));
 	storage->SaveSetting("AutoAddFeedback", std::to_string(autoAddFeedback));
 	storage->SaveSetting("StopOnFeedbackInFreeTrack", std::to_string(stopOnFeedbackInFreeTrack));
-	storage->SaveSetting("ExecuteAccessory", std::to_string(executeAccessory));
 	storage->SaveSetting("SelectRouteApproach", std::to_string(static_cast<int>(selectRouteApproach)));
 	storage->SaveSetting("NrOfTracksToReserve", std::to_string(static_cast<int>(nrOfTracksToReserve)));
-	storage->SaveSetting("LogLevel", std::to_string(static_cast<int>(logLevel)));
 	return true;
 }
 

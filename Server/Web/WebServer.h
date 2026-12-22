@@ -199,6 +199,12 @@ namespace Server { namespace Web
 				return updateAvailable;
 			}
 
+			// URLs (key and value) by which the web server can be reached (determined at startup, without localhost)
+			inline const std::map<std::string,std::string>& GetBrowserUrls() const
+			{
+				return browserUrls;
+			}
+
 			inline void AddUpdate(const std::string& command, const Languages::TextSelector status)
 			{
 				AddUpdate(command, Languages::GetText(status));
@@ -244,6 +250,7 @@ namespace Server { namespace Web
 			std::mutex updateMutex;
 			unsigned int updateID;
 			bool updateAvailable;
+			std::map<std::string,std::string> browserUrls;
 
 			static const unsigned int MaxUpdates = 10;
 	};

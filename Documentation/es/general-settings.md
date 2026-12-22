@@ -22,6 +22,12 @@ Información: Se registran todas las acciones importantes. Esta opción está re
 
 Depurar: Se registran todas las acciones. Esta opción es especialmente útil para la búsqueda de errores.
 
+### URL predeterminada del cliente
+Si se puede acceder a RailControl con más de una URL, se puede seleccionar la URL predeterminada del cliente. Si solo hay una URL disponible, no se muestra ninguna selección.
+
+### Código QR
+Se muestra un código QR con la URL predeterminada del cliente. Escaneándolo con un smartphone o una tableta se puede conectar fácilmente a RailControl.
+
 ## Iniciar
 
 ![Opciones: Iniciar](settings_startup_es.png)

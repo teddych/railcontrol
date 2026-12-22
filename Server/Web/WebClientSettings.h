@@ -29,6 +29,8 @@ along with RailControl; see the file LICENCE. If not see
 
 namespace Server { namespace Web
 {
+	class WebServer;
+
 	class WebClientSettings : public WebClientBase
 	{
 		public:
@@ -36,8 +38,9 @@ namespace Server { namespace Web
 			WebClientSettings(const WebClientSettings&) = delete;
 			WebClientSettings& operator=(const WebClientSettings&) = delete;
 
-			inline WebClientSettings(Manager& manager, WebClientReply& client, Logger::Logger* logger)
-			:	WebClientBase(manager, client, logger)
+			inline WebClientSettings(Manager& manager, WebClientReply& client, WebServer& server, Logger::Logger* logger)
+			:	WebClientBase(manager, client, logger),
+				server(server)
 			{
 			}
 
@@ -46,6 +49,12 @@ namespace Server { namespace Web
 			void HandleSettingsEdit();
 			void HandleSettingsSave(const std::map<std::string,std::string>& arguments);
 			void HandleTimestamp(const std::map<std::string,std::string>& arguments);
+			void HandleQrCode(const std::map<std::string,std::string>& arguments);
+
+		private:
+			HtmlTag HtmlTagQrCode(const std::string& url) const;
+
+			WebServer& server;
 	};
 }} // namespace Server::Web
 

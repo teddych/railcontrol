@@ -758,6 +758,12 @@ button:active {
 	padding: 3px;
 }
 
+.qrcode {
+	display: flex;
+	align-items: flex-start;
+	padding: 5px 0px;
+}
+
 .hidden,
 .button_off .orientation_right,
 .button_on .orientation_left,

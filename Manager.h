@@ -739,15 +739,21 @@ class Manager
 			return nrOfTracksToReserve;
 		}
 
+		inline const std::string& GetDefaultClientUrl() const
+		{
+			return defaultClientUrl;
+		}
+
 		bool SettingsSave(const Languages::Language language,
+			const Logger::Logger::Level logLevel,
+			const std::string& defaultClientUrl,
 			const StartupInitLocos startupInitLocos,
 			const DataModel::AccessoryPulseDuration duration,
+			const bool executeAccessoryAlways,
 			const bool autoAddFeedback,
 			const bool stopOnFeedbackInFreeTrack,
-			const bool executeAccessoryAlways,
 			const DataModel::SelectRouteApproach selectRouteApproach,
-			const DataModel::Loco::NrOfTracksToReserve nrOfTracksToReserve,
-			const Logger::Logger::Level logLevel
+			const DataModel::Loco::NrOfTracksToReserve nrOfTracksToReserve
 		);
 
 		ControlID GetPossibleControlForLoco() const;
@@ -1205,11 +1211,12 @@ class Manager
 		// storage
 		Storage::StorageHandler* storage;
 
+		std::string defaultClientUrl;
 		StartupInitLocos startupInitLocos;
 		DataModel::AccessoryPulseDuration defaultAccessoryDuration;
+		bool executeAccessory;
 		bool autoAddFeedback;
 		bool stopOnFeedbackInFreeTrack;
-		bool executeAccessory;
 		DataModel::SelectRouteApproach selectRouteApproach;
 		DataModel::Loco::NrOfTracksToReserve nrOfTracksToReserve;
 

@@ -43,7 +43,9 @@ along with RailControl; see the file LICENCE. If not see
 #include "Server/Web/HtmlTagSelectWithLabel.h"
 #include "Server/Web/HtmlTagSwitch.h"
 #include "Server/Web/WebClientStatic.h"
+#include "Server/Web/WebServer.h"
 #include "Utils/Integer.h"
+#include "Utils/QrCode.h"
 #include "Utils/Utils.h"
 #include "Version.h"
 #include "Server/Web/WebClientSettings.h"
@@ -63,6 +65,7 @@ namespace Server { namespace Web
 		commands.Add("settingsedit", [this](const Arguments&) { HandleSettingsEdit(); });
 		commands.Add("settingssave", [this](const Arguments& arguments) { HandleSettingsSave(arguments); });
 		commands.Add("timestamp", [this](const Arguments& arguments) { HandleTimestamp(arguments); });
+		commands.Add("qrcode", [this](const Arguments& arguments) { HandleQrCode(arguments); });
 	}
 
 	void WebClientSettings::HandleSettingsEdit()
@@ -95,6 +98,36 @@ namespace Server { namespace Web
 		basicContent.AddClass("tab_content");
 		basicContent.AddChildTag(WebClientStatic::HtmlTagLanguage());
 		basicContent.AddChildTag(WebClientStatic::HtmlTagLogLevel());
+
+		const map<string,string>& browserUrls = server.GetBrowserUrls();
+		string defaultClientUrl;
+
+		if (browserUrls.size() == 1)
+		{
+			// only one URL available: no selection needed
+			defaultClientUrl = browserUrls.begin()->first;
+			basicContent.AddChildTag(HtmlTagInputHidden("defaultclienturl", defaultClientUrl));
+		}
+		else if (browserUrls.size() > 1)
+		{
+			const string& savedUrl = manager.GetDefaultClientUrl();
+			defaultClientUrl = (browserUrls.count(savedUrl) == 1 ? savedUrl : browserUrls.begin()->first);
+			HtmlTag urlSelector("div");
+			urlSelector.AddClass("input_select_with_label");
+			urlSelector.AddChildTag(HtmlTagLabel(Languages::TextDefaultClientUrl, "s_defaultclienturl"));
+			urlSelector.AddChildTag(HtmlTagSelect("defaultclienturl", browserUrls, defaultClientUrl).AddAttribute("onchange", "loadQrCode();"));
+			basicContent.AddChildTag(urlSelector);
+		}
+
+		if (defaultClientUrl.size() > 0)
+		{
+			HtmlTag qrCodeContent("div");
+			qrCodeContent.AddClass("qrcode");
+			qrCodeContent.AddChildTag(HtmlTagLabel(Languages::TextQrCodeConnectHint));
+			qrCodeContent.AddChildTag(HtmlTag("div").AddId("qrcode").AddChildTag(HtmlTagQrCode(defaultClientUrl)));
+			basicContent.AddChildTag(qrCodeContent);
+		}
+
 		formContent.AddChildTag(basicContent);
 
 		HtmlTag startupContent("div");
@@ -166,16 +199,39 @@ namespace Server { namespace Web
 		const bool stopOnFeedbackInFreeTrack = Utils::Utils::GetBoolMapEntry(arguments, "stoponfeedbackinfreetrack", manager.GetStopOnFeedbackInFreeTrack());
 		const DataModel::SelectRouteApproach selectRouteApproach = static_cast<DataModel::SelectRouteApproach>(Utils::Utils::GetIntegerMapEntry(arguments, "selectrouteapproach", DataModel::SelectRouteRandom));
 		const DataModel::Loco::NrOfTracksToReserve nrOfTracksToReserve = static_cast<DataModel::Loco::NrOfTracksToReserve>(Utils::Utils::GetIntegerMapEntry(arguments, "nroftrackstoreserve", DataModel::Loco::ReserveOne));
+		const string defaultClientUrl = Utils::Utils::GetStringMapEntry(arguments, "defaultclienturl", manager.GetDefaultClientUrl());
 		manager.SettingsSave(language,
+			logLevel,
+			defaultClientUrl,
 			startupInitLocos,
 			defaultAccessoryDuration,
+			executeAccessory,
 			autoAddFeedback,
 			stopOnFeedbackInFreeTrack,
-			executeAccessory,
 			selectRouteApproach,
-			nrOfTracksToReserve,
-			logLevel);
+			nrOfTracksToReserve);
 		client.ReplyResponse(WebClientReply::ResponseInfo, Languages::TextSettingsSaved);
+	}
+
+	void WebClientSettings::HandleQrCode(const map<string, string>& arguments)
+	{
+		client.ReplyHtmlWithHeader(HtmlTagQrCode(Utils::Utils::GetStringMapEntry(arguments, "url")));
+	}
+
+	HtmlTag WebClientSettings::HtmlTagQrCode(const string& url) const
+	{
+		// only URLs of this server are allowed
+		if (server.GetBrowserUrls().count(url) != 1)
+		{
+			return HtmlTag();
+		}
+		const Utils::QrCode qrCode(url);
+		if (!qrCode.IsValid())
+		{
+			return HtmlTag();
+		}
+		// returns the SVG code of the QR code
+		return HtmlTag().AddContent(qrCode.GetSvg(4, 250));
 	}
 
 	void WebClientSettings::HandleTimestamp(__attribute__((unused)) const map<string, string>& arguments)

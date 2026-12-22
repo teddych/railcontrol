@@ -88,7 +88,7 @@ namespace Server { namespace Web
 				multipleUnit(manager, *this, logger),
 				program(manager, *this, logger),
 				route(manager, *this, logger),
-				settings(manager, *this, logger),
+				settings(manager, *this, webserver, logger),
 				signal(manager, *this, logger),
 				mySwitch(manager, *this, logger),
 				text(manager, *this, logger),
