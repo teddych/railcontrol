@@ -202,7 +202,7 @@ namespace Server { namespace Web
 		HtmlTag mainContent("div");
 		mainContent.AddId("tab_main");
 		mainContent.AddClass("tab_content");
-		mainContent.AddChildTag(HtmlTagSelectWithLabel("tracktype", Languages::TextType, typeOptions, type).AddAttribute("onchange", "onChangeTrackTypeMainTrack();return false;"));
+		mainContent.AddChildTag(HtmlTagSelectWithLabel("tracktype", Languages::TextType, Languages::TextHintTrackType, typeOptions, type).AddAttribute("onchange", "onChangeTrackTypeMainTrack();return false;"));
 		mainContent.AddChildTag(HtmlTagSelectTrack("main", Languages::TextMainTrack, Languages::TextMainTrackHint, main, trackID, "onChangeTrackTypeMainTrack();return false;"));
 
 		HtmlTag i_name("div");
@@ -264,6 +264,15 @@ namespace Server { namespace Web
 		content.AddChildTag(HtmlTagButtonCancel());
 		content.AddChildTag(HtmlTagButtonOK());
 		client.ReplyHtmlWithHeader(content);
+	}
+
+	void WebClientTrack::HandleTrackType(const map<string, string>& arguments)
+	{
+		const TrackID trackId = Utils::Utils::GetIntegerMapEntry(arguments, "track", TrackNone);
+		const bool forward = Utils::Utils::GetBoolMapEntry(arguments, "forward", true);
+		string result;
+		manager.TrackChangeType(trackId, forward, result);
+		client.ReplyHtmlWithHeaderAndParagraph(result);
 	}
 
 	void WebClientTrack::HandleTrackSave(const map<string, string>& arguments)
@@ -545,6 +554,7 @@ namespace Server { namespace Web
 	{
 		commands.Add("trackedit", [this](const Arguments& arguments) { HandleTrackEdit(arguments); });
 		commands.Add("tracksave", [this](const Arguments& arguments) { HandleTrackSave(arguments); });
+		commands.Add("tracktype", [this](const Arguments& arguments) { HandleTrackType(arguments); });
 		commands.Add("tracklist", [this](const Arguments&) { HandleTrackList(); });
 		commands.Add("trackaskdelete", [this](const Arguments& arguments) { HandleTrackAskDelete(arguments); });
 		commands.Add("trackdelete", [this](const Arguments& arguments) { HandleTrackDelete(arguments); });

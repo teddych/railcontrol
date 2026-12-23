@@ -793,6 +793,13 @@ class Manager
 			const DataModel::LayoutItem::LayoutPosition deltaY,
 			std::string& result);
 
+		// Changes the type of the track to the next (forward == true) or previous
+		// (forward == false) type. If the new type does not fit at the current
+		// position, the following type in the same direction is tried.
+		bool TrackChangeType(const TrackID trackID,
+			const bool forward,
+			std::string& result);
+
 		inline bool IsServerEnabled() const
 		{
 			return serverEnabled;

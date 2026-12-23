@@ -45,6 +45,7 @@ namespace Server { namespace Web
 
 			void HandleTrackEdit(const std::map<std::string,std::string>& arguments);
 			void HandleTrackSave(const std::map<std::string,std::string>& arguments);
+			void HandleTrackType(const std::map<std::string,std::string>& arguments);
 			void HandleTrackList();
 			void HandleTrackAskDelete(const std::map<std::string,std::string>& arguments);
 			void HandleTrackDelete(const std::map<std::string,std::string>& arguments);

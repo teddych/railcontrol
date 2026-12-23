@@ -29,6 +29,8 @@ Intersección derecha: Significa un cruce simple sin desvío. Hay una vía recta
 
 Intersección simétrica: Significa un cruce simple sin desvío. Hay dos vías diagonales.
 
+El tipo de una vía se puede cambiar en la capa con Ctrl+Shift+clic (tipo siguiente) y Ctrl+Alt+Shift+clic (tipo anterior). En macOS se usa Cmd en lugar de Ctrl y Opción en lugar de Alt. Si el nuevo tipo no cabe en la posición actual, se usa el tipo siguiente. Las curvas y los túneles de un lado reciben la longitud 1, los cruces la longitud 2.
+
 ### Vía principal
 Especialmente en el modo automático, una sección/bloque de vía puede extenderse a lo largo de varias secciones físicas de vía, como puentes y túneles. En este caso, tiene sentido definir una vía principal y adjuntarle las otras vías. Esta vía adjunta se comporta de forma idéntica a la vía principal, es decir, tiene los mismos menús contextuales y la misma iluminación que la vía principal.
 

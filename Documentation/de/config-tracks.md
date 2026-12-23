@@ -29,6 +29,8 @@ Kreuzung rechts: Symbolisiert eine einfache Kreuzung ohne Weiche. Dabei ist je e
 
 Kreuzung symmetrisch: Symbolisiert eine einfache Kreuzung ohne Weiche. Dabei sind zwei diagonaler Stränge vorhanden.
 
+Der Typ eines Gleises kann im Gleisbild mit Ctrl+Shift+Klick (nächster Typ) und Ctrl+Alt+Shift+Klick (vorheriger Typ) geändert werden. Unter macOS wird Cmd statt Ctrl und Option statt Alt verwendet. Passt der neue Typ nicht an die aktuelle Position, wird der darauffolgende Typ verwendet. Kurven und einseitige Tunnel erhalten die Länge 1, Kreuzungen die Länge 2.
+
 ### Hauptgleis
 Insbesondere im Automatikbetrieb kann sich ein Gleisabschnitt/Block über mehrere physische Gleisstücke wie Brücken und Tunnel erstrecken. Dann ist es sinnvoll ein Hauptgleis zu definieren und die weiteren Gleise diesem anzuhängen. Ein solch angehängtes Gleis verhält sich identisch wie das Hauptgleis, hat also dieselben Kontextmenus und dieselbe Ausleuchtung wie das Hauptgleis.
 

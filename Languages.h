@@ -306,6 +306,7 @@ class Languages
 			TextHintPositionRotate,
 			TextHintRedBox,
 			TextHintSystemControl7,
+			TextHintTrackType,
 			TextHintTwinCenter,
 			TextHintVirtual,
 			TextHintZ21,

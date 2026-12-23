@@ -2856,6 +2856,56 @@ bool Manager::TrackRotate(const TrackID trackID,
 	return true;
 }
 
+bool Manager::TrackChangeType(const TrackID trackID,
+	const bool forward,
+	string& result)
+{
+	Track* track = GetTrack(trackID);
+	if (!track)
+	{
+		result = Languages::GetText(Languages::TextTrackDoesNotExist);
+		return false;
+	}
+
+	const unsigned int typeCount = static_cast<unsigned int>(TrackTypeCrossingSymetric) + 1;
+	unsigned int type = static_cast<unsigned int>(track->GetTrackType());
+	for (unsigned int i = 1; i < typeCount; ++i)
+	{
+		type = forward ? ((type + 1) % typeCount) : ((type + typeCount - 1) % typeCount);
+		const TrackType newType = static_cast<TrackType>(type);
+		LayoutItemSize newHeight;
+		switch (newType)
+		{
+			case TrackTypeTurn:
+			case TrackTypeTunnelEnd:
+				newHeight = LayoutItem::Height1;
+				break;
+
+			case TrackTypeCrossingLeft:
+			case TrackTypeCrossingRight:
+			case TrackTypeCrossingSymetric:
+				newHeight = LayoutItem::Height2;
+				break;
+
+			default:
+				newHeight = track->GetHeight();
+				break;
+		}
+
+		if (!CheckLayoutItemPosition(track, track->GetPosX(), track->GetPosY(), track->GetPosZ(), LayoutItem::Width1, newHeight, track->GetRotation(), result))
+		{
+			continue;
+		}
+
+		track->SetTrackType(newType);
+		track->SetHeight(newHeight);
+
+		TrackSaveAndPublishSettings(track);
+		return true;
+	}
+	return false;
+}
+
 void Manager::TrackSaveAndPublishSettings(const Track* const track)
 {
 	TrackSave(track);

@@ -167,9 +167,23 @@ function rotateObject(identifier)
 	fireRequestAndForget(url);
 }
 
+function changeLayoutItemType(identifier, forward)
+{
+	var dataArray = identifier.split('_');
+	if (dataArray[0] !== 't')
+	{
+		// changing the type is only implemented for tracks
+		return;
+	}
+	var url = "/?cmd=tracktype&track=" + dataArray[1] + "&forward=" + (forward ? "1" : "0");
+	fireRequestAndForget(url);
+}
+
 // Layout editing with Pointer Events:
 // - Shift+click:  rotate layout item
 // - Ctrl+click:   select / unselect layout item (Cmd+click on macOS)
+// - Ctrl+Shift+click:     change track to next type
+// - Ctrl+Alt+Shift+click: change track to previous type
 // - Ctrl+move:    move layout item (Cmd+move on macOS). If the item is selected, all selected items are moved.
 //                 Moving without Ctrl / Cmd is not possible.
 // - Esc or click on empty layout area: clear selection
@@ -556,6 +570,11 @@ document.addEventListener('pointerdown', function(event) {
 	{
 		return;
 	}
+	if (layoutPointerModifiers.shiftKey)
+	{
+		// Ctrl+Shift+click changes the type, no moving
+		return;
+	}
 	if ((!event.isPrimary) || (event.button !== 0) || (!isRealLayer()))
 	{
 		return;
@@ -738,6 +757,12 @@ document.addEventListener('click', function(event) {
 	event.stopPropagation();
 	event.preventDefault();
 	hideAllContextMenus();
+	if ((modifiers.ctrlKey || modifiers.metaKey) && modifiers.shiftKey)
+	{
+		// Ctrl+Shift+click: next type, Ctrl+Alt+Shift+click: previous type
+		changeLayoutItemType(item.id, !modifiers.altKey);
+		return;
+	}
 	if (modifiers.ctrlKey || modifiers.metaKey)
 	{
 		toggleLayoutSelection(item);

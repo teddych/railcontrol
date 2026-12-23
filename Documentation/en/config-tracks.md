@@ -29,6 +29,8 @@ Crossing right: Symbolizes a simple crossing without switches. One track is stra
 
 Crossing symmetric: Symbolizes a simple crossing without switches. One track is rotated 45 degrees to the left and the other is rotated 45 degrees to the right.
 
+The type of a track can be changed in the layout with Ctrl+Shift+click (next type) and Ctrl+Alt+Shift+click (previous type). On macOS use Cmd instead of Ctrl and Option instead of Alt. If the new type does not fit at the current position, the following type is used. Turns and one sided tunnels get the length 1, crossings get the length 2.
+
 ### Main track
 Particularly in automatic mode, a track section/block can extend over several physical track sections such as bridges and tunnels. In this case, it makes sense to define a main track and attach the other tracks to it. Such an attached track behaves identically to the main track, i.e. it has the same context menus and the same illumination as the main track.
 
