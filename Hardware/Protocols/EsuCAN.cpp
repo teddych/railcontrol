@@ -59,6 +59,7 @@ namespace Hardware
 			receiverThread = std::thread(&Hardware::Protocols::EsuCAN::Receiver, this);
 			if (!tcp.IsConnected())
 			{
+				SetCommunicationError();
 				return;
 			}
 			SendActivateBoosterUpdates();
@@ -127,6 +128,10 @@ namespace Hardware
 			if (ret < 0)
 			{
 				logger->Error(Languages::TextUnableToSendDataToControl);
+				if (!tcp.IsConnected())
+				{
+					SetCommunicationError();
+				}
 			}
 		}
 
@@ -157,6 +162,8 @@ namespace Hardware
 					}
 
 					logger->Error(Languages::TextUnableToReceiveData);
+					// the control will be restarted by the hardware handler
+					SetCommunicationError();
 					break;
 				}
 

@@ -40,6 +40,12 @@ namespace Hardware
 	{
 		logger->Info(Languages::TextStarting, GetFullName());
 
+		if (!CheckConnected())
+		{
+			s88Modules = 0;
+			return;
+		}
+
 		s88Modules = Utils::Integer::StringToInteger(params->GetArg2(), 0, MaxS88Modules);
 		if (s88Modules == 0)
 		{
@@ -61,7 +67,7 @@ namespace Hardware
 
 	void M6051::Booster(const BoosterState status)
 	{
-		if (!serialLine.IsConnected())
+		if (!CheckConnected())
 		{
 			return;
 		}
@@ -83,7 +89,7 @@ namespace Hardware
 
 	void M6051::LocoSpeed(__attribute__((unused)) const Protocol protocol, const Address address, const Speed speed)
 	{
-		if (!serialLine.IsConnected())
+		if (!CheckConnected())
 		{
 			return;
 		}
@@ -96,7 +102,7 @@ namespace Hardware
 
 	void M6051::LocoOrientation(__attribute__((unused)) const Protocol protocol, const Address address, __attribute__((unused)) const Orientation orientation)
 	{
-		if (!serialLine.IsConnected())
+		if (!CheckConnected())
 		{
 			return;
 		}
@@ -116,7 +122,7 @@ namespace Hardware
 			return;
 		}
 
-		if (!serialLine.IsConnected())
+		if (!CheckConnected())
 		{
 			return;
 		}
@@ -146,7 +152,7 @@ namespace Hardware
 		const bool on,
 		__attribute__((unused)) const DataModel::AccessoryPulseDuration duration)
 	{
-		if (!serialLine.IsConnected())
+		if (!CheckConnected())
 		{
 			return;
 		}
@@ -209,6 +215,13 @@ namespace Hardware
 				}
 			}
 			std::this_thread::yield();
+		}
+
+		if (run)
+		{
+			// serial line has been lost, the control will be restarted by the hardware handler
+			logger->Error(Languages::TextUnableToReceiveData);
+			SetCommunicationError();
 		}
 	}
 } // namespace

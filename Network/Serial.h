@@ -50,7 +50,8 @@ namespace Network
 				parity(parity),
 				stopBits(stopBits),
 				hardwareFlowControl(hardwareFlowControl),
-				fileHandle(-1)
+				fileHandle(-1),
+				consecutiveEmptyReads(0)
 			{
 				Init();
 			}
@@ -102,6 +103,12 @@ namespace Network
 		private:
 			void Init();
 			void Close();
+
+			// Closes the serial line after a fatal error (e.g. USB adapter unplugged),
+			// so that IsConnected() returns false and the control can be restarted.
+			// The line is only closed if the handle is still the same, it could have been reopened in the meantime.
+			void CloseAfterError(const int errorFileHandle);
+
 			bool WaitForClearToSend(const int sendFileHandle);
 
 			Logger::Logger* logger;
@@ -113,5 +120,8 @@ namespace Network
 			const bool hardwareFlowControl;
 			int fileHandle;
 			mutable std::mutex fileHandleMutex;
+			unsigned int consecutiveEmptyReads;
+
+			static const unsigned int MaxConsecutiveEmptyReads = 10;
 	};
 }

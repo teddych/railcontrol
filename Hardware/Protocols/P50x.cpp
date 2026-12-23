@@ -38,7 +38,8 @@ namespace Hardware
 			s88Modules(0),
 			params(params),
 			type(type),
-			run(false)
+			run(false),
+			missingAnswers(0)
 		{
 			logger->Info(Languages::TextStarting, GetFullName());
 		}
@@ -786,6 +787,30 @@ namespace Hardware
 			}
 		}
 
+		void P50x::CheckAnswer(const ssize_t ret) const
+		{
+			if (ret > 0)
+			{
+				missingAnswers = 0;
+				return;
+			}
+
+			if (!IsConnected())
+			{
+				logger->Error(Languages::TextUnableToReceiveData);
+				SetCommunicationError();
+				return;
+			}
+
+			++missingAnswers;
+			if (missingAnswers < MaxMissingAnswers)
+			{
+				return;
+			}
+			logger->Error(Languages::TextControlDoesNotAnswer);
+			SetCommunicationError();
+		}
+
 		void P50x::CheckEventsWorker()
 		{
 			Utils::Utils::SetThreadName (GetShortName());
@@ -793,6 +818,7 @@ namespace Hardware
 			while (run)
 			{
 				SendXEvent();
+				// if the control has a communication error SendXEvent() returns immediately, so this sleep avoids busy waiting
 				Utils::Utils::SleepForMilliseconds(50);
 			}
 		}

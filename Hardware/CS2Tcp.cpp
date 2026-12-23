@@ -89,6 +89,13 @@ namespace Hardware
 
 			if (datalen == 0)
 			{
+				if (!connection.IsConnected())
+				{
+					// connection has been lost, the control will be restarted by the hardware handler
+					HardwareInterface::logger->Error(Languages::TextUnableToReceiveData);
+					SetCommunicationError();
+					break;
+				}
 				// no data received
 				continue;
 			}

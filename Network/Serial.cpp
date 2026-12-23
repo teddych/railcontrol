@@ -32,6 +32,7 @@ namespace Network
 {
 	void Serial::Init()
 	{
+		consecutiveEmptyReads = 0;
 		fileHandle = open(tty.c_str(), O_RDWR | O_NOCTTY | O_NONBLOCK);
 		if (!IsConnected())
 		{
@@ -113,6 +114,17 @@ namespace Network
 		fileHandle = -1;
 	 }
 
+	void Serial::CloseAfterError(const int errorFileHandle)
+	{
+		std::lock_guard<std::mutex> Guard(fileHandleMutex);
+		if ((fileHandle == -1) || (fileHandle != errorFileHandle))
+		{
+			return;
+		}
+		close(fileHandle);
+		fileHandle = -1;
+	}
+
 	ssize_t Serial::Send(const unsigned char* data, const size_t size)
 	{
 		int sendFileHandle;
@@ -153,6 +165,9 @@ namespace Network
 			ssize_t ret = TEMP_FAILURE_RETRY(select(sendFileHandle + 1, NULL, &set, NULL, &tvTimeout));
 			if (ret < 0)
 			{
+				const int savedErrno = errno;
+				CloseAfterError(sendFileHandle);
+				errno = savedErrno;
 				return -1;
 			}
 			if (ret == 0)
@@ -164,10 +179,20 @@ namespace Network
 			ret = write(sendFileHandle, data + written, size - written);
 			if (ret < 0)
 			{
+				if ((errno == EAGAIN) || (errno == EWOULDBLOCK) || (errno == EINTR))
+				{
+					// temporary problem, keep the line open
+					return -1;
+				}
+				// fatal error (e.g. USB adapter unplugged)
+				const int savedErrno = errno;
+				CloseAfterError(sendFileHandle);
+				errno = savedErrno;
 				return -1;
 			}
 			if (ret == 0)
 			{
+				CloseAfterError(sendFileHandle);
 				errno = EIO;
 				return -1;
 			}
@@ -241,13 +266,44 @@ namespace Network
 			{
 				errno = ETIMEDOUT;
 			}
+			else
+			{
+				const int savedErrno = errno;
+				CloseAfterError(receiveFileHandle);
+				errno = savedErrno;
+			}
 			return -1;
 		}
 		ret = read(receiveFileHandle, data, maxData);
-		if (ret <= 0) // FIXME: why not (ret < 0)?
+		if (ret < 0)
 		{
+			if ((errno == EAGAIN) || (errno == EWOULDBLOCK) || (errno == EINTR))
+			{
+				// temporary problem, keep the line open
+				errno = ETIMEDOUT;
+				return -1;
+			}
+			// fatal error (e.g. USB adapter unplugged)
+			const int savedErrno = errno;
+			CloseAfterError(receiveFileHandle);
+			errno = savedErrno;
 			return -1;
 		}
+		if (ret == 0)
+		{
+			// select reported data, but there is none: the line has probably been hung up.
+			// To be tolerant against single spurious empty reads the line is closed only if this happens repeatedly.
+			++consecutiveEmptyReads;
+			if (consecutiveEmptyReads >= MaxConsecutiveEmptyReads)
+			{
+				CloseAfterError(receiveFileHandle);
+				errno = ECONNRESET;
+				return -1;
+			}
+			errno = ETIMEDOUT;
+			return -1;
+		}
+		consecutiveEmptyReads = 0;
 		return ret;
 	}
 

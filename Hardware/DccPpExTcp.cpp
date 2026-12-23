@@ -36,6 +36,7 @@ namespace Hardware
 		if (connection.IsConnected() == false)
 		{
 			logger->Error(Languages::TextUnableToCreateTcpSocket, params->GetArg1(), Port);
+			SetCommunicationError();
 		}
 		Init();
 	}
@@ -46,12 +47,24 @@ namespace Hardware
 		if (!ret)
 		{
 			logger->Error(Languages::TextUnableToSendDataToControl);
+			if (!connection.IsConnected())
+			{
+				SetCommunicationError();
+			}
 		}
 		return ret;
 	}
 
 	bool DccPpExTcp::Receive(string& buffer)
 	{
+		if (!connection.IsConnected())
+		{
+			// connection has been lost, the control will be restarted by the hardware handler
+			SetCommunicationError();
+			// avoid busy waiting of the receiver thread until it is terminated
+			Utils::Utils::SleepForMilliseconds(100);
+			return false;
+		}
 		return connection.Receive(buffer);
 	}
 } // namespace

@@ -501,6 +501,8 @@ namespace Hardware
 				if (!serialLine.IsConnected())
 				{
 					logger->Error(Languages::TextUnableToReceiveData);
+					// the control will be restarted by the hardware handler
+					SetCommunicationError();
 					logger->Info(Languages::TextTerminatingReceiverThread);
 					return;
 				}

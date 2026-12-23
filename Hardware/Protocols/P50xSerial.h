@@ -69,6 +69,11 @@ namespace Hardware
 					return serialLine.ReceiveExact(data, length, 1, 0);
 				}
 
+				inline bool IsConnected() const override
+				{
+					return serialLine.IsConnected();
+				}
+
 			private:
 				mutable Network::Serial serialLine;
 		};

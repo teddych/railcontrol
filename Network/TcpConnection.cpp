@@ -73,6 +73,9 @@ namespace Network
 		}
 		if (ret == 0)
 		{
+			// The other side has not read any data for a long time, the connection is dead.
+			// Terminate it, so that further calls return immediately instead of waiting again.
+			Terminate();
 			errno = ETIMEDOUT;
 			return -1;
 		}

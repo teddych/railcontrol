@@ -20,8 +20,10 @@ along with RailControl; see the file LICENCE. If not see
 
 #pragma once
 
+#include <atomic>
 #include <mutex>
 #include <string>
+#include <thread>
 
 #include "ControlInterface.h"
 #include "DataModel/LocoFunctions.h"
@@ -43,7 +45,8 @@ namespace Hardware
 			inline HardwareHandler(const HardwareParams* params)
 			:	ControlInterface(ControlTypeHardware),
 				instance(nullptr),
-				params(*params)
+				params(*params),
+				restartRunning(false)
 			{
 				Init();
 			}
@@ -51,6 +54,7 @@ namespace Hardware
 			inline ~HardwareHandler()
 			{
 				std::lock_guard<std::mutex> guard(handlerMutex);
+				JoinRestartThread();
 				Close();
 			}
 
@@ -66,6 +70,7 @@ namespace Hardware
 			inline void ReInit(const HardwareParams* params) override
 			{
 				std::lock_guard<std::mutex> guard(handlerMutex);
+				JoinRestartThread();
 				Close();
 				this->params = *params;
 				Init();
@@ -211,9 +216,22 @@ namespace Hardware
 			HardwareParams params;
 			std::mutex handlerMutex;
 
+			// restart of the hardware instance in the background (see CheckHealth())
+			std::atomic<bool> restartRunning;
+			std::thread restartThread;
+
 			static const std::string Unknown;
 
-			void Init();
+			static HardwareInterface* CreateInstance(const HardwareParams* hardwareParams);
+
+			inline void Init()
+			{
+				instance = CreateInstance(&params);
+			}
+
+			void JoinRestartThread();
+
+			void RestartWorker();
 
 			void Close();
 

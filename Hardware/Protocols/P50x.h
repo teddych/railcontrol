@@ -20,6 +20,7 @@ along with RailControl; see the file LICENCE. If not see
 
 #pragma once
 
+#include <atomic>
 #include <mutex>
 #include <string>
 
@@ -107,6 +108,7 @@ namespace Hardware
 				virtual int Send(const unsigned char* buffer, const size_t bufferLength) const = 0;
 				virtual ssize_t Receive(unsigned char* data, const size_t length) const = 0;
 				virtual ssize_t ReceiveExact(unsigned char* data, const size_t length) const = 0;
+				virtual bool IsConnected() const = 0;
 
 				void Init();
 
@@ -189,13 +191,35 @@ namespace Hardware
 
 				inline ssize_t SendInternal(const unsigned char* data, const size_t dataLength) const
 				{
+					if (NeedsRestart())
+					{
+						// the control will be restarted by the hardware handler, do not wait for it
+						return -1;
+					}
+					if (!IsConnected())
+					{
+						logger->Error(Languages::TextUnableToSendDataToControl);
+						SetCommunicationError();
+						return -1;
+					}
 					logger->HexOut(data, dataLength);
-					return Send(data, dataLength);
+					const ssize_t ret = Send(data, dataLength);
+					if ((ret < 0) && (!IsConnected()))
+					{
+						logger->Error(Languages::TextUnableToSendDataToControl);
+						SetCommunicationError();
+					}
+					return ret;
 				}
 
 				inline ssize_t ReceiveInternal(unsigned char* data, const size_t length) const
 				{
+					if (NeedsRestart())
+					{
+						return 0;
+					}
 					const ssize_t ret = Receive(data, length);
+					CheckAnswer(ret);
 					if (ret > 0)
 					{
 						logger->HexIn(data, ret);
@@ -205,13 +229,23 @@ namespace Hardware
 
 				inline ssize_t ReceiveExactInternal(unsigned char* data, const size_t length) const
 				{
+					if (NeedsRestart())
+					{
+						return 0;
+					}
 					const ssize_t ret = ReceiveExact(data, length);
+					CheckAnswer(ret);
 					if (ret > 0)
 					{
 						logger->HexIn(data, ret);
 					}
 					return ret;
 				}
+
+				// Counts consecutive missing answers. If the control does not answer several times
+				// or the connection is lost, the communication error is set,
+				// so that callers do not wait any longer and the hardware handler restarts the control.
+				void CheckAnswer(const ssize_t ret) const;
 
 				static inline bool CheckLocoAddress(const Address address)
 				{
@@ -257,6 +291,9 @@ namespace Hardware
 				P50xCache cache;
 
 				mutable std::mutex communicationLock;
+
+				mutable std::atomic<unsigned int> missingAnswers;
+				static const unsigned int MaxMissingAnswers = 3;
 		};
 	} // namespace
 } // namespace

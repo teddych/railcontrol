@@ -60,6 +60,13 @@ namespace Hardware
 			return;
 		}
 
+		if (!serialLine.IsConnected())
+		{
+			// the control will be restarted by the hardware handler
+			SetCommunicationError();
+			return;
+		}
+
 		std::string version = GetVersion();
 		logger->Info(Languages::TextVersion, version);
 
@@ -92,12 +99,12 @@ namespace Hardware
 		while (true)
 		{
 			int ret = serialLine.Receive(&input, sizeof(input), 1, 0);
-			if (ret < 0 || input == '\r')
+			if ((ret <= 0) || (input == '\r'))
 			{
 				logger->HexIn(data);
 				return data;
 			}
-			data.append(reinterpret_cast<char*>(&input));
+			data.append(1, static_cast<char>(input));
 		}
 	}
 
@@ -191,6 +198,13 @@ namespace Hardware
 		run = true;
 		while (run)
 		{
+			if (!serialLine.IsConnected())
+			{
+				// serial line has been lost, the control will be restarted by the hardware handler
+				logger->Error(Languages::TextUnableToReceiveData);
+				SetCommunicationError();
+				break;
+			}
 			ReadData();
 			std::this_thread::yield();
 		}

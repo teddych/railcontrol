@@ -36,6 +36,10 @@ namespace Hardware
 			)
 	{
 		logger->Info(Languages::TextStarting, GetFullName());
+		if (!serialLine.IsConnected())
+		{
+			SetCommunicationError();
+		}
 		Init();
 	}
 
@@ -43,6 +47,7 @@ namespace Hardware
 	{
 		if (!serialLine.IsConnected())
 		{
+			SetCommunicationError();
 			return false;
 		}
 
@@ -50,6 +55,10 @@ namespace Hardware
 		if (!ret)
 		{
 			logger->Error(Languages::TextUnableToSendDataToControl);
+			if (!serialLine.IsConnected())
+			{
+				SetCommunicationError();
+			}
 		}
 
 		return ret;
@@ -57,6 +66,14 @@ namespace Hardware
 
 	bool DccPpExSerial::Receive(std::string& buffer)
 	{
+		if (!serialLine.IsConnected())
+		{
+			// serial line is not available, the control will be restarted by the hardware handler
+			SetCommunicationError();
+			// avoid busy waiting of the receiver thread until it is terminated
+			Utils::Utils::SleepForMilliseconds(100);
+			return false;
+		}
 		return serialLine.Receive(buffer);
 	}
 } // namespace

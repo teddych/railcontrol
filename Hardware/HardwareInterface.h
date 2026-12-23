@@ -20,6 +20,7 @@ along with RailControl; see the file LICENCE. If not see
 
 #pragma once
 
+#include <atomic>
 #include <map>
 #include <string>
 #include <vector>
@@ -64,12 +65,14 @@ namespace Hardware
 			{
 			}
 
-			inline bool NeedsRestart()
+			inline bool NeedsRestart() const
 			{
 				return communicationError;
 			}
 
-			inline void SetCommunicationError()
+			// const, so that it can also be called from const send/receive methods.
+			// It is called from several threads (sender, receiver, caller), so the flag is atomic.
+			inline void SetCommunicationError() const
 			{
 				communicationError = true;
 			}
@@ -267,7 +270,7 @@ namespace Hardware
 			std::map<std::string,Hardware::LocoCacheEntry> emptyLocoDatabase;
 			std::map<std::string,Hardware::AccessoryCacheEntry> emptyAccessoryDatabase;
 			std::map<std::string,Hardware::FeedbackCacheEntry> emptyFeedbackDatabase;
-			bool communicationError;
+			mutable std::atomic<bool> communicationError;
 	};
 } // namespace
 

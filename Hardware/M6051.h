@@ -96,6 +96,17 @@ namespace Hardware
 				return functionMap.count(address) == 0 ? 0 : functionMap[address];
 			}
 
+			// returns false and flags a communication error (control will be restarted) if the serial line is not available
+			inline bool CheckConnected()
+			{
+				if (serialLine.IsConnected())
+				{
+					return true;
+				}
+				SetCommunicationError();
+				return false;
+			}
+
 			void SendTwoBytes(const unsigned char byte1, const unsigned char byte2)
 			{
 				char dataArray[2];

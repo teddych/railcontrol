@@ -64,6 +64,11 @@ namespace Hardware
 					return connection.ReceiveExact(data, length);
 				}
 
+				inline bool IsConnected() const override
+				{
+					return connection.IsConnected();
+				}
+
 			private:
 				inline int Send(const unsigned char* data, const size_t length) const override
 				{

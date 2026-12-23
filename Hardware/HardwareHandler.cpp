@@ -55,107 +55,83 @@ namespace Hardware
 {
 	const std::string HardwareHandler::Unknown = Languages::GetText(Languages::TextUnknownHardware);
 
-	void HardwareHandler::Init()
+	HardwareInterface* HardwareHandler::CreateInstance(const HardwareParams* hardwareParams)
 	{
-		const HardwareType type = params.GetHardwareType();
+		const HardwareType type = hardwareParams->GetHardwareType();
 		switch(type)
 		{
 			case HardwareTypeVirtual:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new Virtual(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new Virtual(hardwareParams));
 
 			case HardwareTypeCS2Udp:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new CS2Udp(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new CS2Udp(hardwareParams));
 
 			case HardwareTypeM6051:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new M6051(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new M6051(hardwareParams));
 
 			case HardwareTypeOpenDcc:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new OpenDcc(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new OpenDcc(hardwareParams));
 
 			case HardwareTypeHsi88:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new Hsi88(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new Hsi88(hardwareParams));
 
 			case HardwareTypeZ21:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new Z21(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new Z21(hardwareParams));
 
 			case HardwareTypeCcSchnitte:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new CcSchnitte(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new CcSchnitte(hardwareParams));
 
 			case HardwareTypeEcos:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new Ecos(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new Ecos(hardwareParams));
 
 			case HardwareTypeCS2Tcp:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new CS2Tcp(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new CS2Tcp(hardwareParams));
 
 			case HardwareTypeIntellibox:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new Intellibox(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new Intellibox(hardwareParams));
 
 			case HardwareTypeMasterControl:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new MasterControl(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new MasterControl(hardwareParams));
 
 			case HardwareTypeTwinCenter:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new TwinCenter(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new TwinCenter(hardwareParams));
 
 			case HardwareTypeMasterControl2:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new MasterControl2(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new MasterControl2(hardwareParams));
 
 			case HardwareTypeRedBox:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new RedBox(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new RedBox(hardwareParams));
 
 			case HardwareTypeRektor:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new Rektor(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new Rektor(hardwareParams));
 
 			case HardwareTypeDR5000:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new DR5000(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new DR5000(hardwareParams));
 
 			case HardwareTypeCS1:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new CS1(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new CS1(hardwareParams));
 
 			case HardwareTypeDccPpExTcp:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new DccPpExTcp(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new DccPpExTcp(hardwareParams));
 
 			case HardwareTypeDccPpExSerial:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new DccPpExSerial(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new DccPpExSerial(hardwareParams));
 
 			case HardwareTypeIntellibox2:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new Intellibox2(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new Intellibox2(hardwareParams));
 
 			case HardwareTypeLocoNetAdapter63120:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new LocoNetAdapter63120(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new LocoNetAdapter63120(hardwareParams));
 
 			case HardwareTypeLocoNetAdapter63820:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new LocoNetAdapter63820(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new LocoNetAdapter63820(hardwareParams));
 
 			case HardwareTypeSystemControl7:
-				instance = reinterpret_cast<Hardware::HardwareInterface*>(new SystemControl7(&params));
-				return;
+				return reinterpret_cast<Hardware::HardwareInterface*>(new SystemControl7(hardwareParams));
 
 			case HardwareTypeNone:
 			default:
-				instance = nullptr;
-				return;
+				return nullptr;
 		}
 	}
 
@@ -170,22 +146,59 @@ namespace Hardware
 		instance = nullptr;
 	}
 
+	void HardwareHandler::JoinRestartThread()
+	{
+		if (restartThread.joinable())
+		{
+			restartThread.join();
+		}
+	}
+
 	void HardwareHandler::CheckHealth()
 	{
 		std::lock_guard<std::mutex> guard(handlerMutex);
-		if (instance)
+		if (restartRunning)
 		{
-			if (!instance->NeedsRestart())
-			{
-				return;
-			}
-			HardwareInterface* oldInstance = instance;
-			instance = nullptr;
-			Utils::Utils::SleepForMilliseconds(1);
+			// a restart is already running in the background
+			return;
+		}
+
+		// the previous restart thread has finished, clean it up
+		JoinRestartThread();
+
+		if ((instance != nullptr) && (!instance->NeedsRestart()))
+		{
+			return;
+		}
+
+		// Restart in the background, so that the caller (which holds the control mutex of the manager)
+		// is not blocked while connecting to the control (which can take several seconds).
+		restartRunning = true;
+		restartThread = std::thread(&HardwareHandler::RestartWorker, this);
+	}
+
+	void HardwareHandler::RestartWorker()
+	{
+		Utils::Utils::SetThreadName("Control Restart");
+
+		// params can not be changed while this thread runs, ReInit() and the destructor join this thread first
+		HardwareInterface* newInstance = CreateInstance(&params);
+		if (newInstance != nullptr)
+		{
+			newInstance->Start();
+		}
+
+		HardwareInterface* oldInstance = instance;
+		instance = newInstance;
+
+		if (oldInstance != nullptr)
+		{
+			// give calls that are still running on the old instance time to finish
+			Utils::Utils::SleepForMilliseconds(1000);
 			delete(oldInstance);
 		}
-		Init();
-		Start();
+
+		restartRunning = false;
 	}
 
 	const std::string& HardwareHandler::GetName() const
