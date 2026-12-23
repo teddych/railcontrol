@@ -38,4 +38,4 @@
 ### Rules
 
 - Hardware and servers are **always and only** accessed via `ControlInterface`.
-- Do **not** modify the `Manager` unless explicitly requested.
+- Before modifying `Manager`, explain to me what you want to change and wait for my approval.
