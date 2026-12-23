@@ -15,7 +15,8 @@ Los elementos se pueden mover y rotar directamente en la capa con el ratón:
 | Mayúsculas + clic | Rota el elemento 90 grados. |
 | Ctrl + clic (Cmd + clic en macOS) | Selecciona el elemento o lo quita de la selección. Los elementos seleccionados se marcan con un borde discontinuo. |
 | Ctrl + arrastrar (Cmd + arrastrar en macOS) | Mueve el elemento. Si el elemento está seleccionado, se mueven juntos todos los elementos seleccionados. |
-| Esc | Cancela un movimiento en curso. Si no, quita la selección. |
+| Ctrl + arrastrar en una zona vacía (Cmd + arrastrar en macOS) | Dibuja un rectángulo de selección. Todos los elementos cuyo centro queda dentro del rectángulo se añaden a la selección. |
+| Esc | Cancela un movimiento o un rectángulo de selección en curso. Si no, quita la selección. |
 | Clic en una zona vacía | Quita la selección. |
 
 Sin la tecla Ctrl no se pueden mover elementos, así que un clic normal solo maneja el elemento.

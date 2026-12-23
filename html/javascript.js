@@ -137,7 +137,8 @@ function toggleClass(elementId, name)
 
 function modifierKeyPressed(event)
 {
-	return (event.shiftKey || event.ctrlKey || event.altKey);
+	// uses the modifier keys stored at pointerdown on a layout item (if any)
+	return layoutModifierPressed(event);
 }
 
 function onClickWithoutMenu(event, identifier)
@@ -176,6 +177,8 @@ var layoutEdgeLength = 36;
 var layoutDragThreshold = 5;
 var layoutSelection = new Set();
 var layoutDrag = null;
+// selection rectangle (Ctrl+move on empty layout area)
+var layoutSelectRect = null;
 var layoutSuppressClick = false;
 // modifier keys pressed at pointerdown on a layout item. They are used for the whole click
 // (pointerdown, pointerup, click), so pressing or releasing a key during the click has no effect.
@@ -362,12 +365,182 @@ function cancelLayoutDrag(keepUntilPointerUp)
 	layoutDrag = null;
 }
 
+// returns the position of the pointer in layout content coordinates (including scroll offset)
+function getLayoutContentPoint(layout, event)
+{
+	var bounds = layout.getBoundingClientRect();
+	return {
+		x: event.clientX - bounds.left - layout.clientLeft + layout.scrollLeft,
+		y: event.clientY - bounds.top - layout.clientTop + layout.scrollTop
+	};
+}
+
+function startLayoutSelectRect(event)
+{
+	if ((!event.ctrlKey) && (!event.metaKey))
+	{
+		return;
+	}
+	if ((!event.isPrimary) || (event.button !== 0) || (!isRealLayer()))
+	{
+		return;
+	}
+	var layout = document.getElementById('layout');
+	if ((!layout) || (!layout.contains(event.target)) || (event.target.closest && event.target.closest('.contextmenu')))
+	{
+		return;
+	}
+	var point = getLayoutContentPoint(layout, event);
+	// ignore pointerdown on the scrollbars
+	if (((point.x - layout.scrollLeft) >= layout.clientWidth) || ((point.y - layout.scrollTop) >= layout.clientHeight))
+	{
+		return;
+	}
+	layoutSelectRect = {
+		pointerId: event.pointerId,
+		startX: point.x,
+		startY: point.y,
+		x: point.x,
+		y: point.y,
+		active: false,
+		cancelled: false,
+		element: null
+	};
+}
+
+function updateLayoutSelectRect(event)
+{
+	if (layoutSelectRect.cancelled)
+	{
+		return;
+	}
+	var layout = document.getElementById('layout');
+	if (!layout)
+	{
+		cancelLayoutSelectRect();
+		return;
+	}
+	var point = getLayoutContentPoint(layout, event);
+	if (!layoutSelectRect.active)
+	{
+		if ((Math.abs(point.x - layoutSelectRect.startX) < layoutDragThreshold) && (Math.abs(point.y - layoutSelectRect.startY) < layoutDragThreshold))
+		{
+			return;
+		}
+		layoutSelectRect.active = true;
+		hideAllContextMenus();
+		document.body.classList.add('layout_selecting');
+		var selection = window.getSelection ? window.getSelection() : null;
+		if (selection)
+		{
+			selection.removeAllRanges();
+		}
+		try
+		{
+			layout.setPointerCapture(layoutSelectRect.pointerId);
+		}
+		catch (e)
+		{
+			// pointer capture is not essential
+		}
+	}
+	event.preventDefault();
+	layoutSelectRect.x = point.x;
+	layoutSelectRect.y = point.y;
+	var element = layoutSelectRect.element;
+	if (!element)
+	{
+		element = document.createElement('div');
+		element.className = 'layout_selection_rect';
+		layoutSelectRect.element = element;
+	}
+	if (!element.isConnected)
+	{
+		// the layout may have been reloaded by the server meanwhile
+		layout.appendChild(element);
+	}
+	element.style.left = Math.min(layoutSelectRect.startX, point.x) + 'px';
+	element.style.top = Math.min(layoutSelectRect.startY, point.y) + 'px';
+	element.style.width = Math.abs(point.x - layoutSelectRect.startX) + 'px';
+	element.style.height = Math.abs(point.y - layoutSelectRect.startY) + 'px';
+}
+
+function removeLayoutSelectRectElement(rect)
+{
+	document.body.classList.remove('layout_selecting');
+	if (rect.element && rect.element.parentNode)
+	{
+		rect.element.parentNode.removeChild(rect.element);
+	}
+	rect.element = null;
+}
+
+// keepUntilPointerUp: the rectangle object is kept (marked as cancelled) so that the
+// following pointerup / click do not select anything
+function cancelLayoutSelectRect(keepUntilPointerUp)
+{
+	if (!layoutSelectRect)
+	{
+		return;
+	}
+	removeLayoutSelectRectElement(layoutSelectRect);
+	if (keepUntilPointerUp)
+	{
+		layoutSelectRect.cancelled = true;
+		return;
+	}
+	layoutSelectRect = null;
+}
+
+// adds all layout items whose center is inside the rectangle to the selection
+function selectLayoutItemsInRect(rect)
+{
+	var layout = document.getElementById('layout');
+	if (!layout)
+	{
+		return;
+	}
+	var left = Math.min(rect.startX, rect.x);
+	var right = Math.max(rect.startX, rect.x);
+	var top = Math.min(rect.startY, rect.y);
+	var bottom = Math.max(rect.startY, rect.y);
+	var bounds = layout.getBoundingClientRect();
+	var offsetX = bounds.left + layout.clientLeft - layout.scrollLeft;
+	var offsetY = bounds.top + layout.clientTop - layout.scrollTop;
+	var items = layout.querySelectorAll('.layout_item');
+	for (var i = 0; i < items.length; ++i)
+	{
+		var item = items[i];
+		if (!item.id)
+		{
+			continue;
+		}
+		// the svg is rotated and may be bigger than the item div
+		var shape = item.querySelector('svg') || item;
+		var itemBounds = shape.getBoundingClientRect();
+		if ((itemBounds.width === 0) && (itemBounds.height === 0))
+		{
+			continue;
+		}
+		var centerX = itemBounds.left - offsetX + (itemBounds.width / 2);
+		var centerY = itemBounds.top - offsetY + (itemBounds.height / 2);
+		if ((centerX < left) || (centerY < top) || (centerX > right) || (centerY > bottom))
+		{
+			continue;
+		}
+		layoutSelection.add(item.id);
+		item.classList.add('layout_item_selected');
+	}
+}
+
 document.addEventListener('pointerdown', function(event) {
 	layoutDrag = null;
+	cancelLayoutSelectRect();
 	var item = getLayoutItem(event.target);
 	if (!item)
 	{
 		layoutPointerModifiers = null;
+		startLayoutSelectRect(event);
 		return;
 	}
 	layoutPointerModifiers = getModifiers(event);
@@ -407,6 +580,11 @@ document.addEventListener('pointerdown', function(event) {
 }, true);
 
 document.addEventListener('pointermove', function(event) {
+	if (layoutSelectRect && (event.pointerId === layoutSelectRect.pointerId))
+	{
+		updateLayoutSelectRect(event);
+		return;
+	}
 	if ((!layoutDrag) || (event.pointerId !== layoutDrag.pointerId))
 	{
 		return;
@@ -442,6 +620,30 @@ document.addEventListener('pointermove', function(event) {
 });
 
 document.addEventListener('pointerup', function(event) {
+	if (layoutSelectRect && (event.pointerId === layoutSelectRect.pointerId))
+	{
+		var rect = layoutSelectRect;
+		layoutSelectRect = null;
+		removeLayoutSelectRectElement(rect);
+		if ((!rect.active) && (!rect.cancelled))
+		{
+			return;
+		}
+		event.stopPropagation();
+		// suppress the click event that follows this pointerup
+		layoutSuppressClick = true;
+		setTimeout(function() { layoutSuppressClick = false; }, 0);
+		if (!rect.cancelled)
+		{
+			selectLayoutItemsInRect(rect);
+		}
+		return;
+	}
+	if (layoutPointerModifiers)
+	{
+		// the click event follows in the same task, clear afterwards if no click arrives
+		setTimeout(function() { layoutPointerModifiers = null; }, 0);
+	}
 	var drag = null;
 	if (layoutDrag && (event.pointerId === layoutDrag.pointerId))
 	{
@@ -468,8 +670,30 @@ document.addEventListener('pointerup', function(event) {
 	moveLayoutItems(drag.ids, drag.dx, drag.dy);
 }, true);
 
+// prevent text selection and native drag and drop of the browser while moving
+// layout items or drawing the selection rectangle. Otherwise the browser cancels
+// the pointer (pointercancel) and no further pointermove events arrive.
+document.addEventListener('mousedown', function(event) {
+	if (layoutDrag || layoutSelectRect)
+	{
+		event.preventDefault();
+	}
+}, true);
+
+document.addEventListener('dragstart', function(event) {
+	if (layoutDrag || layoutSelectRect)
+	{
+		event.preventDefault();
+	}
+}, true);
+
 document.addEventListener('pointercancel', function(event) {
 	layoutPointerModifiers = null;
+	if (layoutSelectRect && (event.pointerId === layoutSelectRect.pointerId))
+	{
+		cancelLayoutSelectRect();
+		return;
+	}
 	if ((!layoutDrag) || (event.pointerId !== layoutDrag.pointerId))
 	{
 		return;
@@ -479,6 +703,7 @@ document.addEventListener('pointercancel', function(event) {
 
 window.addEventListener('blur', function() {
 	layoutPointerModifiers = null;
+	cancelLayoutSelectRect();
 	cancelLayoutDrag();
 });
 
@@ -528,6 +753,11 @@ document.addEventListener('click', function(event) {
 document.addEventListener('keydown', function(event) {
 	if (event.key !== 'Escape')
 	{
+		return;
+	}
+	if (layoutSelectRect && layoutSelectRect.active && (!layoutSelectRect.cancelled))
+	{
+		cancelLayoutSelectRect(true);
 		return;
 	}
 	if (layoutDrag && layoutDrag.moving && (!layoutDrag.cancelled))
@@ -1648,6 +1878,8 @@ function updateLayoutItem(elementName, data)
 			var clone = tag.cloneNode(true);
 			tag.parentNode.replaceChild(clone, tag);
 		}
+		// the server sends the item without selection, so restore it
+		applyLayoutSelection();
 	}
 }
 

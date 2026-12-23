@@ -15,7 +15,8 @@ Elemente können direkt im Gleisbild mit der Maus verschoben und gedreht werden:
 | Shift + Klick | Dreht das Element um 90 Grad. |
 | Ctrl + Klick (Cmd + Klick unter macOS) | Wählt das Element aus oder hebt die Auswahl auf. Ausgewählte Elemente werden mit einem gestrichelten Rahmen markiert. |
 | Ctrl + Ziehen (Cmd + Ziehen unter macOS) | Verschiebt das Element. Ist das Element ausgewählt, werden alle ausgewählten Elemente gemeinsam verschoben. |
-| Esc | Bricht ein laufendes Verschieben ab. Sonst wird die Auswahl aufgehoben. |
+| Ctrl + Ziehen auf einer leeren Stelle (Cmd + Ziehen unter macOS) | Zeichnet ein Auswahlrechteck. Alle Elemente, deren Mittelpunkt im Rechteck liegt, werden zur Auswahl hinzugefügt. |
+| Esc | Bricht ein laufendes Verschieben oder Auswahlrechteck ab. Sonst wird die Auswahl aufgehoben. |
 | Klick auf eine leere Stelle | Hebt die Auswahl auf. |
 
 Ohne Ctrl-Taste können Elemente nicht verschoben werden. Ein normaler Klick bedient also nur das Element.

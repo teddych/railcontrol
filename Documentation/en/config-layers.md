@@ -15,7 +15,8 @@ Elements can be moved and rotated directly in the layout with the mouse:
 | Shift + click | Rotates the element by 90 degrees. |
 | Ctrl + click (Cmd + click on macOS) | Selects the element or removes it from the selection. Selected elements are marked with a dashed frame. |
 | Ctrl + drag (Cmd + drag on macOS) | Moves the element. If the element is selected, all selected elements are moved together. |
-| Esc | Cancels a running move. Otherwise it clears the selection. |
+| Ctrl + drag on an empty area (Cmd + drag on macOS) | Draws a selection rectangle. All elements whose center lies inside the rectangle are added to the selection. |
+| Esc | Cancels a running move or selection rectangle. Otherwise it clears the selection. |
 | Click on an empty area | Clears the selection. |
 
 Without the Ctrl key elements cannot be moved, so a normal click only operates the element.

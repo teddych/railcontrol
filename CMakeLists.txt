@@ -469,7 +469,6 @@ set(DOC_DE
 
 set(DOCDATA_DE
 	${PROJECT_SOURCE_DIR}/Documentation/de/config_layers_de.png
-	${PROJECT_SOURCE_DIR}/Documentation/de/control_list_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/counter_basics_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/counter_position_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/cs2_config_can_de.png
@@ -510,6 +509,7 @@ set(DOCDATA_DE
 	${PROJECT_SOURCE_DIR}/Documentation/de/tracks_feedbacks_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/track_signals_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/tracks_position_de.png
+	${PROJECT_SOURCE_DIR}/Documentation/de/virtual_config_de.png
 )
 
 set(DOC_EN
@@ -554,7 +554,6 @@ set(DOC_EN
 )
 set(DOCDATA_EN
 	${PROJECT_SOURCE_DIR}/Documentation/en/config_layers_en.png
-	${PROJECT_SOURCE_DIR}/Documentation/en/control_list_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/counter_basics_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/counter_position_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/cs2_tcp_config_en.png
@@ -593,6 +592,7 @@ set(DOCDATA_EN
 	${PROJECT_SOURCE_DIR}/Documentation/en/tracks_feedbacks_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/track_signals_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/tracks_position_en.png
+	${PROJECT_SOURCE_DIR}/Documentation/en/virtual_config_en.png
 )
 
 set(DOC_ES
@@ -637,7 +637,6 @@ set(DOC_ES
 )
 set(DOCDATA_ES
 	${PROJECT_SOURCE_DIR}/Documentation/es/config_layers_es.png
-	${PROJECT_SOURCE_DIR}/Documentation/es/control_list_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/counter_basics_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/counter_position_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/cs2_tcp_config_es.png
@@ -676,6 +675,7 @@ set(DOCDATA_ES
 	${PROJECT_SOURCE_DIR}/Documentation/es/tracks_feedbacks_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/track_signals_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/tracks_position_es.png
+	${PROJECT_SOURCE_DIR}/Documentation/es/virtual_config_es.png
 )
 
 set(DOCDATA

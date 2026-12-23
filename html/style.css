@@ -261,6 +261,20 @@ body {
 	z-index: 100;
 }
 
+.layout_selection_rect {
+	position: absolute;
+	box-sizing: border-box;
+	border: 1px dashed #3399ff;
+	background-color: rgba(51, 153, 255, 0.15);
+	pointer-events: none;
+	z-index: 101;
+}
+
+body.layout_selecting {
+	user-select: none;
+	-webkit-user-select: none;
+}
+
 .button .tooltip {
 	top: 30px;
 }
