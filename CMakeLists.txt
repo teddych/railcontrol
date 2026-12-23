@@ -778,8 +778,8 @@ add_custom_command(
 )
 
 if(PANDOC_EXECUTABLE)
-	install(DIRECTORY ${OUTPUT_HTML}/ DESTINATION ${CMAKE_INSTALL_DOCDIR}/html)
-	add_custom_target(doc ALL
+	install(DIRECTORY ${OUTPUT_HTML}/ DESTINATION ${CMAKE_INSTALL_DOCDIR}/html OPTIONAL)
+	add_custom_target(doc
 		DEPENDS docdata
 			${OUTPUT_HTML_DE_INDEX}
 			${OUTPUT_HTML_EN_INDEX}
