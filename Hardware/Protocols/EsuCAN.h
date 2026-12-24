@@ -20,6 +20,7 @@ along with RailControl; see the file LICENCE. If not see
 
 #pragma once
 
+#include <map>
 #include <mutex>
 #include <set>
 
@@ -230,6 +231,45 @@ namespace Hardware
 				void LocoControlLost(const int locoId);
 				void ReleaseAllLocoControls();
 
+				static const int ObjectIdNone = 0;
+
+				static void SetMapping(std::map<Address,int>& addressToObjectId,
+					std::map<int,Address>& objectIdToAddress,
+					const int objectId,
+					const Address address);
+
+				static int GetObjectId(const std::map<Address,int>& addressToObjectId, const Address address);
+
+				static Address GetAddress(const std::map<int,Address>& objectIdToAddress, const int objectId);
+
+				inline void SetLocoMapping(const int objectId, const Address address)
+				{
+					std::lock_guard<std::mutex> lock(objectMappingMutex);
+					SetMapping(locoAddressToObjectId, locoObjectIdToAddress, objectId, address);
+				}
+
+				int GetLocoObjectId(const Protocol protocol, const Address address);
+
+				inline Address GetLocoAddress(const int objectId)
+				{
+					std::lock_guard<std::mutex> lock(objectMappingMutex);
+					return GetAddress(locoObjectIdToAddress, objectId);
+				}
+
+				inline void SetAccessoryMapping(const int objectId, const Address address)
+				{
+					std::lock_guard<std::mutex> lock(objectMappingMutex);
+					SetMapping(accessoryAddressToObjectId, accessoryObjectIdToAddress, objectId, address);
+				}
+
+				int GetAccessoryObjectId(const Protocol protocol, const Address address);
+
+				inline Address GetAccessoryAddress(const int objectId)
+				{
+					std::lock_guard<std::mutex> lock(objectMappingMutex);
+					return GetAddress(accessoryObjectIdToAddress, objectId);
+				}
+
 				inline char GetChar(const size_t offset = 0) const
 				{
 					size_t position = readBufferPosition + offset;
@@ -300,14 +340,18 @@ namespace Hardware
 				std::mutex controlledLocosMutex;
 				std::set<int> controlledLocos;
 
+				std::mutex objectMappingMutex;
+				std::map<Address,int> locoAddressToObjectId;
+				std::map<int,Address> locoObjectIdToAddress;
+				std::map<Address,int> accessoryAddressToObjectId;
+				std::map<int,Address> accessoryObjectIdToAddress;
+
 				LocoCache locoCache;
 				AccessoryCache accessoryCache;
 				FeedbackCache feedbackCache;
 
 				static const int MinLocoId = 1000;
-				static const int OffsetLocoAddress = 999;
 				static const int MinAccessoryId = 20000;
-				static const int OffsetAccessoryAddress = 19999;
 				static const int MinFeedbackModuleId = 100;
 				static const int OffsetFeedbackModuleAddress = 99;
 		};

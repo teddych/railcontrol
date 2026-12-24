@@ -376,6 +376,7 @@ class Languages
 			TextLocoAddressDccTooHigh,
 			TextLocoAddressMm1TooHigh,
 			TextLocoAddressMm2TooHigh,
+			TextLocoControlProtocolAddressDoesNotExist,
 			TextLocoDeleted,
 			TextLocoDirectionOfTravelIsLeft,
 			TextLocoDirectionOfTravelIsRight,

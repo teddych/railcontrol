@@ -376,6 +376,7 @@ const char* Languages::languages[MaxTexts][MaxLanguages] =
 /* TextLocoAddressDccTooHigh */ { "Addresses higher than 10239 are not supported by DCC", "Adressen grösser als 10239 werden nicht unterstützt von DCC", "Direcciones más grandes que 10239 no están compatibles con DCC" },
 /* TextLocoAddressMm1TooHigh */ { "Addresses higher than 80 are not supported by MM1", "Adressen grösser als 80 werden nicht unterstützt von MM1", "Direcciones más grandes que 80 no están compatibles con MM1" },
 /* TextLocoAddressMm2TooHigh */ { "Addresses higher than 255 are not supported by MM2", "Adressen grösser als 255 werden nicht unterstützt von MM2", "Direcciones más grandes que 255 no están compatibles con MM2" },
+/* TextLocoControlProtocolAddressDoesNotExist */ { "Locomotive for control {0} with protocol {1} and address {2} does not exist", "Lokomotive für Zentrale {0} mit Protokoll {1} und Adresse {2} existiert nicht", "Locomotora para control {0} con protocolo {1} y dirección {2} no existe" },
 /* TextLocoDeleted */ { "Locomotive {0} deleted", "Lokomotive {0} gelöscht", "Locomotora {0} eliminado" },
 /* TextLocoDirectionOfTravelIsLeft */ { "Direction of travel of {0} is now left", "Die Fahrtrichtung von {0} ist links", "La dirección de viaje de {0} está izquierda" },
 /* TextLocoDirectionOfTravelIsRight */ { "Direction of travel of {0} is now right", "Die Fahrtrichtung von {0} ist rechts", "La dirección de viaje de {0} está derecha" },

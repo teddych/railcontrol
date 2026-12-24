@@ -37,8 +37,8 @@ namespace Hardware
 	namespace Protocols
 	{
 		const char* const EsuCAN::CommandActivateBoosterUpdates = "request(1,view)\n";
-		const char* const EsuCAN::CommandQueryLocos = "queryObjects(10,name)\n";
-		const char* const EsuCAN::CommandQueryAccessories = "queryObjects(11,name1,name2,name3)\n";
+		const char* const EsuCAN::CommandQueryLocos = "queryObjects(10,addr,name)\n";
+		const char* const EsuCAN::CommandQueryAccessories = "queryObjects(11,addr,name1,name2,name3)\n";
 		const char* const EsuCAN::CommandQueryFeedbacks = "queryObjects(26,ports)\n";
 
 		EsuCAN::EsuCAN(const HardwareParams* params, const std::string& controlName)
@@ -76,38 +76,50 @@ namespace Hardware
 			logger->Info(Languages::TextTerminatingSenderSocket);
 		}
 
-		void EsuCAN::LocoSpeed(__attribute__((unused)) const Protocol protocol,
+		void EsuCAN::LocoSpeed(const Protocol protocol,
 			const Address address,
 			const Speed speed)
 		{
-			const unsigned int locoId = address + OffsetLocoAddress;
-			SendActivateUpdates(locoId);
+			const int locoId = GetLocoObjectId(protocol, address);
+			if (locoId == ObjectIdNone)
+			{
+				return;
+			}
+			RequestLocoControl(locoId);
 			const string command = "set(" + to_string(locoId) + ",speed[" + to_string(speed >> 3) + "])\n";
 			Send(command.c_str());
 		}
 
-		void EsuCAN::LocoOrientation(__attribute__((unused)) const Protocol protocol,
+		void EsuCAN::LocoOrientation(const Protocol protocol,
 			const Address address,
 		    const Orientation orientation)
 		{
-			const unsigned int locoId = address + OffsetLocoAddress;
+			const int locoId = GetLocoObjectId(protocol, address);
+			if (locoId == ObjectIdNone)
+			{
+				return;
+			}
 			RequestLocoControl(locoId);
 			const string command = "set(" + to_string(locoId) + ",dir[" + (orientation == OrientationRight ? "0" : "1") + "])\n";
 			Send(command.c_str());
 		}
 
-		void EsuCAN::LocoFunctionState(__attribute__((unused)) const Protocol protocol,
+		void EsuCAN::LocoFunctionState(const Protocol protocol,
 		    const Address address,
 		    const DataModel::LocoFunctionNr function,
 		    const DataModel::LocoFunctionState on)
 		{
-			const unsigned int locoId = address + OffsetLocoAddress;
-			SendActivateUpdates(locoId);
+			const int locoId = GetLocoObjectId(protocol, address);
+			if (locoId == ObjectIdNone)
+			{
+				return;
+			}
+			RequestLocoControl(locoId);
 			const string command = "set(" + to_string(locoId) + ",func[" + to_string(function) + "," + (on == DataModel::LocoFunctionStateOn ? "1" : "0") + "])\n";
 			Send(command.c_str());
 		}
 
-		void EsuCAN::Accessory(__attribute__((unused))  const Protocol protocol,
+		void EsuCAN::Accessory(const Protocol protocol,
 			const Address address,
 			const DataModel::AccessoryState state,
 			const bool on,
@@ -117,10 +129,78 @@ namespace Hardware
 			{
 				return;
 			}
-			const unsigned int accessoryId = address + OffsetAccessoryAddress;
-			SendActivateUpdates(accessoryId);
+			const int accessoryId = GetAccessoryObjectId(protocol, address);
+			if (accessoryId == ObjectIdNone)
+			{
+				return;
+			}
 			const string command = "set(" + to_string(accessoryId) + ",state[" + (state ? "0" : "1") + "])\n";
 			Send(command.c_str());
+		}
+
+		int EsuCAN::GetLocoObjectId(const Protocol protocol, const Address address)
+		{
+			int locoId;
+			{
+				std::lock_guard<std::mutex> lock(objectMappingMutex);
+				locoId = GetObjectId(locoAddressToObjectId, address);
+			}
+			if (locoId == ObjectIdNone)
+			{
+				logger->Warning(Languages::TextLocoControlProtocolAddressDoesNotExist,
+					controlID, Utils::Utils::ProtocolToString(protocol), address);
+			}
+			return locoId;
+		}
+
+		int EsuCAN::GetAccessoryObjectId(const Protocol protocol, const Address address)
+		{
+			int accessoryId;
+			{
+				std::lock_guard<std::mutex> lock(objectMappingMutex);
+				accessoryId = GetObjectId(accessoryAddressToObjectId, address);
+			}
+			if (accessoryId == ObjectIdNone)
+			{
+				logger->Warning(Languages::TextAccessoryControlProtocolAddressDoesNotExist,
+					controlID, Utils::Utils::ProtocolToString(protocol), address);
+			}
+			return accessoryId;
+		}
+
+		void EsuCAN::SetMapping(std::map<Address,int>& addressToObjectId,
+			std::map<int,Address>& objectIdToAddress,
+			const int objectId,
+			const Address address)
+		{
+			std::map<int,Address>::iterator oldAddress = objectIdToAddress.find(objectId);
+			if (oldAddress != objectIdToAddress.end())
+			{
+				std::map<Address,int>::iterator oldObject = addressToObjectId.find(oldAddress->second);
+				if ((oldObject != addressToObjectId.end()) && (oldObject->second == objectId))
+				{
+					addressToObjectId.erase(oldObject);
+				}
+				objectIdToAddress.erase(oldAddress);
+			}
+			if (address == AddressNone)
+			{
+				return;
+			}
+			addressToObjectId[address] = objectId;
+			objectIdToAddress[objectId] = address;
+		}
+
+		int EsuCAN::GetObjectId(const std::map<Address,int>& addressToObjectId, const Address address)
+		{
+			std::map<Address,int>::const_iterator it = addressToObjectId.find(address);
+			return (it == addressToObjectId.end() ? ObjectIdNone : it->second);
+		}
+
+		Address EsuCAN::GetAddress(const std::map<int,Address>& objectIdToAddress, const int objectId)
+		{
+			std::map<int,Address>::const_iterator it = objectIdToAddress.find(objectId);
+			return (it == objectIdToAddress.end() ? AddressNone : it->second);
 		}
 
 		void EsuCAN::Send(const char* data)
@@ -304,8 +384,8 @@ namespace Hardware
 
 		void EsuCAN::ParseLocoData()
 		{
-			const unsigned int locoId = ParseInt();
-			const Address address = locoId - OffsetLocoAddress;
+			const int locoId = ParseInt();
+			Address address = AddressNone;
 			SendActivateUpdates(locoId);
 
 			string name;
@@ -323,7 +403,13 @@ namespace Hardware
 				{
 					name = value;
 				}
+				else if (option.compare("addr") == 0)
+				{
+					address = Utils::Integer::StringToInteger(value, AddressNone);
+				}
 			}
+
+			SetLocoMapping(locoId, address);
 
 			LocoCacheEntry cacheEntry(locoCache.GetControlId());
 			cacheEntry.SetMatchKey(locoId);
@@ -337,8 +423,8 @@ namespace Hardware
 
 		void EsuCAN::ParseAccessoryData()
 		{
-			const unsigned int accessoryId = ParseInt();
-			const Address address = accessoryId - OffsetAccessoryAddress;
+			const int accessoryId = ParseInt();
+			Address address = AddressNone;
 			SendActivateUpdates(accessoryId);
 
 			string name;
@@ -366,7 +452,13 @@ namespace Hardware
 				{
 					name3 = value;
 				}
+				else if (option.compare("addr") == 0)
+				{
+					address = Utils::Integer::StringToInteger(value, AddressNone);
+				}
 			}
+
+			SetAccessoryMapping(accessoryId, address);
 
 			AccessoryCacheEntry cacheEntry(accessoryCache.GetControlId());
 			cacheEntry.SetMatchKey(accessoryId);
@@ -535,10 +627,27 @@ namespace Hardware
 
 		void EsuCAN::ParseLocoEvent(int loco)
 		{
-			const Address address = loco - OffsetLocoAddress;
 			string option;
 			string value;
 			ParseOption(option, value);
+
+			if (option.compare("addr") == 0)
+			{
+				SetLocoMapping(loco, Utils::Integer::StringToInteger(value, AddressNone));
+				return;
+			}
+
+			if ((option.compare("msg") == 0) && (value.compare("CONTROL_LOST") == 0))
+			{
+				LocoControlLost(loco);
+				return;
+			}
+
+			const Address address = GetLocoAddress(loco);
+			if (address == AddressNone)
+			{
+				return;
+			}
 
 			if (option.compare("speed") == 0)
 			{
@@ -567,12 +676,6 @@ namespace Hardware
 				DataModel::LocoFunctionState on = Utils::Utils::StringToBool(valueList[1])
 					? DataModel::LocoFunctionStateOn : DataModel::LocoFunctionStateOff;
 				manager->LocoFunctionState(ControlTypeHardware, controlID, ProtocolServer, address, function, on);
-				return;
-			}
-
-			if ((option.compare("msg") == 0) && (value.compare("CONTROL_LOST") == 0))
-			{
-				LocoControlLost(loco);
 				return;
 			}
 		}
@@ -615,13 +718,23 @@ namespace Hardware
 
 		void EsuCAN::ParseAccessoryEvent(int accessory)
 		{
-			const Address address = accessory - OffsetAccessoryAddress;
 			string option;
 			int value;
 			ParseOptionInt(option, value);
 
+			if (option.compare("addr") == 0)
+			{
+				SetAccessoryMapping(accessory, (value > 0 ? value : AddressNone));
+				return;
+			}
+
 			if (option.compare("state") == 0)
 			{
+				const Address address = GetAccessoryAddress(accessory);
+				if (address == AddressNone)
+				{
+					return;
+				}
 				DataModel::AccessoryState state = (
 				    value == 0 ? DataModel::AccessoryStateOn : DataModel::AccessoryStateOff);
 				manager->AccessoryBaseState(ControlTypeHardware, controlID, ProtocolServer, address, state);
