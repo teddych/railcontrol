@@ -56,6 +56,8 @@ namespace Hardware
 		{
 			logger->Info(Languages::TextStarting, GetFullName());
 			std::memset(feedbackMemory, 0, MaxFeedbackModules);
+			// run must be set before the thread starts, otherwise the destructor could reset it too early
+			run = true;
 			receiverThread = std::thread(&Hardware::Protocols::EsuCAN::Receiver, this);
 			if (!tcp.IsConnected())
 			{
@@ -254,17 +256,16 @@ namespace Hardware
 			}
 			logger->Info(Languages::TextReceiverThreadStarted);
 
-			run = true;
 			while (run)
 			{
-				ReadLine();
+				const bool lineRead = ReadLine();
 
 				if (run == false)
 				{
 					break;
 				}
 
-				if (readBufferLength == 0)
+				if (!lineRead)
 				{
 					if (errno == ETIMEDOUT)
 					{
@@ -283,39 +284,83 @@ namespace Hardware
 			logger->Info(Languages::TextTerminatingReceiverThread);
 		}
 
-		void EsuCAN::ReadLine()
+		bool EsuCAN::ReadLine()
 		{
 			readBufferPosition = 0;
-			readBufferLength = -1;
+			readBufferLength = 0;
+			bool overflow = false;
 			while (true)
 			{
-				int dataLength = tcp.Receive(readBuffer + readBufferPosition, 1);
+				unsigned char c;
+				const int dataLength = tcp.Receive(&c, 1);
 				if (dataLength != 1)
 				{
+					readBufferPosition = 0;
 					readBufferLength = 0;
-					break;
+					return false;
 				}
-				if (readBuffer[readBufferPosition] == '\r')
+				if (c == '\r')
 				{
 					continue;
 				}
-				if (readBuffer[readBufferPosition] == '\n')
+				if (c == '\n')
 				{
-					readBufferLength = readBufferPosition;
+					if ((readBufferPosition == 0) && (overflow == false))
+					{
+						// skip empty lines
+						continue;
+					}
 					break;
 				}
-				++readBufferPosition;
 				if (readBufferPosition >= MaxMessageSize)
 				{
-					break;
+					// line too long: discard the rest of the line
+					overflow = true;
+					continue;
 				}
+				readBuffer[readBufferPosition++] = c;
 			}
+			readBufferLength = readBufferPosition;
 			readBufferPosition = 0;
-			if (readBufferLength == 0)
+			if (overflow)
 			{
-				return;
+				logger->Error(Languages::TextInvalidDataReceived);
 			}
 			logger->HexIn(reinterpret_cast<unsigned char*>(readBuffer), readBufferLength);
+			return true;
+		}
+
+		bool EsuCAN::ReadLineInBlock()
+		{
+			// inside a <REPLY> or <EVENT> block: wait for the next line as long as we are running
+			while (run)
+			{
+				if (ReadLine())
+				{
+					return true;
+				}
+				if (errno != ETIMEDOUT)
+				{
+					return false;
+				}
+			}
+			return false;
+		}
+
+		void EsuCAN::ParseBlock(void (EsuCAN::*lineParser)())
+		{
+			while (ReadLineInBlock())
+			{
+				if (GetChar() == '<')
+				{
+					ParseEndLine();
+					return;
+				}
+				if (lineParser != nullptr)
+				{
+					(this->*lineParser)();
+				}
+			}
 		}
 
 		void EsuCAN::Parser()
@@ -369,46 +414,22 @@ namespace Hardware
 				return;
 			}
 
-			ReadLine();
-			while (GetChar() != '<')
-			{
-				// ParseLine()
-				ReadLine();
-			}
-			ParseEndLine();
+			ParseBlock(nullptr);
 		}
 
 		void EsuCAN::ParseQueryLocos()
 		{
-			ReadLine();
-			while (GetChar() != '<')
-			{
-				ParseLocoData();
-				ReadLine();
-			}
-			ParseEndLine();
+			ParseBlock(&EsuCAN::ParseLocoData);
 		}
 
 		void EsuCAN::ParseQueryAccessories()
 		{
-			ReadLine();
-			while (GetChar() != '<')
-			{
-				ParseAccessoryData();
-				ReadLine();
-			}
-			ParseEndLine();
+			ParseBlock(&EsuCAN::ParseAccessoryData);
 		}
 
 		void EsuCAN::ParseQueryFeedbacks()
 		{
-			ReadLine();
-			while (GetChar() != '<')
-			{
-				ParseFeedbackData();
-				ReadLine();
-			}
-			ParseEndLine();
+			ParseBlock(&EsuCAN::ParseFeedbackData);
 		}
 
 		void EsuCAN::ParseLocoData()
@@ -519,6 +540,12 @@ namespace Hardware
 			const int moduleId = ParseInt();
 			const int moduleIdHuman = moduleId - OffsetFeedbackModuleAddress;
 			const int moduleIdMachine = moduleId - OffsetFeedbackModuleAddress - 1;
+			if ((moduleId < MinFeedbackModuleId) || (moduleId > MaxFeedbackModuleId))
+			{
+				logger->Error(Languages::TextFeedbackModuleNotSupported, moduleIdHuman,
+					MaxFeedbackModuleId - OffsetFeedbackModuleAddress);
+				return;
+			}
 			SendActivateUpdates(moduleId);
 
 			int ports = 0;
@@ -603,16 +630,7 @@ namespace Hardware
 				logger->Error(Languages::TextInvalidDataReceived);
 				return;
 			}
-			while (true)
-			{
-				ReadLine();
-				if (GetChar() == '<')
-				{
-					ParseEndLine();
-					return;
-				}
-				ParseEventLine();
-			}
+			ParseBlock(&EsuCAN::ParseEventLine);
 		}
 
 		void EsuCAN::ParseEventLine()
@@ -807,6 +825,7 @@ namespace Hardware
 		{
 			if (module >= MaxFeedbackModules)
 			{
+				logger->Error(Languages::TextFeedbackModuleNotSupported, module, MaxFeedbackModules - 1);
 				return;
 			}
 			uint8_t oldData = feedbackMemory[module];

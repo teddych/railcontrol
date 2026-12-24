@@ -164,7 +164,9 @@ namespace Hardware
 
 				void Send(const char* data);
 				void Receiver();
-				void ReadLine();
+				bool ReadLine();
+				bool ReadLineInBlock();
+				void ParseBlock(void (EsuCAN::*lineParser)());
 				void Parser();
 				void ParseReply();
 				void ParseQueryLocos();
@@ -286,10 +288,15 @@ namespace Hardware
 					return GetAddress(accessoryObjectIdToAddress, objectId);
 				}
 
+				inline bool IsInLine(const size_t position) const
+				{
+					return ((readBufferLength > 0) && (position < static_cast<size_t>(readBufferLength)));
+				}
+
 				inline char GetChar(const size_t offset = 0) const
 				{
-					size_t position = readBufferPosition + offset;
-					if (position >= MaxMessageSize)
+					const size_t position = readBufferPosition + offset;
+					if (!IsInLine(position))
 					{
 						return 0;
 					}
@@ -298,7 +305,7 @@ namespace Hardware
 
 				inline char ReadAndConsumeChar()
 				{
-					if (readBufferPosition >= MaxMessageSize)
+					if (!IsInLine(readBufferPosition))
 					{
 						return 0;
 					}
@@ -307,7 +314,7 @@ namespace Hardware
 
 				inline bool CheckAndConsumeChar(const char charToCheck)
 				{
-					if (readBufferPosition >= MaxMessageSize)
+					if (!IsInLine(readBufferPosition))
 					{
 						return false;
 					}
@@ -316,7 +323,7 @@ namespace Hardware
 
 				inline bool CheckChar(const char charToCheck)
 				{
-					if (readBufferPosition >= MaxMessageSize)
+					if (!IsInLine(readBufferPosition))
 					{
 						return false;
 					}
@@ -338,7 +345,12 @@ namespace Hardware
 				inline bool CheckGraterThenAtLineEnd()
 				{
 					SkipWhiteSpace();
-					return CompareAndConsume(">\n", 2);
+					if (!CheckAndConsumeChar('>'))
+					{
+						return false;
+					}
+					SkipWhiteSpace();
+					return !IsInLine(readBufferPosition);
 				}
 
 				volatile bool run;
