@@ -2832,6 +2832,11 @@ function loadProtocol(type, ID)
 	var url = '/?cmd=protocol';
 	url += '&control=' + controlID;
 	url += '&' + type + '=' + ID;
+	var selectMatchKey = document.getElementById('s_matchkey');
+	if (selectMatchKey)
+	{
+		url += '&matchkey=' + encodeURIComponent(selectMatchKey.value);
+	}
 	requestUpdateItem(elementName, url);
 }
 

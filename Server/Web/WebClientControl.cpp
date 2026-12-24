@@ -212,39 +212,95 @@ namespace Server { namespace Web
 			return;
 		}
 
-		const LocoID locoID = Utils::Utils::GetIntegerMapEntry(arguments, "loco", LocoNone);
-		if (locoID != LocoNone)
+		// the currently selected matchkey is sent by the client so it does not get lost when the control is changed
+		const bool hasMatchKey = (arguments.count("matchkey") > 0);
+		const string matchKeyArgument = Utils::Utils::GetStringMapEntry(arguments, "matchkey");
+
+		if (arguments.count("loco") > 0)
 		{
-			const LocoConfig loco = manager.GetLoco(locoID);
-			client.ReplyHtmlWithHeader(html.HtmlTagMatchKeyProtocolLoco(controlID, loco.GetMatchKey(), loco.GetProtocol()));
+			const LocoID locoID = Utils::Utils::GetIntegerMapEntry(arguments, "loco", LocoNone);
+			string matchKey = matchKeyArgument;
+			Protocol protocol = ProtocolNone;
+			if (locoID != LocoNone)
+			{
+				// existing loco
+				const LocoConfig loco = manager.GetLoco(locoID);
+				protocol = loco.GetProtocol();
+				if (!hasMatchKey)
+				{
+					matchKey = loco.GetMatchKey();
+				}
+			}
+			else if (matchKey.size() > 0)
+			{
+				// loco from hardware database
+				const LocoConfig loco = manager.GetLocoOfConfigByMatchKey(controlID, matchKey);
+				if ((loco.GetControlID() == controlID) && (loco.GetMatchKey() == matchKey))
+				{
+					protocol = loco.GetProtocol();
+				}
+			}
+			client.ReplyHtmlWithHeader(html.HtmlTagMatchKeyProtocolLoco(controlID, matchKey, protocol));
 			return;
 		}
 
+		string existingMatchKey;
+		Protocol existingProtocol = ProtocolNone;
+		bool existingObject = false;
+
 		const AccessoryID accessoryID = Utils::Utils::GetIntegerMapEntry(arguments, "accessory", AccessoryNone);
+		const SwitchID switchID = Utils::Utils::GetIntegerMapEntry(arguments, "switch", SwitchNone);
+		const SignalID signalID = Utils::Utils::GetIntegerMapEntry(arguments, "signal", SignalNone);
 		if (accessoryID != AccessoryNone)
 		{
 			const Accessory* accessory = manager.GetAccessory(accessoryID);
-			client.ReplyHtmlWithHeader(html.HtmlTagProtocolAccessory(controlID, accessory ? accessory->GetProtocol() : ProtocolNone));
-			return;
+			if (accessory)
+			{
+				existingObject = true;
+				existingMatchKey = accessory->GetMatchKey();
+				existingProtocol = accessory->GetProtocol();
+			}
 		}
-
-		const SwitchID switchID = Utils::Utils::GetIntegerMapEntry(arguments, "switch", SwitchNone);
-		if (switchID != SwitchNone)
+		else if (switchID != SwitchNone)
 		{
 			const Switch* mySwitch = manager.GetSwitch(switchID);
-			client.ReplyHtmlWithHeader(html.HtmlTagProtocolAccessory(controlID, mySwitch ? mySwitch->GetProtocol() : ProtocolNone));
-			return;
+			if (mySwitch)
+			{
+				existingObject = true;
+				existingMatchKey = mySwitch->GetMatchKey();
+				existingProtocol = mySwitch->GetProtocol();
+			}
 		}
-
-		const SignalID signalID = Utils::Utils::GetIntegerMapEntry(arguments, "signal", SignalNone);
-		if (signalID != SignalNone)
+		else if (signalID != SignalNone)
 		{
 			const Signal* signal = manager.GetSignal(signalID);
-			client.ReplyHtmlWithHeader(html.HtmlTagProtocolAccessory(controlID, signal ? signal->GetProtocol() : ProtocolNone));
-			return;
+			if (signal)
+			{
+				existingObject = true;
+				existingMatchKey = signal->GetMatchKey();
+				existingProtocol = signal->GetProtocol();
+			}
 		}
 
-		client.ReplyHtmlWithHeader(html.HtmlTagProtocolAccessory(controlID, ProtocolNone));
+		string matchKey = matchKeyArgument;
+		Protocol protocol = existingProtocol;
+		if (existingObject)
+		{
+			if (!hasMatchKey)
+			{
+				matchKey = existingMatchKey;
+			}
+		}
+		else if (matchKey.size() > 0)
+		{
+			// accessory, switch or signal from hardware database
+			const AccessoryConfig accessoryConfig = manager.GetAccessoryOfConfigByMatchKey(controlID, matchKey);
+			if ((accessoryConfig.GetControlId() == controlID) && (accessoryConfig.GetMatchKey() == matchKey))
+			{
+				protocol = accessoryConfig.GetProtocol();
+			}
+		}
+		client.ReplyHtmlWithHeader(html.HtmlTagMatchKeyProtocolAccessory(controlID, matchKey, protocol));
 	}
 }} // namespace Server::Web
 

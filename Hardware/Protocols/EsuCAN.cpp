@@ -462,6 +462,7 @@ namespace Hardware
 			SetLocoMapping(locoId, address);
 
 			LocoCacheEntry cacheEntry(locoCache.GetControlId());
+			cacheEntry.SetType(LocoTypeLoco);
 			cacheEntry.SetMatchKey(locoId);
 			cacheEntry.SetProtocol(ProtocolServer);
 			cacheEntry.SetAddress(address);
