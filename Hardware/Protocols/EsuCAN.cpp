@@ -38,7 +38,7 @@ namespace Hardware
 	{
 		const char* const EsuCAN::CommandActivateBoosterUpdates = "request(1,view)\n";
 		const char* const EsuCAN::CommandQueryLocos = "queryObjects(10,addr,name)\n";
-		const char* const EsuCAN::CommandQueryAccessories = "queryObjects(11,addr,name1,name2,name3)\n";
+		const char* const EsuCAN::CommandQueryAccessories = "queryObjects(11,addr,protocol,name1,name2,name3)\n";
 		const char* const EsuCAN::CommandQueryFeedbacks = "queryObjects(26,ports)\n";
 
 		EsuCAN::EsuCAN(const HardwareParams* params, const std::string& controlName)
@@ -134,8 +134,37 @@ namespace Hardware
 			{
 				return;
 			}
-			const string command = "set(" + to_string(accessoryId) + ",state[" + (state ? "0" : "1") + "])\n";
+			const char* switchProtocol = ProtocolToSwitchProtocol(GetAccessoryProtocol(accessoryId));
+			const string command = "set(11,switch[" + string(switchProtocol) + to_string(address)
+				+ (state == DataModel::AccessoryStateOn ? "g" : "r") + "])\n";
 			Send(command.c_str());
+		}
+
+		Protocol EsuCAN::EcosProtocolToProtocol(const string& ecosProtocol)
+		{
+			if ((ecosProtocol.compare(0, 2, "MM") == 0) || (ecosProtocol.compare("MOT") == 0))
+			{
+				return ProtocolMM;
+			}
+			if (ecosProtocol.compare(0, 3, "DCC") == 0)
+			{
+				return ProtocolDCC;
+			}
+			return ProtocolNone;
+		}
+
+		const char* EsuCAN::ProtocolToSwitchProtocol(const Protocol protocol)
+		{
+			switch (protocol)
+			{
+				case ProtocolMM:
+					// ECoS uses "MOT" (Motorola) for MM accessories in switch commands
+					return "MOT";
+
+				case ProtocolDCC:
+				default:
+					return "DCC";
+			}
 		}
 
 		int EsuCAN::GetLocoObjectId(const Protocol protocol, const Address address)
@@ -430,6 +459,7 @@ namespace Hardware
 			string name;
 			string name2;
 			string name3;
+			string ecosProtocol;
 			while (true)
 			{
 				string option;
@@ -456,9 +486,14 @@ namespace Hardware
 				{
 					address = Utils::Integer::StringToInteger(value, AddressNone);
 				}
+				else if (option.compare("protocol") == 0)
+				{
+					ecosProtocol = value;
+				}
 			}
 
 			SetAccessoryMapping(accessoryId, address);
+			SetAccessoryProtocol(accessoryId, EcosProtocolToProtocol(ecosProtocol));
 
 			AccessoryCacheEntry cacheEntry(accessoryCache.GetControlId());
 			cacheEntry.SetMatchKey(accessoryId);
@@ -719,8 +754,16 @@ namespace Hardware
 		void EsuCAN::ParseAccessoryEvent(int accessory)
 		{
 			string option;
-			int value;
-			ParseOptionInt(option, value);
+			string stringValue;
+			ParseOption(option, stringValue);
+
+			if (option.compare("protocol") == 0)
+			{
+				SetAccessoryProtocol(accessory, EcosProtocolToProtocol(stringValue));
+				return;
+			}
+
+			const int value = Utils::Integer::StringToInteger(stringValue, 0);
 
 			if (option.compare("addr") == 0)
 			{

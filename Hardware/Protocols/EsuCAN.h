@@ -264,6 +264,22 @@ namespace Hardware
 
 				int GetAccessoryObjectId(const Protocol protocol, const Address address);
 
+				inline void SetAccessoryProtocol(const int objectId, const Protocol protocol)
+				{
+					std::lock_guard<std::mutex> lock(objectMappingMutex);
+					accessoryObjectIdToProtocol[objectId] = protocol;
+				}
+
+				inline Protocol GetAccessoryProtocol(const int objectId)
+				{
+					std::lock_guard<std::mutex> lock(objectMappingMutex);
+					std::map<int,Protocol>::const_iterator it = accessoryObjectIdToProtocol.find(objectId);
+					return (it == accessoryObjectIdToProtocol.end() ? ProtocolNone : it->second);
+				}
+
+				static Protocol EcosProtocolToProtocol(const std::string& ecosProtocol);
+				static const char* ProtocolToSwitchProtocol(const Protocol protocol);
+
 				inline Address GetAccessoryAddress(const int objectId)
 				{
 					std::lock_guard<std::mutex> lock(objectMappingMutex);
@@ -345,6 +361,7 @@ namespace Hardware
 				std::map<int,Address> locoObjectIdToAddress;
 				std::map<Address,int> accessoryAddressToObjectId;
 				std::map<int,Address> accessoryObjectIdToAddress;
+				std::map<int,Protocol> accessoryObjectIdToProtocol;
 
 				LocoCache locoCache;
 				AccessoryCache accessoryCache;
