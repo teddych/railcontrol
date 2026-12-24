@@ -632,7 +632,7 @@ namespace Hardware
 				return;
 			}
 
-			if (object >= MinFeedbackModuleId)
+			if ((object >= MinFeedbackModuleId) && (object <= MaxFeedbackModuleId))
 			{
 				ParseFeedbackEvent(object);
 				return;
@@ -805,6 +805,10 @@ namespace Hardware
 
 		void EsuCAN::CheckFeedbackDiff(unsigned int module, uint8_t data)
 		{
+			if (module >= MaxFeedbackModules)
+			{
+				return;
+			}
 			uint8_t oldData = feedbackMemory[module];
 			if (oldData == data)
 			{

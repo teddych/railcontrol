@@ -370,6 +370,8 @@ namespace Hardware
 				static const int MinLocoId = 1000;
 				static const int MinAccessoryId = 20000;
 				static const int MinFeedbackModuleId = 100;
+				// every ECoS feedback module has 16 ports and uses 2 bytes of feedbackMemory
+				static const int MaxFeedbackModuleId = MinFeedbackModuleId + (MaxFeedbackModules / 2) - 1;
 				static const int OffsetFeedbackModuleAddress = 99;
 		};
 	} // namespace
