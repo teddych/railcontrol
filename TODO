@@ -15,4 +15,5 @@
 - Rückmelder für Weichenlage
 - Autokonversion der Protokolle bei Zentralenwechsel
 - CS2-Server
+- Create object at RailControl for ECoS
 - Verzögerung bei Feedback an / aus konfigurierbar

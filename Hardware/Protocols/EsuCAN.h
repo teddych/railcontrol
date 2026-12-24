@@ -180,7 +180,9 @@ namespace Hardware
 				void ParseEventLine();
 				void ParseBoosterEvent();
 				void ParseLocoEvent(int loco);
+				void ParseLocoEventOption(const int loco, const std::string& option, const std::string& value);
 				void ParseAccessoryEvent(int accessory);
+				void ParseAccessoryEventOption(const int accessory, const std::string& option, const std::string& stringValue);
 				void ParseFeedbackEvent(int feedback);
 				void CheckFeedbackDiff(unsigned int module, uint8_t data);
 
@@ -190,6 +192,7 @@ namespace Hardware
 				void ParseEndLine();
 				std::string ReadUntilChar(const char c);
 				std::string ReadUntilLineEnd();
+				std::string ReadQuotedString();
 
 				inline void SendActivateBoosterUpdates()
 				{

@@ -260,6 +260,7 @@ class Languages
 			TextFeedbackDoesNotExist,
 			TextFeedbackIsUsedByTrack,
 			TextFeedbackLocoAddress,
+			TextFeedbackModuleNotSupported,
 			TextFeedbackSaved,
 			TextFeedbackStateIsOff,
 			TextFeedbackStateIsOn,

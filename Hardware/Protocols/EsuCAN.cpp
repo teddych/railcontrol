@@ -593,8 +593,7 @@ namespace Hardware
 			if (GetChar() == '"')
 			{
 				CheckAndConsumeChar('"');
-				value = ReadUntilChar('"');
-				CheckAndConsumeChar('"');
+				value = ReadQuotedString();
 			}
 			else
 			{
@@ -680,10 +679,21 @@ namespace Hardware
 
 		void EsuCAN::ParseLocoEvent(int loco)
 		{
-			string option;
-			string value;
-			ParseOption(option, value);
+			while (true)
+			{
+				string option;
+				string value;
+				ParseOption(option, value);
+				if (option.size() == 0)
+				{
+					return;
+				}
+				ParseLocoEventOption(loco, option, value);
+			}
+		}
 
+		void EsuCAN::ParseLocoEventOption(const int loco, const string& option, const string& value)
+		{
 			if (option.compare("addr") == 0)
 			{
 				SetLocoMapping(loco, Utils::Integer::StringToInteger(value, AddressNone));
@@ -771,10 +781,21 @@ namespace Hardware
 
 		void EsuCAN::ParseAccessoryEvent(int accessory)
 		{
-			string option;
-			string stringValue;
-			ParseOption(option, stringValue);
+			while (true)
+			{
+				string option;
+				string value;
+				ParseOption(option, value);
+				if (option.size() == 0)
+				{
+					return;
+				}
+				ParseAccessoryEventOption(accessory, option, value);
+			}
+		}
 
+		void EsuCAN::ParseAccessoryEventOption(const int accessory, const string& option, const string& stringValue)
+		{
 			if (option.compare("protocol") == 0)
 			{
 				SetAccessoryProtocol(accessory, EcosProtocolToProtocol(stringValue));
@@ -886,6 +907,35 @@ namespace Hardware
 		{
 			string out = ReadUntilChar('\n');
 			return out;
+		}
+
+		string EsuCAN::ReadQuotedString()
+		{
+			// the opening quote is already consumed
+			// a doubled quote ("") inside the string stands for a single quote
+			string out;
+			while (true)
+			{
+				const char readChar = GetChar();
+				if (readChar == 0)
+				{
+					// end of line without closing quote
+					return out;
+				}
+				ReadAndConsumeChar();
+				if (readChar != '"')
+				{
+					out.append(1, readChar);
+					continue;
+				}
+				if (GetChar() != '"')
+				{
+					// closing quote
+					return out;
+				}
+				ReadAndConsumeChar();
+				out.append(1, '"');
+			}
 		}
 
 		bool EsuCAN::Compare(const char* reference, const size_t size) const
