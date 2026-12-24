@@ -70,6 +70,7 @@ namespace Hardware
 
 		EsuCAN::~EsuCAN()
 		{
+			ReleaseAllLocoControls();
 			run = false;
 			receiverThread.join();
 			logger->Info(Languages::TextTerminatingSenderSocket);
@@ -80,7 +81,7 @@ namespace Hardware
 			const Speed speed)
 		{
 			const unsigned int locoId = address + OffsetLocoAddress;
-			SendGetHandle(locoId);
+			SendActivateUpdates(locoId);
 			const string command = "set(" + to_string(locoId) + ",speed[" + to_string(speed >> 3) + "])\n";
 			Send(command.c_str());
 		}
@@ -90,7 +91,7 @@ namespace Hardware
 		    const Orientation orientation)
 		{
 			const unsigned int locoId = address + OffsetLocoAddress;
-			SendGetHandle(locoId);
+			RequestLocoControl(locoId);
 			const string command = "set(" + to_string(locoId) + ",dir[" + (orientation == OrientationRight ? "0" : "1") + "])\n";
 			Send(command.c_str());
 		}
@@ -101,7 +102,7 @@ namespace Hardware
 		    const DataModel::LocoFunctionState on)
 		{
 			const unsigned int locoId = address + OffsetLocoAddress;
-			SendGetHandle(locoId);
+			SendActivateUpdates(locoId);
 			const string command = "set(" + to_string(locoId) + ",func[" + to_string(function) + "," + (on == DataModel::LocoFunctionStateOn ? "1" : "0") + "])\n";
 			Send(command.c_str());
 		}
@@ -117,7 +118,7 @@ namespace Hardware
 				return;
 			}
 			const unsigned int accessoryId = address + OffsetAccessoryAddress;
-			SendGetHandle(accessoryId);
+			SendActivateUpdates(accessoryId);
 			const string command = "set(" + to_string(accessoryId) + ",state[" + (state ? "0" : "1") + "])\n";
 			Send(command.c_str());
 		}
@@ -567,6 +568,48 @@ namespace Hardware
 					? DataModel::LocoFunctionStateOn : DataModel::LocoFunctionStateOff;
 				manager->LocoFunctionState(ControlTypeHardware, controlID, ProtocolServer, address, function, on);
 				return;
+			}
+
+			if ((option.compare("msg") == 0) && (value.compare("CONTROL_LOST") == 0))
+			{
+				LocoControlLost(loco);
+				return;
+			}
+		}
+
+		void EsuCAN::RequestLocoControl(const int locoId)
+		{
+			{
+				std::lock_guard<std::mutex> lock(controlledLocosMutex);
+				if (controlledLocos.count(locoId) > 0)
+				{
+					return;
+				}
+				controlledLocos.insert(locoId);
+			}
+			SendRequestControl(locoId);
+		}
+
+		void EsuCAN::LocoControlLost(const int locoId)
+		{
+			std::lock_guard<std::mutex> lock(controlledLocosMutex);
+			controlledLocos.erase(locoId);
+		}
+
+		void EsuCAN::ReleaseAllLocoControls()
+		{
+			std::set<int> locosToRelease;
+			{
+				std::lock_guard<std::mutex> lock(controlledLocosMutex);
+				locosToRelease.swap(controlledLocos);
+			}
+			if (!tcp.IsConnected())
+			{
+				return;
+			}
+			for (const int locoId : locosToRelease)
+			{
+				SendReleaseControl(locoId);
 			}
 		}
 

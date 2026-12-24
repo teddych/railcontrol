@@ -20,6 +20,9 @@ along with RailControl; see the file LICENCE. If not see
 
 #pragma once
 
+#include <mutex>
+#include <set>
+
 #include "DataModel/AccessoryConfig.h"
 #include "DataModel/FeedbackConfig.h"
 #include "DataModel/LocoConfig.h"
@@ -211,11 +214,21 @@ namespace Hardware
 					Send(command.c_str());
 				}
 
-				inline void SendGetHandle(const int id)
+				inline void SendRequestControl(const int id)
 				{
 					std::string command = "request(" + std::to_string(id) + ",control,force)\n";
 					Send(command.c_str());
 				}
+
+				inline void SendReleaseControl(const int id)
+				{
+					std::string command = "release(" + std::to_string(id) + ",control)\n";
+					Send(command.c_str());
+				}
+
+				void RequestLocoControl(const int locoId);
+				void LocoControlLost(const int locoId);
+				void ReleaseAllLocoControls();
 
 				inline char GetChar(const size_t offset = 0) const
 				{
@@ -283,6 +296,9 @@ namespace Hardware
 
 				static const unsigned int MaxFeedbackModules = 128;
 				uint8_t feedbackMemory[MaxFeedbackModules];
+
+				std::mutex controlledLocosMutex;
+				std::set<int> controlledLocos;
 
 				LocoCache locoCache;
 				AccessoryCache accessoryCache;
