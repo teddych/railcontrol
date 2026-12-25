@@ -31,11 +31,39 @@ namespace Server { namespace Web
 	:	HtmlTagLayoutItem(dynamic_cast<const DataModel::LayoutItem*>(signal)),
 		signal(signal)
 	{
-		image += "<polygon points=\"15,0 21,0 21,36 15,36\" fill=\"white\"/>";
+		image += "<polygon class=\"track\" points=\"15,0 21,0 21,36 15,36\" fill=\"white\"/>";
 		image += GetSignalImagePlain(signal);
 		const string idText = to_string(signal->GetID());
 
 		imageDiv.AddClass("signal_item");
+
+		const DataModel::Track* const track = signal->GetTrack();
+		if (track)
+		{
+			const bool occupied = (track->GetMainStateDelayed() == DataModel::Feedback::FeedbackStateOccupied);
+			const bool reserved = track->GetMainLocoBaseDelayed().IsSet();
+			const bool blocked = track->GetMainBlocked();
+			if (reserved && occupied)
+			{
+				imageDiv.AddClass("track_reserved_occupied");
+			}
+			else if (reserved)
+			{
+				imageDiv.AddClass("track_reserved");
+			}
+			else if (occupied)
+			{
+				imageDiv.AddClass("track_occupied");
+			}
+			else if (blocked)
+			{
+				imageDiv.AddClass("track_blocked");
+			}
+			else
+			{
+				imageDiv.AddClass("track_free");
+			}
+		}
 
 		const DataModel::AccessoryState signalState = signal->GetAccessoryState();
 		string stateClassText = GetStateClassText(signalState);

@@ -961,6 +961,7 @@ class Manager
 		void FeedbackSaveAndPublishSettings(const DataModel::Feedback* const feedback);
 		void RouteSaveAndPublishSettings(const DataModel::Route* const route);
 		void SignalSaveAndPublishSettings(const DataModel::Signal* const signal);
+		void SignalPublishSettings(const DataModel::Signal* const signal);
 		void SwitchSaveAndPublishSettings(const DataModel::Switch* const mySwitch);
 		void TextSaveAndPublishSettings(const DataModel::Text* const text);
 		void TrackSaveAndPublishSettings(const DataModel::Track* const track);

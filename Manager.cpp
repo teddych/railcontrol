@@ -2800,12 +2800,34 @@ bool Manager::TrackSave(TrackID trackID,
 		track->SetName(newMain->GetName() + "_ext_" + to_string(trackID));
 	}
 	track->AssignFeedbacks(newFeedbacks);
+
+	// collect old and new signals, their track highlighting has to be updated
+	std::set<SignalID> changedSignals;
+	for (const Relation* const signalRelation : track->GetSignals())
+	{
+		changedSignals.insert(signalRelation->ObjectID2());
+	}
+	for (const Relation* const signalRelation : newSignals)
+	{
+		changedSignals.insert(signalRelation->ObjectID2());
+	}
+
 	track->AssignSignals(newSignals);
 	track->SetSelectRouteApproach(selectRouteApproach);
 	track->SetAllowLocoTurn(allowLocoTurn);
 	track->SetReleaseWhenFree(releaseWhenFree);
 
 	TrackSaveAndPublishSettings(track);
+
+	for (const SignalID signalID : changedSignals)
+	{
+		const Signal* const signal = GetSignal(signalID);
+		if (signal)
+		{
+			// the track assignment is stored with the track, so the signal itself must not be saved
+			SignalPublishSettings(signal);
+		}
+	}
 	return true;
 }
 
@@ -4026,6 +4048,11 @@ void Manager::SignalSaveAndPublishSettings(const Signal* const signal)
 		storage->Save(*signal);
 	}
 
+	SignalPublishSettings(signal);
+}
+
+void Manager::SignalPublishSettings(const Signal* const signal)
+{
 	std::lock_guard<std::mutex> guard(controlMutex);
 	for (auto& control : controls)
 	{

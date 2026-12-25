@@ -385,6 +385,16 @@ namespace Server { namespace Web
 			+ ";loconame=" + locoName
 			+ ";tooltip=" + toolTip);
 
+		// signals assigned to this track are highlighted the same way as the track
+		const string signalStateArguments = ";occupied=" + occupiedText
+			+ ";reserved=" + reservedText
+			+ ";blocked=" + blockedText
+			+ ";orientation=" + orientationText;
+		for (const DataModel::Relation* const signalRelation : track->GetSignals())
+		{
+			AddUpdate("trackstate;signal=" + to_string(signalRelation->ObjectID2()) + signalStateArguments);
+		}
+
 		if (track->GetMain())
 		{
 			AddUpdate(command);
