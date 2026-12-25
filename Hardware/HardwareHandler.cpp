@@ -181,6 +181,20 @@ namespace Hardware
 	{
 		Utils::Utils::SetThreadName("Control Restart");
 
+		// Detach and close the old instance BEFORE creating the new one.
+		// Otherwise serial ports (e.g. /dev/ttyUSB0 for CC-Schnitte) stay open in the old instance
+		// while the new instance opens and reads from the same port simultaneously, preventing
+		// clean USB/Gleisbox reconnects.
+		HardwareInterface* oldInstance = instance;
+		instance = nullptr;
+
+		if (oldInstance != nullptr)
+		{
+			// give calls that are still running on the old instance time to finish
+			Utils::Utils::SleepForMilliseconds(250);
+			delete(oldInstance);
+		}
+
 		// params can not be changed while this thread runs, ReInit() and the destructor join this thread first
 		HardwareInterface* newInstance = CreateInstance(&params);
 		if (newInstance != nullptr)
@@ -188,16 +202,7 @@ namespace Hardware
 			newInstance->Start();
 		}
 
-		HardwareInterface* oldInstance = instance;
 		instance = newInstance;
-
-		if (oldInstance != nullptr)
-		{
-			// give calls that are still running on the old instance time to finish
-			Utils::Utils::SleepForMilliseconds(1000);
-			delete(oldInstance);
-		}
-
 		restartRunning = false;
 	}
 
@@ -617,6 +622,15 @@ namespace Hardware
 			return;
 		}
 		instance->ProgramReadMfx(address);
+	}
+
+	void HardwareHandler::DiscoverLoco(const Protocol protocol)
+	{
+		if (!instance)
+		{
+			return;
+		}
+		instance->DiscoverLoco(protocol);
 	}
 
 	void HardwareHandler::ProgramRead(const ProgramMode mode, const Address address, const CvNumber cv)
