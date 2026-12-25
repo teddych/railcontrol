@@ -220,7 +220,7 @@ namespace Server { namespace Web
 		basicContent.AddChildTag(HtmlTagInputTextWithLabel("name", Languages::TextName, name).AddAttribute("onkeyup", "updateName();"));
 		basicContent.AddChildTag(html.HtmlTagControlLoco(controlID, locoID));
 		basicContent.AddChildTag(HtmlTag("div").AddId("select_protocol").AddChildTag(html.HtmlTagMatchKeyProtocolLoco(controlID, matchKey, protocol)));
-		basicContent.AddChildTag(HtmlTagInputIntegerWithLabel("address", Languages::TextAddress, address, 1, 9999));
+		basicContent.AddChildTag(HtmlTagInputIntegerWithLabel("address", Languages::TextAddress, Languages::TextHintLocoAddressZero, address, 0, 9999));
 		if (manager.IsServerEnabled())
 		{
 			basicContent.AddChildTag(HtmlTagInputIntegerWithLabel("serveraddress", Languages::TextServerAddress, serverAddress, 0, 9999));

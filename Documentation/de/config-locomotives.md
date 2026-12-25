@@ -19,7 +19,7 @@ Dieses Feld wird nur angezeigt, wenn die Zentrale eine eigene Lokomotiv-Datenban
 Unterstützt eine Zentrale mehr als ein Digital-Protokoll, so muss das Protokoll ausgewählt werden, mit der die Lokomotive gesteuert werden soll. Unterstützt die Zentrale nur ein Protokoll, so wird das Auswahlfeld nicht angezeigt.
 
 ### Adresse
-Die Digital-Adresse, mit der die Lokomotive gesteuert werden soll.
+Die Digital-Adresse, mit der die Lokomotive gesteuert werden soll. Lokomotiven mit der Adresse 0 sind rein virtuell und können auf der Anlage nicht angesteuert werden.
 
 ### Z21 Server Adresse
 Dieses Feld wird nur angezeigt, wenn der Z21 Server in railcontrol.conf aktiviert ist (`z21server = true`). Mit dieser Adresse steuern Z21 Clients wie die Z21 App oder die WLANmaus die Lokomotive. Sie kann von der Digital-Adresse abweichen. Wird 0 eingegeben, so wird die Digital-Adresse verwendet.

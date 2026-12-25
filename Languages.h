@@ -298,6 +298,7 @@ class Languages
 			TextHintHsi88,
 			TextHintIntellibox,
 			TextHintIntellibox2,
+			TextHintLocoAddressZero,
 			TextHintLocoNetAdapter63120,
 			TextHintLocoNetAdapter63820,
 			TextHintM6051,

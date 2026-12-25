@@ -19,7 +19,7 @@ This field is only visible if the control has its own database of locomotives (e
 If the control supports more than one digital protocol, the protocol that is used by de locomotive has to be selected.
 
 ### Address
-The digital address that is used by de locomotive has to be entered.
+The digital address that is used by the locomotive has to be entered. Locomotives with address 0 are purely virtual and can not be controlled on the layout.
 
 ### Z21 Server Address
 This field is only visible if the Z21 server is enabled in railcontrol.conf (`z21server = true`). Z21 clients like the Z21 app or the WLANmaus control the locomotive with this address. It can differ from the digital address. If 0 is entered, the digital address is used.

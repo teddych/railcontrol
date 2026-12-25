@@ -19,7 +19,7 @@ Este campo solamente está visible si el control tiene su propia base de datos d
 Si un control soporta más de un protocolo, se tiene que seleccionar el protocolo que controla la locomotora. Si el control solamente soporta un protocolo, el campo de selección no está visible.
 
 ### Dirección
-La dirección que controla la locomotora.
+La dirección que controla la locomotora. Las locomotoras con la dirección 0 son puramente virtuales y no se pueden controlar en la maqueta.
 
 ### Dirección de servidor Z21
 Este campo solamente está visible si el servidor Z21 está activado en railcontrol.conf (`z21server = true`). Con esta dirección los clientes Z21, como la app Z21 o la WLANmaus, controlan la locomotora. Puede ser distinta de la dirección digital. Si se introduce 0, se usa la dirección digital.

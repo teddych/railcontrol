@@ -288,8 +288,9 @@ namespace Hardware
 		__attribute__((unused)) const std::string& name,
 		const Speed speed)
 	{
-		if (controlType == ControlTypeHardware || !instance || controlID != GetControlID())
+		if ((controlType == ControlTypeHardware) || !instance || (controlID != GetControlID()) || (address == AddressNone))
 		{
+			// locos with address 0 are virtual and only exist in RailControl
 			return;
 		}
 		instance->LocoSpeed(protocol, address, speed);
@@ -305,8 +306,9 @@ namespace Hardware
 		__attribute__((unused)) const std::string& name,
 		const Orientation orientation)
 	{
-		if (controlType == ControlTypeHardware || !instance || controlID != GetControlID())
+		if ((controlType == ControlTypeHardware) || !instance || (controlID != GetControlID()) || (address == AddressNone))
 		{
+			// locos with address 0 are virtual and only exist in RailControl
 			return;
 		}
 		instance->LocoOrientation(protocol, address, orientation);
@@ -323,8 +325,9 @@ namespace Hardware
 		const DataModel::LocoFunctionNr function,
 		const DataModel::LocoFunctionState state)
 	{
-		if (controlType == ControlTypeHardware || !instance || controlID != GetControlID())
+		if ((controlType == ControlTypeHardware) || !instance || (controlID != GetControlID()) || (address == AddressNone))
 		{
+			// locos with address 0 are virtual and only exist in RailControl
 			return;
 		}
 		instance->LocoFunctionState(protocol, address, function, state);
@@ -341,8 +344,9 @@ namespace Hardware
 		const Orientation orientation,
 		const std::vector<DataModel::LocoFunctionEntry>& functions)
 	{
-		if (!instance || controlID != GetControlID())
+		if (!instance || (controlID != GetControlID()) || (address == AddressNone))
 		{
+			// locos with address 0 are virtual and only exist in RailControl
 			return;
 		}
 		instance->LocoSpeedOrientationFunctionStates(protocol, address, speed, orientation, functions);
