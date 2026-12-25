@@ -24,6 +24,14 @@ luz en casa: Una casa con una lámpara.
 
 farola: Una farola.
 
+rombo: Un cuadrado apoyado sobre un vértice.
+
+rombo recto: Un cuadrado apoyado sobre un vértice sobre una vía recta.
+
+rombo curvo: Un cuadrado apoyado sobre un vértice sobre una vía curvada.
+
+triángulo recto: Un triángulo equilátero sobre una vía recta.
+
 ### Conexión
 on-on: Cada decodificador tiene un puerto rojo y otro verde. Al hacer clic en el accesorio, se activa uno u otro de los puertos y se desactiva de nuevo después de la duración de conmutación.
 

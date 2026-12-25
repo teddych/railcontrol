@@ -24,6 +24,14 @@ Licht in Haus: Ein Haus mit einer Lampe.
 
 Strassenlaterne: Eine Strassenlaterne.
 
+Raute: Ein auf der Spitze stehendes Quadrat.
+
+Raute gerade: Ein auf der Spitze stehendes Quadrat auf einem geraden Gleis.
+
+Raute gebogen: Ein auf der Spitze stehendes Quadrat auf einem gebogenen Gleis.
+
+Dreieck gerade: Ein gleichseitiges Dreieck auf einem geraden Gleis.
+
 ### Anschluss
 ein-ein: Jeder Decoder hat einen roten und einen grünen Anschluss. Beim Anklicken des Zubehörartikels wird der eine oder der andere Anschluss aktiviert und nach der Schaltzeit wieder deaktiviert.
 

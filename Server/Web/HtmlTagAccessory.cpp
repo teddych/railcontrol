@@ -36,10 +36,13 @@ namespace Server { namespace Web
 		{
 			case DataModel::AccessoryTypeStraight:
 			case DataModel::AccessoryTypeDecoupler:
+			case DataModel::AccessoryTypeDiamondStraight:
+			case DataModel::AccessoryTypeTriangleStraight:
 				image = "<polygon class=\"track\" points=\"15,0 21,0 21,36 15,36\"/>";
 				break;
 
 			case DataModel::AccessoryTypeTurn:
+			case DataModel::AccessoryTypeDiamondTurn:
 				image = "<polygon class=\"track\" points=\"0,21 0,15 21,36 15,36\"/>";
 				break;
 
@@ -54,6 +57,16 @@ namespace Server { namespace Web
 			case DataModel::AccessoryTypeStraight:
 			case DataModel::AccessoryTypeTurn:
 				image += "<polygon class=\"accessory\" points=\"10,10 26,10 26,26 10,26\" />";
+				break;
+
+			case DataModel::AccessoryTypeDiamond:
+			case DataModel::AccessoryTypeDiamondStraight:
+			case DataModel::AccessoryTypeDiamondTurn:
+				image += "<polygon class=\"accessory accessory_diamond\" points=\"18,6 30,18 18,30 6,18\" />";
+				break;
+
+			case DataModel::AccessoryTypeTriangleStraight:
+				image += "<polygon class=\"accessory accessory_triangle\" points=\"18,8 30,29 6,29\" />";
 				break;
 
 			case DataModel::AccessoryTypeDecoupler:

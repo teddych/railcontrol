@@ -39,14 +39,20 @@ namespace DataModel
 		AccessoryTypeConnectionMask  = 0xC0,
 
 		// 6 LSB are display type (default, straight, turn, ...)
-		AccessoryTypeDefault         = 0x00,
-		AccessoryTypeStraight        = 0x01,
-		AccessoryTypeTurn            = 0x02,
-		AccessoryTypeDecoupler       = 0x03,
-		AccessoryTypeLight           = 0x04,
-		AccessoryTypeLightInhouse    = 0x05,
-		AccessoryTypeLightStreet     = 0x06,
-		AccessoryTypeMask            = 0x3F,
+		AccessoryTypeDefault          = 0x00,
+		AccessoryTypeStraight         = 0x01,
+		AccessoryTypeTurn             = 0x02,
+		AccessoryTypeDecoupler        = 0x03,
+		AccessoryTypeLight            = 0x04,
+		AccessoryTypeLightInhouse     = 0x05,
+		AccessoryTypeLightStreet      = 0x06,
+		AccessoryTypeDiamond          = 0x07,
+		AccessoryTypeDiamondStraight  = 0x08,
+		AccessoryTypeDiamondTurn      = 0x09,
+		AccessoryTypeTriangle         = 0x0A, // not implemented yet
+		AccessoryTypeTriangleStraight = 0x0B,
+		AccessoryTypeTriangleTurn     = 0x0C, // not implemented yet
+		AccessoryTypeMask             = 0x3F,
 
 		SignalTypeSimpleLeft  =  0,
 		SignalTypeSimpleRight =  1,

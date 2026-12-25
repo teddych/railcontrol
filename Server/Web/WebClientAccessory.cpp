@@ -149,6 +149,10 @@ namespace Server { namespace Web
 		typeOptions[DataModel::AccessoryTypeLight] = Languages::TextAccessoryTypeLight;
 		typeOptions[DataModel::AccessoryTypeLightInhouse] = Languages::TextAccessoryTypeLightInhouse;
 		typeOptions[DataModel::AccessoryTypeLightStreet] = Languages::TextAccessoryTypeLightStreet;
+		typeOptions[DataModel::AccessoryTypeDiamond] = Languages::TextAccessoryTypeDiamond;
+		typeOptions[DataModel::AccessoryTypeDiamondStraight] = Languages::TextAccessoryTypeDiamondStraight;
+		typeOptions[DataModel::AccessoryTypeDiamondTurn] = Languages::TextAccessoryTypeDiamondTurn;
+		typeOptions[DataModel::AccessoryTypeTriangleStraight] = Languages::TextAccessoryTypeTriangleStraight;
 
 		std::map<DataModel::AccessoryType, Languages::TextSelector> connectionOptions;
 		connectionOptions[DataModel::AccessoryTypeOnOn] = Languages::TextAccessoryTypeOnOn;

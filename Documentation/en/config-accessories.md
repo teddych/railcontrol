@@ -24,6 +24,14 @@ light in house: A house with a lamp.
 
 street light: A street light.
 
+diamond: A square standing on its tip.
+
+diamond straight: A square standing on its tip on a straight track.
+
+diamond turn: A square standing on its tip on a turned track.
+
+triangle straight: An equilateral triangle on a straight track.
+
 ### Connection
 on-on: Each decoder has a red and a green port. While clicking on the accessory, one or the other of the ports is activated and deactivated again after the duration.
 

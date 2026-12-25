@@ -336,6 +336,16 @@ body.layout_selecting {
 	fill: lightgreen;
 }
 
+.accessory_off .accessory_diamond,
+.accessory_off .accessory_triangle {
+	fill: blue;
+}
+
+.accessory_on .accessory_diamond,
+.accessory_on .accessory_triangle {
+	fill: yellow;
+}
+
 .switch_turnout .turnout,
 .switch_straight .straight,
 .switch_third .third {
