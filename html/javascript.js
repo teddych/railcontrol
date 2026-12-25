@@ -1131,6 +1131,24 @@ function updateName()
 	return true;
 }
 
+function update_address()
+{
+	// duration and inverted are not relevant for virtual accessories, switches and signals (address 0)
+	let addressField = document.getElementById('address');
+	if (!addressField)
+	{
+		return false;
+	}
+	let durationInverted = document.getElementById('duration_inverted');
+	if (!durationInverted)
+	{
+		return false;
+	}
+	let isVirtual = ((addressField.value !== '') && (Number(addressField.value) == 0));
+	durationInverted.style.display = (isVirtual ? 'none' : '');
+	return false;
+}
+
 function update_pin()
 {
 	let pinField = document.getElementById('pin');

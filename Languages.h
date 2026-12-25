@@ -288,6 +288,7 @@ class Languages
 			TextHeartBeatThreadStarted,
 			TextHeightIs0,
 			TextHint,
+			TextHintAccessoryAddressZero,
 			TextHintCcSchnitte,
 			TextHintCs2Tcp,
 			TextHintCs2Udp,

@@ -164,8 +164,7 @@ namespace Server { namespace Web
 		mainContent.AddChildTag(html.HtmlTagControlAccessory(controlId, "accessory", accessoryID));
 		mainContent.AddChildTag(HtmlTag("div").AddId("select_protocol").AddChildTag(html.HtmlTagMatchKeyProtocolAccessory(controlId, matchKey, protocol)));
 		mainContent.AddChildTag(HtmlTag("div").AddId("select_address").AddChildTag(WebClientStatic::HtmlTagAccessoryAddress(connectionType, address, port)));
-		mainContent.AddChildTag(WebClientStatic::HtmlTagDuration(duration));
-		mainContent.AddChildTag(HtmlTagInputCheckboxWithLabel("inverted", Languages::TextInverted, "true", inverted));
+		mainContent.AddChildTag(WebClientStatic::HtmlTagDurationInverted(address, duration, inverted));
 		if (manager.IsServerEnabled())
 		{
 			mainContent.AddChildTag(HtmlTagInputIntegerWithLabel("serveraddress", Languages::TextServerAddress, serverAddress, 0, 2044));

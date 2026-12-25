@@ -2,7 +2,7 @@
 En la pantalla principal se puede ir a la configuración de los desvíos con el icono ![](../menu_switch.png).
 
 ## Datos básicos
-![](switches_basics_es.png)
+![](switchedit_main_es.png)
 
 ### Nombre
 Cada desvío necesita un nombre inequívoco. Si el nombre no está indicado, RailControl crea un nombre. Si el nombre ya existe, RailControl añade un número al nombre para hacerlo inequívoco.
@@ -32,7 +32,7 @@ Este campo solamente está visible si el control tiene su propia base de datos d
 Si un control soporta más de un protocolo, se tiene que seleccionar el protocolo que controla el desvío. Si el control solamente soporta un protocolo, el campo de selección no está visible.
 
 ### Dirección
-La dirección que controla el desvío.
+La dirección que controla el desvío. Los desvíos con la dirección 0 son puramente virtuales y no se pueden controlar en la maqueta.
 
 ### Duración de conmutación (ms)
 Después del procedimiento de conmutación se tienen que apagar los accesorios. Para accesorios nuevos suelen bastar 100ms. A veces accesorios más viejos o lentos necesitan 250ms. Algunos controles apagan los accesorios automáticamente con un valor que se puede configurar directamente en el control. En este caso se puede configurar 0ms aquí.
@@ -44,7 +44,7 @@ Cuando las conexiones del accesorio están conectadas al revés, RailControl pue
 Este campo solamente está visible si el servidor Z21 está activado en railcontrol.conf (`z21server = true`). Con esta dirección los clientes Z21, como la app Z21 o la WLANmaus, conmutan el desvío. Puede ser distinta de la dirección digital. Si se introduce 0, se usa la dirección digital.
 
 ## Posición
-![](switches_position_es.png)
+![](switchedit_position_es.png)
 
 ### Posición X
 La posición del elemento en cuadros desde la izquierda en el diagrama de vías. Se empieza a contar con cero. Si un elemento es más grande que un cuadrado, el cuadrado superior izquierdo es importante para contar.

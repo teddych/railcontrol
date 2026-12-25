@@ -82,6 +82,11 @@ namespace Server { namespace Web
 			static HtmlTag HtmlTagDuration(const DataModel::AccessoryPulseDuration duration,
 				const Languages::TextSelector label);
 
+			// duration and inverted are not relevant for virtual elements (address 0) and therefore hidden
+			static HtmlTag HtmlTagDurationInverted(const Address address,
+				const DataModel::AccessoryPulseDuration duration,
+				const bool inverted);
+
 			static HtmlTag HtmlTagRotation(const DataModel::LayoutItem::LayoutRotation rotation);
 
 			static HtmlTag HtmlTagNrOfTracksToReserve(const DataModel::Loco::NrOfTracksToReserve nrOfTracksToReserve);

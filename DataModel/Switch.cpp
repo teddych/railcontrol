@@ -68,6 +68,11 @@ namespace DataModel
 
 	bool Switch::UsesAddress(Address address) const
 	{
+		if (GetAddress() == AddressNone)
+		{
+			// switches with address 0 are virtual and do not use any address of a control
+			return false;
+		}
 		switch(GetAccessoryType())
 		{
 			case SwitchTypeThreeWay:

@@ -198,7 +198,7 @@ namespace Server { namespace Web
 		const AddressPort port)
 	{
 		HtmlTag content;
-		content.AddChildTag(HtmlTagInputIntegerWithLabel("address", Languages::TextAddress, address, 1, 2044));
+		content.AddChildTag(HtmlTagInputIntegerWithLabel("address", Languages::TextAddress, Languages::TextHintAccessoryAddressZero, address, 0, 2044));
 		switch (type & DataModel::AccessoryTypeConnectionMask)
 		{
 			case DataModel::AccessoryTypeOnPush:
@@ -233,6 +233,21 @@ namespace Server { namespace Web
 		durationOptions["4000"] = "4000";
 		durationOptions["5000"] = "5000";
 		return HtmlTagSelectWithLabel("duration", label, durationOptions, Utils::Utils::ToStringWithLeadingZeros(duration, 4));
+	}
+
+	HtmlTag WebClientStatic::HtmlTagDurationInverted(const Address address,
+		const DataModel::AccessoryPulseDuration duration,
+		const bool inverted)
+	{
+		HtmlTag content("div");
+		content.AddId("duration_inverted");
+		if (address == AddressNone)
+		{
+			content.AddAttribute("style", "display:none;");
+		}
+		content.AddChildTag(HtmlTagDuration(duration));
+		content.AddChildTag(HtmlTagInputCheckboxWithLabel("inverted", Languages::TextInverted, "true", inverted));
+		return content;
 	}
 
 	HtmlTag WebClientStatic::HtmlTagSlaveEntry(const string& prefix,

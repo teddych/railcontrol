@@ -2,7 +2,7 @@
 Im Hauptbildschirm kann man über das Icon ![](../menu_switch.png) zur Konfiguration der Weichen gelangen.
 
 ## Basisdaten
-![](switches_basics_de.png)
+![](switchedit_main_de.png)
 
 ### Name
 Jede Weiche benötigt einen eindeutigen Namen. Wird kein eindeutiger Name vergeben, so wird ein eindeutiger Name gewählt oder der Name wird mit einer Nummer ergänzt um ihn eindeutig zu machen.
@@ -32,7 +32,7 @@ Dieses Feld wird nur angezeigt, wenn die Zentrale eine eigene Zubehör-Datenbank
 Unterstützt eine Zentrale mehr als ein Digital-Protokoll, so muss das Protokoll ausgewählt werden, mit der die Weiche geschaltet werden soll. Unterstützt die Zentrale nur ein Protokoll, so wird das Auswahlfeld nicht angezeigt.
 
 ### Adresse
-Die Digital-Adresse, mit der die  Weiche geschaltet werden soll.
+Die Digital-Adresse, mit der die  Weiche geschaltet werden soll. Weichen mit der Adresse 0 sind rein virtuell und können auf der Anlage nicht angesteuert werden.
 
 ### Schaltzeit (ms)
 Alle Magnetartikel müssen nach dem eigentlichen Schaltvorgang wieder ausgeschaltet werden. Bei neueren Magnetartikeln reichen dazu 100ms, ältere und trägere Magnetartikel erfordern manchmal 250ms. Manche Zentralen schalten selbständig mit einem dort konfigurierten Wert wieder aus, dann kann hier 0ms angegeben werden. Je nach verwendetem Weichenantriebstyp bzw. Weichendecoder kann auf den Ausschaltvorgang verzichtet werden. Dies betrifft insbesondere viele Servo- und Motorweichenantriebe und den entsprechenden Decodern.
@@ -44,7 +44,7 @@ Wenn die Weichenanschlüsse am Decoder vertauscht angeschlossen sind können die
 Dieses Feld wird nur angezeigt, wenn der Z21 Server in railcontrol.conf aktiviert ist (`z21server = true`). Mit dieser Adresse schalten Z21 Clients wie die Z21 App oder die WLANmaus die Weiche. Sie kann von der Digital-Adresse abweichen. Wird 0 eingegeben, so wird die Digital-Adresse verwendet.
 
 ## Position
-![](switches_position_de.png)
+![](switchedit_position_de.png)
 
 ### Position X
 Die Position des Elements in Quadraten ab dem linken Rand des Gleisbildes. Es wird bei null angefangen zu zählen. Ist ein Element grösser als ein Quadrat ist das Quadrat oben links relevant für die Zählung.

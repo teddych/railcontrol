@@ -425,6 +425,11 @@ namespace Hardware
 		}
 		const Protocol protocol = accessory->GetProtocol();
 		const Address address = accessory->GetAddress();
+		if (address == AddressNone)
+		{
+			// address 0 is allowed in settings but can not be handled by the controls
+			return;
+		}
 		const DataModel::AccessoryState state = accessory->GetInvertedAccessoryState();
 		const DataModel::AccessoryPulseDuration duration = accessory->GetAccessoryPulseDuration();
 		switch (accessory->GetAccessoryType() & DataModel::AccessoryTypeConnectionMask)
@@ -501,6 +506,11 @@ namespace Hardware
 
 		const Protocol protocol =  mySwitch->GetProtocol();
 		const Address address =  mySwitch->GetAddress();
+		if (address == AddressNone)
+		{
+			// address 0 is allowed in settings but can not be handled by the controls
+			return;
+		}
 		const DataModel::AccessoryPulseDuration duration = mySwitch->GetAccessoryPulseDuration();
 		if (mySwitch->GetAccessoryType() != DataModel::SwitchTypeThreeWay)
 		{
@@ -562,13 +572,19 @@ namespace Hardware
 		{
 			return;
 		}
-		const Address address = signal->GetMappedAddress();
-		if (address == 0)
+		const Address address = signal->GetAddress();
+		if (address == AddressNone)
+		{
+			// base address 0 is allowed in settings but can not be handled by the controls
+			return;
+		}
+		const Address mappedAddress = signal->GetMappedAddress();
+		if (mappedAddress == AddressNone)
 		{
 			return;
 		}
 		const DataModel::AccessoryState state = signal->GetMappedAccessoryState();
-		AccessoryBaseState(signal->GetProtocol(), address, state, signal->GetAccessoryPulseDuration());
+		AccessoryBaseState(signal->GetProtocol(), mappedAddress, state, signal->GetAccessoryPulseDuration());
 	}
 
 	bool HardwareHandler::ProgramCheckValues(const ProgramMode mode, const CvNumber cv, const CvValue value)

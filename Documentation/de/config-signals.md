@@ -2,7 +2,7 @@
 Im Hauptbildschirm kann man über das Icon ![](../menu_signal.png) zur Konfiguration der Signale gelangen.
 
 ## Basisdaten
-![](signals_basics_de.png)
+![](signaledit_main_de.png)
 
 ### Name
 Jedes Signal benötigt einen eindeutigen Namen. Wird kein eindeutiger Name vergeben, so wird ein eindeutiger Name gewählt oder der Name wird mit einer Nummer ergänzt um ihn eindeutig zu machen.
@@ -48,7 +48,7 @@ Dieses Feld wird nur angezeigt, wenn die Zentrale eine eigene Zubehör-Datenbank
 Unterstützt eine Zentrale mehr als ein Digital-Protokoll, so muss das Protokoll ausgewählt werden, mit der das Signal geschaltet werden soll. Unterstützt die Zentrale nur ein Protokoll, so wird das Auswahlfeld nicht angezeigt.
 
 ### Basisadresse
-Die Digital-Basisadresse, mit der das Signal geschaltet werden soll. Unter "Adressen" können die Adressen der einzelnen Fahrbegriffe genau angegeben werden. Die Basisadresse ist jedoch die tiefste Adresse, die dort angegeben werden kann.
+Die Digital-Basisadresse, mit der das Signal geschaltet werden soll. Unter "Adressen" können die Adressen der einzelnen Fahrbegriffe genau angegeben werden. Die Basisadresse ist jedoch die tiefste Adresse, die dort angegeben werden kann. Signale mit der Basisadresse 0 sind rein virtuell und können auf der Anlage nicht angesteuert werden.
 
 ### Schaltzeit (ms)
 Alle Magnetartikel müssen nach dem eigentlichen Schaltvorgang wieder ausgeschaltet werden. Bei neueren Magnetartikeln reichen dazu 100ms, ältere und trägere Magnetartikel erfordern manchmal 250ms. Manche Zentralen schalten selbständig mit einem dort konfigurierten Wert wieder aus, dann kann hier 0ms angegeben werden. Je nach verwendetem Weichenantriebstyp bzw. Weichendecoder kann auf den Ausschaltvorgang verzichtet werden. Dies betrifft insbesondere viele Servo- und Motorweichenantriebe und den entsprechenden Decodern.
@@ -60,12 +60,12 @@ Wenn die Signalanschlüsse am Decoder vertauscht angeschlossen sind können die 
 Dieses Feld wird nur angezeigt, wenn der Z21 Server in railcontrol.conf aktiviert ist (`z21server = true`). Mit dieser Adresse schalten Z21 Clients wie die Z21 App oder die WLANmaus das Signal. Sie kann von der Basisadresse abweichen. Wird 0 eingegeben, so wird die Basisadresse verwendet.
 
 ## Adressen
-![](signals_addresses_de.png)
+![](signaledit_addresses_de.png)
 
 Je nach ausgewähltem Signaltype unter "Basisdaten" werden hier die möglichen Fahrbegriffe des Signals angezeigt. Für jeden möglichen Fahrbegriff kann eine Adresse ausgewählt werden, basierend auf der Basisadresse unter . Als Standard werden die Adressen aufsteigend vergeben.
 
 ## Position
-![](signals_position_de.png)
+![](signaledit_position_de.png)
 
 ### Position X
 Die Position des Element in Quadraten ab dem linken Rand des Gleisbildes. Es wird bei null angefangen zu zählen. Ist ein Element grösser als ein Quadrat ist das Quadrat oben links relevant für die Zählung.

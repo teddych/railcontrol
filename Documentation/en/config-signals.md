@@ -2,7 +2,7 @@
 On the main screen one can open the configuration of the signals with the icon ![](../menu_signal.png).
 
 ## Basic data
-![](signals_basics_en.png)
+![](signaledit_main_en.png)
 
 ### Name
 Every signal requires a unique name. If there is no name RailControl chooses a name for you and if the name is not unique it will be prefixed with a number to make it unique.
@@ -48,7 +48,7 @@ This field is only visible if the control has its own database of accessories (e
 If the control supports more than one digital protocol, the protocol that is used by de signal has to be selected. If the control only supports one protocol the field is not visible.
 
 ### Baseaddress
-The digital address that is used by the signal has to be entered. Under "Addresses" the address can be chosen for each aspect. The baseaddress entered here is the lowest possible address that can be chosen.
+The digital address that is used by the signal has to be entered. Under "Addresses" the address can be chosen for each aspect. The baseaddress entered here is the lowest possible address that can be chosen. Signals with baseaddress 0 are purely virtual and can not be controlled on the layout.
 
 ### Switching duration (ms)
 The accessories have to be turned on and after the effective switching turned off again. New accessories can switch within 100ms. Older and inert accessories require 250ms to switch. Some controls handle the switching time itself, so 0ms can be chosen. Dependent on the signal type turning off is not needed, especially servo and motordrivers and corresponding decoders do not need it.
@@ -60,12 +60,12 @@ If a signal is connected inverted to the decoder, RailControl can invert this vi
 This field is only visible if the Z21 server is enabled in railcontrol.conf (`z21server = true`). Z21 clients like the Z21 app or the WLANmaus switch the signal with this address. It can differ from the baseaddress. If 0 is entered, the baseaddress is used.
 
 ## Addresses
-![](signals_addresses_en.png)
+![](signaledit_addresses_en.png)
 
 Dependent of the signal type chosen in "Basic data" the possible aspects of the signals will be shown here. For each aspect an address can be chosen, based on the baseaddress in "Basic data". The default is to use ascending addresses starting with the baseaddress.
 
 ## Position
-![](signals_position_en.png)
+![](signaledit_position_en.png)
 
 ### Position X
 The position of the element in squares from the left of the track diagram. Counting starts at zero. If an element is bigger then one square the square at the top left is relevant for the counting.

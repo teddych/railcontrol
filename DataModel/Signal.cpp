@@ -164,6 +164,11 @@ namespace DataModel
 	bool Signal::UsesAddress(Address address) const
 	{
 		const Address baseAddress = GetAddress();
+		if (baseAddress == AddressNone)
+		{
+			// signals with base address 0 are virtual and do not use any address of a control
+			return false;
+		}
 		for (auto offset : stateAddressMap)
 		{
 			const Address addressOffset = offset.second >> 1;

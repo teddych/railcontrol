@@ -468,6 +468,8 @@ set(DOC_DE
 )
 
 set(DOCDATA_DE
+	${PROJECT_SOURCE_DIR}/Documentation/de/accessoryedit_main_de.png
+	${PROJECT_SOURCE_DIR}/Documentation/de/accessoryedit_position_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/config_layers_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/counter_basics_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/counter_position_de.png
@@ -497,11 +499,11 @@ set(DOCDATA_DE
 	${PROJECT_SOURCE_DIR}/Documentation/de/settings_database_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/settings_feedback_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/settings_startup_de.png
-	${PROJECT_SOURCE_DIR}/Documentation/de/signals_addresses_de.png
-	${PROJECT_SOURCE_DIR}/Documentation/de/signals_basics_de.png
-	${PROJECT_SOURCE_DIR}/Documentation/de/signals_position_de.png
-	${PROJECT_SOURCE_DIR}/Documentation/de/switches_basics_de.png
-	${PROJECT_SOURCE_DIR}/Documentation/de/switches_position_de.png
+	${PROJECT_SOURCE_DIR}/Documentation/de/signaledit_addresses_de.png
+	${PROJECT_SOURCE_DIR}/Documentation/de/signaledit_main_de.png
+	${PROJECT_SOURCE_DIR}/Documentation/de/signaledit_position_de.png
+	${PROJECT_SOURCE_DIR}/Documentation/de/switchedit_main_de.png
+	${PROJECT_SOURCE_DIR}/Documentation/de/switchedit_position_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/texts_basics_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/texts_position_de.png
 	${PROJECT_SOURCE_DIR}/Documentation/de/tracks_automode_de.png
@@ -553,6 +555,8 @@ set(DOC_EN
 	Documentation/en/legal_notice.md
 )
 set(DOCDATA_EN
+	${PROJECT_SOURCE_DIR}/Documentation/en/accessoryedit_main_en.png
+	${PROJECT_SOURCE_DIR}/Documentation/en/accessoryedit_position_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/config_layers_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/counter_basics_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/counter_position_en.png
@@ -580,11 +584,11 @@ set(DOCDATA_EN
 	${PROJECT_SOURCE_DIR}/Documentation/en/settings_database_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/settings_feedback_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/settings_startup_en.png
-	${PROJECT_SOURCE_DIR}/Documentation/en/signals_addresses_en.png
-	${PROJECT_SOURCE_DIR}/Documentation/en/signals_basics_en.png
-	${PROJECT_SOURCE_DIR}/Documentation/en/signals_position_en.png
-	${PROJECT_SOURCE_DIR}/Documentation/en/switches_basics_en.png
-	${PROJECT_SOURCE_DIR}/Documentation/en/switches_position_en.png
+	${PROJECT_SOURCE_DIR}/Documentation/en/signaledit_addresses_en.png
+	${PROJECT_SOURCE_DIR}/Documentation/en/signaledit_main_en.png
+	${PROJECT_SOURCE_DIR}/Documentation/en/signaledit_position_en.png
+	${PROJECT_SOURCE_DIR}/Documentation/en/switchedit_main_en.png
+	${PROJECT_SOURCE_DIR}/Documentation/en/switchedit_position_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/texts_basics_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/texts_position_en.png
 	${PROJECT_SOURCE_DIR}/Documentation/en/tracks_automode_en.png
@@ -636,6 +640,8 @@ set(DOC_ES
 	Documentation/es/legal_notice.md
 )
 set(DOCDATA_ES
+	${PROJECT_SOURCE_DIR}/Documentation/es/accessoryedit_main_es.png
+	${PROJECT_SOURCE_DIR}/Documentation/es/accessoryedit_position_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/config_layers_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/counter_basics_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/counter_position_es.png
@@ -663,11 +669,11 @@ set(DOCDATA_ES
 	${PROJECT_SOURCE_DIR}/Documentation/es/settings_database_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/settings_feedback_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/settings_startup_es.png
-	${PROJECT_SOURCE_DIR}/Documentation/es/signals_addresses_es.png
-	${PROJECT_SOURCE_DIR}/Documentation/es/signals_basics_es.png
-	${PROJECT_SOURCE_DIR}/Documentation/es/signals_position_es.png
-	${PROJECT_SOURCE_DIR}/Documentation/es/switches_basics_es.png
-	${PROJECT_SOURCE_DIR}/Documentation/es/switches_position_es.png
+	${PROJECT_SOURCE_DIR}/Documentation/es/signaledit_addresses_es.png
+	${PROJECT_SOURCE_DIR}/Documentation/es/signaledit_main_es.png
+	${PROJECT_SOURCE_DIR}/Documentation/es/signaledit_position_es.png
+	${PROJECT_SOURCE_DIR}/Documentation/es/switchedit_main_es.png
+	${PROJECT_SOURCE_DIR}/Documentation/es/switchedit_position_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/texts_basics_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/texts_position_es.png
 	${PROJECT_SOURCE_DIR}/Documentation/es/tracks_automode_es.png

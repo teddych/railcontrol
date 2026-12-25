@@ -1865,6 +1865,12 @@ void Manager::AccessoryBaseState(const ControlType controlType,
 	const Address address,
 	const DataModel::AccessoryState state)
 {
+	if (address == AddressNone)
+	{
+		// address 0 is not allowed for controls, accessories with address 0 are virtual
+		return;
+	}
+
 	Accessory* accessory = GetAccessory(controlID, protocol, address, static_cast<AddressPort>(state));
 	if (accessory)
 	{
@@ -5806,8 +5812,9 @@ bool Manager::CheckAddressAccessory(const Protocol protocol, const Address addre
 
 bool Manager::CheckControlProtocolAddress(const AddressType type, const ControlID controlID, const Protocol protocol, const Address address, string& result)
 {
-	if (address == AddressNone)
+	if ((address == AddressNone) && (type != AddressTypeAccessory))
 	{
+		// accessories with address 0 are virtual and only exist in RailControl
 		result.assign(Logger::Logger::Format(Languages::GetText(Languages::TextAddressMustBeHigherThen0)));
 		return false;
 	}

@@ -1,8 +1,8 @@
 image;type;documentation;command;tab;url;notes
 accessoryaskdelete;popup;excluded;accessoryaskdelete;;/?cmd=accessoryaskdelete&accessory={accessory};
-accessoryedit_main;popup;missing;accessoryedit;main;/?cmd=accessoryedit&accessory={accessory};
-accessoryedit_position;popup;missing;accessoryedit;position;/?cmd=accessoryedit&accessory={accessory};
-accessorylist;popup;missing;accessorylist;;/?cmd=accessorylist;
+accessoryedit_main;popup;yes;accessoryedit;main;/?cmd=accessoryedit&accessory={accessory};
+accessoryedit_position;popup;yes;accessoryedit;position;/?cmd=accessoryedit&accessory={accessory};
+accessorylist;popup;excluded;accessorylist;;/?cmd=accessorylist;
 askshutdown;popup;excluded;askshutdown;;/?cmd=askshutdown;
 ccschnitte_config;popup;missing;controledit;;/?cmd=controledit&control={ccschnitte};controledit of the sample control CC-Schnitte created by the tool
 clusteraskdelete;popup;excluded;clusteraskdelete;;/?cmd=clusteraskdelete&cluster={cluster};
@@ -93,14 +93,14 @@ settings_database;popup;yes;settingsedit;database;/?cmd=settingsedit;
 settings_feedback;popup;yes;settingsedit;feedback;/?cmd=settingsedit;
 settings_startup;popup;yes;settingsedit;startup;/?cmd=settingsedit;
 signalaskdelete;popup;excluded;signalaskdelete;;/?cmd=signalaskdelete&signal={signal};
-signallist;popup;missing;signallist;;/?cmd=signallist;
-signals_addresses;popup;yes;signaledit;address;/?cmd=signaledit&signal={signal};
-signals_basics;popup;yes;signaledit;main;/?cmd=signaledit&signal={signal};
-signals_position;popup;yes;signaledit;position;/?cmd=signaledit&signal={signal};
+signallist;popup;excluded;signallist;;/?cmd=signallist;
+signaledit_addresses;popup;yes;signaledit;address;/?cmd=signaledit&signal={signal};
+signaledit_main;popup;yes;signaledit;main;/?cmd=signaledit&signal={signal};
+signaledit_position;popup;yes;signaledit;position;/?cmd=signaledit&signal={signal};
 switchaskdelete;popup;excluded;switchaskdelete;;/?cmd=switchaskdelete&switch={switch};
-switches_basics;popup;yes;switchedit;main;/?cmd=switchedit&switch={switch};
-switches_position;popup;yes;switchedit;position;/?cmd=switchedit&switch={switch};
-switchlist;popup;missing;switchlist;;/?cmd=switchlist;
+switchedit_main;popup;yes;switchedit;main;/?cmd=switchedit&switch={switch};
+switchedit_position;popup;yes;switchedit;position;/?cmd=switchedit&switch={switch};
+switchlist;popup;excluded;switchlist;;/?cmd=switchlist;
 systemcontrol7_config;popup;missing;controledit;;/?cmd=controledit&control={systemcontrol7};controledit of the sample control KM1 System Control 7 created by the tool
 textaskdelete;popup;excluded;textaskdelete;;/?cmd=textaskdelete&text={text};
 textlist;popup;missing;textlist;;/?cmd=textlist;
