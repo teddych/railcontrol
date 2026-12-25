@@ -118,8 +118,19 @@ namespace Hardware
 
 				virtual ~DccPpEx()
 				{
+					Stop();
+				}
+
+				// Stops the receiver thread. Must be called in the destructor of the derived class,
+				// because the receiver thread uses the derived Receive() and its connection.
+				// When the base destructor runs, these are already destroyed.
+				inline void Stop()
+				{
 					run = false;
-					receiverThread.join();
+					if (receiverThread.joinable())
+					{
+						receiverThread.join();
+					}
 				}
 
 			private:

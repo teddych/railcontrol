@@ -38,6 +38,12 @@ namespace Hardware
 
 			DccPpExTcp(const HardwareParams* params);
 
+			~DccPpExTcp()
+			{
+				// the receiver thread must be stopped before the connection is destroyed
+				Stop();
+			}
+
 			static void GetArgumentTypesAndHint(std::map<unsigned char,ArgumentType>& argumentTypes, std::string& hint)
 			{
 				argumentTypes[1] = ArgumentTypeIpAddress;

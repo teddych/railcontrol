@@ -38,6 +38,12 @@ namespace Hardware
 
 			DccPpExSerial(const HardwareParams* params);
 
+			~DccPpExSerial()
+			{
+				// the receiver thread must be stopped before the serial line is destroyed
+				Stop();
+			}
+
 			static void GetArgumentTypesAndHint(std::map<unsigned char,ArgumentType>& argumentTypes, std::string& hint)
 			{
 				argumentTypes[1] = ArgumentTypeSerialPort;
