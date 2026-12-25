@@ -267,12 +267,15 @@
 		}
 		if (tab)
 		{
-			if (!doc().getElementById('tab_button_' + tab))
+			var tabButton = doc().getElementById('tab_button_' + tab);
+			if (!tabButton)
 			{
 				return false;
 			}
-			win().ShowTab(tab);
-			await sleep(200);
+			// Click the button instead of calling ShowTab() directly, so that additional
+			// onclick handlers (e.g. onClickAddresses() of signals) load their content.
+			tabButton.click();
+			await sleep(Math.max(200, settleMs));
 		}
 		return true;
 	}

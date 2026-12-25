@@ -82,14 +82,3 @@ The layer the element should be visible on.
 The elements can be rotated in steps of 90 degrees.
 
 Elements can be rotated in the layout by clicking on them while the Shift key is pressed.
-
-## Feedbacks
-Obsolete. Is only shown if there is already a feedback configured. Will be removed in future versions.
-
-Please replace this signal in the route by a track and associate this signal to this track. Then remove all configured feedbacks here.
-
-## Automode
-Obsolete. Is only shown if this Signal is configured as start or target in a route. Will be removed in future versions.
-
-Please replace this signal in the route by a track and associate this signal to this track.
-

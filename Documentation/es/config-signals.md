@@ -82,14 +82,3 @@ La capa en que el elemento está visible.
 Se puede rotar los elementos en pasos de 90 grados.
 
 Los elementos se pueden rotar en la capa con un clic mientras se mantiene pulsada la tecla de mayúsculas.
-
-## Retroseñales
-Obsoleto. Solamente se muestra si ya hay retroseñales configuradas. Se eliminará en versiones futuras.
-
-Por favor, elimina las retroseñales configuradas.
-
-## Modo automático
-Obsoleto. Solamente se muestra si ya hay semáforos configurados como inicio o destino en una ruta. Se eliminará en versiones futuras.
-
-Por favor, reemplaza este semáforo con una vía en la ruta y asocia este semáforo con la vía.
-

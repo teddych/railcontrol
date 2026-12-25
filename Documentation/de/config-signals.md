@@ -82,14 +82,3 @@ Die Schicht auf der das Element sichtbar sein soll.
 Die Elemente können jeweils in 90 Grad Schritten gedreht werden.
 
 Elemente können im Gleisbild mit einem Klick gedreht werden, während die Shift-Taste gedrückt wird.
-
-## Rückmelder
-Obsolet. Wird nur noch angezeigt, wenn schon Rückmelder konfiguriert waren. Wird in künftigen Versionen ganz entfernt werden.
-
-Bitte dieses Signal in der Fahrstrasse mit einem Gleis ersetzen und dieses Signal dem Gleis assoziieren.
-
-## Automode
-Obsolet. Wird nur noch angezeigt, wenn das Signal als Start oder Ziel konfiguriert war. Wird in künftigen Versionen ganz entfernt werden.
-
-Bitte dieses Signal in der Fahrstrasse mit einem Gleis ersetzen und dieses Signal dem Gleis assoziieren.
-
