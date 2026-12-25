@@ -166,7 +166,7 @@ namespace Hardware
 		// the previous restart thread has finished, clean it up
 		JoinRestartThread();
 
-		if ((instance != nullptr) && (!instance->NeedsRestart()))
+		if (instance && !instance->NeedsRestart())
 		{
 			return;
 		}
@@ -181,23 +181,27 @@ namespace Hardware
 	{
 		Utils::Utils::SetThreadName("Control Restart");
 
-		// params can not be changed while this thread runs, ReInit() and the destructor join this thread first
-		HardwareInterface* newInstance = CreateInstance(&params);
-		if (newInstance != nullptr)
-		{
-			newInstance->Start();
-		}
-
+		// Detach and close the old instance BEFORE creating the new one.
+		// Otherwise serial ports (e.g. /dev/ttyUSB0 for CC-Schnitte) stay open in the old instance
+		// while the new instance opens and reads from the same port simultaneously, preventing
+		// clean USB/Gleisbox reconnects.
 		HardwareInterface* oldInstance = instance;
-		instance = newInstance;
+		instance = nullptr;
 
-		if (oldInstance != nullptr)
+		if (oldInstance)
 		{
 			// give calls that are still running on the old instance time to finish
 			Utils::Utils::SleepForMilliseconds(1000);
 			delete(oldInstance);
 		}
 
+		HardwareInterface* newInstance = CreateInstance(&params);
+		if (newInstance)
+		{
+			newInstance->Start();
+		}
+
+		instance = newInstance;
 		restartRunning = false;
 	}
 
@@ -366,7 +370,7 @@ namespace Hardware
 		// an eventually existing old link of this loco.
 		Manager* manager = params.GetManager();
 		const DataModel::Loco* loco = (manager ? manager->GetLocoByMatchKey(GetControlID(), matchKey) : nullptr);
-		if ((loco != nullptr) && (loco->GetID() == locoId))
+		if (loco && (loco->GetID() == locoId))
 		{
 			instance->SetLocoIdOfMatchKey(locoId, matchKey);
 			return;
@@ -632,7 +636,7 @@ namespace Hardware
 
 	void HardwareHandler::ProgramReadMfx(const Address address)
 	{
-		if ((!instance))
+		if (!instance)
 		{
 			return;
 		}

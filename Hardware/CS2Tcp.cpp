@@ -103,7 +103,8 @@ namespace Hardware
 			if (datalen != CANCommandBufferLength)
 			{
 				HardwareInterface::logger->Error(Languages::TextErrorReadingData, strerror(errno));
-				continue;
+				SetCommunicationError();
+				break;
 			}
 			Parse(buffer);
 		}

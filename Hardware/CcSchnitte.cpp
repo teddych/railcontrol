@@ -80,7 +80,7 @@ namespace Hardware
 			ssize_t datalen = serialLine.ReceiveExact(buffer, CANCommandBufferLength);
 			if (!run)
 			{
-				break;
+				return;
 			}
 			if (datalen == 0)
 			{
@@ -91,7 +91,7 @@ namespace Hardware
 			{
 				HardwareInterface::logger->Error(Languages::TextInvalidDataReceived);
 				SetCommunicationError();
-				continue;
+				return;
 			}
 			Parse(buffer);
 		}
