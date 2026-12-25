@@ -20,6 +20,8 @@ along with RailControl; see the file LICENCE. If not see
 
 #pragma once
 
+#include <atomic>
+#include <condition_variable>
 #include <map>
 #include <mutex>
 #include <sstream>
@@ -57,6 +59,7 @@ namespace Server { namespace Web
 			}
 
 			bool NextUpdate(unsigned int& updateIDClient, std::string& s);
+			bool WaitForNextUpdate(unsigned int& updateIDClient, std::string& s, const volatile std::atomic<bool>& clientRun);
 
 			inline const std::string& GetName() const override
 			{
@@ -248,6 +251,8 @@ namespace Server { namespace Web
 
 			std::map<unsigned int,std::string> updates;
 			std::mutex updateMutex;
+			std::condition_variable updateCv;
+			std::atomic<bool> stopping;
 			unsigned int updateID;
 			bool updateAvailable;
 			std::map<std::string,std::string> browserUrls;

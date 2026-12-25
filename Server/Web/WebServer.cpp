@@ -66,6 +66,7 @@ namespace Server { namespace Web
 		logger(Logger::Logger::GetLogger("WebServer")),
 		lastClientID(0),
 		manager(manager),
+		stopping(false),
 		updateID(1),
 		updateAvailable(false)
 	{
@@ -97,7 +98,9 @@ namespace Server { namespace Web
 
 	void WebServer::Stop()
 	{
+		stopping = true;
 		AddUpdate(Languages::TextShutdownRailControl);
+		updateCv.notify_all();
 		TerminateTcpServer();
 		// stopping all clients: the update clients send the remaining updates (including the shutdown message),
 		// the other clients are woken up immediately
@@ -761,15 +764,42 @@ namespace Server { namespace Web
 
 	void WebServer::AddUpdateInternal(const string& data)
 	{
-		std::lock_guard<std::mutex> lock(updateMutex);
-		updates[updateID] = data;
-		++updateID;
-		updates.erase(updateID - MaxUpdates);
+		{
+			std::lock_guard<std::mutex> lock(updateMutex);
+			updates[updateID] = data;
+			++updateID;
+			updates.erase(updateID - MaxUpdates);
+		}
+		updateCv.notify_all();
 	}
 
 	bool WebServer::NextUpdate(unsigned int& updateIDClient, string& s)
 	{
 		std::lock_guard<std::mutex> lock(updateMutex);
+
+		if (updateIDClient + MaxUpdates <= updateID)
+		{
+			updateIDClient = updateID - MaxUpdates + 1;
+		}
+
+		if (updates.count(updateIDClient) == 1)
+		{
+			s = updates.at(updateIDClient);
+			return true;
+		}
+
+		return false;
+	}
+
+	bool WebServer::WaitForNextUpdate(unsigned int& updateIDClient, string& s, const volatile std::atomic<bool>& clientRun)
+	{
+		std::unique_lock<std::mutex> lock(updateMutex);
+		if (updateIDClient >= updateID && clientRun && !stopping)
+		{
+			updateCv.wait_for(lock, std::chrono::milliseconds(500), [&]() {
+				return !clientRun || stopping || (updateIDClient < updateID);
+			});
+		}
 
 		if (updateIDClient + MaxUpdates <= updateID)
 		{
