@@ -205,72 +205,20 @@ namespace Hardware
 		restartRunning = false;
 	}
 
-	const std::string& HardwareHandler::GetName() const
+	void HardwareHandler::Init()
 	{
-		if (!instance)
+		instance = CreateInstance(&params);
+
+		// read once, the values only depend on the hardware type (ReInit calls Init again)
+		capabilities = Hardware::CapabilityNone;
+		locoProtocols.clear();
+		accessoryProtocols.clear();
+		if (instance)
 		{
-			return Unknown;
+			capabilities = instance->GetCapabilities();
+			instance->GetLocoProtocols(locoProtocols);
+			instance->GetAccessoryProtocols(accessoryProtocols);
 		}
-		return instance->GetFullName();
-	}
-
-	const std::string& HardwareHandler::GetShortName() const
-	{
-		if (!instance)
-		{
-			return Unknown;
-		}
-		return instance->GetShortName();
-	}
-
-	Hardware::Capabilities HardwareHandler::GetCapabilities() const
-	{
-		if (!instance)
-		{
-			return Hardware::CapabilityNone;
-		}
-
-		return instance->GetCapabilities();
-	}
-
-	void HardwareHandler::LocoProtocols(std::vector<Protocol>& protocols) const
-	{
-		if (!instance)
-		{
-			protocols.push_back(ProtocolNone);
-			return;
-		}
-
-		instance->GetLocoProtocols(protocols);
-	}
-
-	bool HardwareHandler::LocoProtocolSupported(Protocol protocol) const
-	{
-		if (!instance)
-		{
-			return false;
-		}
-		return instance->LocoProtocolSupported(protocol);
-	}
-
-	void HardwareHandler::AccessoryProtocols(std::vector<Protocol>& protocols) const
-	{
-		if (!instance)
-		{
-			protocols.push_back(ProtocolNone);
-			return;
-		}
-
-		instance->GetAccessoryProtocols(protocols);
-	}
-
-	bool HardwareHandler::AccessoryProtocolSupported(Protocol protocol) const
-	{
-		if (!instance)
-		{
-			return false;
-		}
-		return instance->AccessoryProtocolSupported(protocol);
 	}
 
 	void HardwareHandler::Booster(const ControlType controlType, const BoosterState status)
