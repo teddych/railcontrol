@@ -460,21 +460,25 @@ namespace Hardware
 			return;
 		}
 
+		const bool swap = mySwitch->GetSwapAddresses();
+		const Address addrLeft = swap ? (address + 1) : address;
+		const Address addrRight = swap ? address : (address + 1);
+
 		switch (mySwitch->GetAccessoryState())
 		{
 			case DataModel::SwitchStateTurnout:
-				AccessoryBaseState(protocol, address + 1, mySwitch->CalculateInvertedAccessoryState(DataModel::SwitchStateStraight), duration);
-				AccessoryBaseState(protocol, address, mySwitch->CalculateInvertedAccessoryState(DataModel::SwitchStateTurnout), duration);
+				AccessoryBaseState(protocol, addrRight, mySwitch->CalculateInvertedAccessoryState(DataModel::SwitchStateStraight), duration);
+				AccessoryBaseState(protocol, addrLeft, mySwitch->CalculateInvertedAccessoryState(DataModel::SwitchStateTurnout), duration);
 				break;
 
 			case DataModel::SwitchStateStraight:
-				AccessoryBaseState(protocol, address, mySwitch->CalculateInvertedAccessoryState(DataModel::SwitchStateStraight), duration);
-				AccessoryBaseState(protocol, address + 1, mySwitch->CalculateInvertedAccessoryState(DataModel::SwitchStateStraight), duration);
+				AccessoryBaseState(protocol, addrLeft, mySwitch->CalculateInvertedAccessoryState(DataModel::SwitchStateStraight), duration);
+				AccessoryBaseState(protocol, addrRight, mySwitch->CalculateInvertedAccessoryState(DataModel::SwitchStateStraight), duration);
 				break;
 
 			case DataModel::SwitchStateThird:
-				AccessoryBaseState(protocol, address, mySwitch->CalculateInvertedAccessoryState(DataModel::SwitchStateStraight), duration);
-				AccessoryBaseState(protocol, address + 1, mySwitch->CalculateInvertedAccessoryState(DataModel::SwitchStateTurnout), duration);
+				AccessoryBaseState(protocol, addrLeft, mySwitch->CalculateInvertedAccessoryState(DataModel::SwitchStateStraight), duration);
+				AccessoryBaseState(protocol, addrRight, mySwitch->CalculateInvertedAccessoryState(DataModel::SwitchStateTurnout), duration);
 				break;
 
 			default:

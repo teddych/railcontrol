@@ -91,6 +91,7 @@ namespace Server { namespace Web
 		DataModel::AccessoryType type = DataModel::SwitchTypeLeft;
 		DataModel::AccessoryPulseDuration duration = manager.GetDefaultAccessoryDuration();
 		bool inverted = false;
+		bool swapAddresses = false;
 		if (switchID > SwitchNone)
 		{
 			const DataModel::Switch* mySwitch = manager.GetSwitch(switchID);
@@ -109,6 +110,7 @@ namespace Server { namespace Web
 				type = mySwitch->GetAccessoryType();
 				duration = mySwitch->GetAccessoryPulseDuration();
 				inverted = mySwitch->GetInverted();
+				swapAddresses = mySwitch->GetSwapAddresses();
 			}
 		}
 		else if (controlId > ControlNone)
@@ -155,6 +157,16 @@ namespace Server { namespace Web
 		mainContent.AddChildTag(HtmlTag("div").AddId("address_used").AddChildTag(html.HtmlTagAddressUsed(controlId, protocol, address, ObjectIdentifier(ObjectTypeSwitch, switchID), type)));
 		mainContent.AddChildTag(WebClientStatic::HtmlTagDuration(duration));
 		mainContent.AddChildTag(HtmlTagInputCheckboxWithLabel("inverted", Languages::TextInverted, "true", inverted));
+		{
+			const string swapLabel = (Languages::GetDefaultLanguage() == Languages::DE)
+				? "Links / Rechts tauschen (3-Weg)"
+				: "Swap Left / Right (3-Way)";
+			HtmlTag swapTag;
+			swapTag.AddChildTag(HtmlTag("label").AddAttribute("for", "swapaddresses").AddContent(swapLabel));
+			swapTag.AddChildTag(HtmlTagInputCheckbox("swapaddresses", "true", swapAddresses));
+			swapTag.AddChildTag(HtmlTag("br"));
+			mainContent.AddChildTag(swapTag);
+		}
 		if (manager.IsServerEnabled())
 		{
 			mainContent.AddChildTag(HtmlTagInputIntegerWithLabel("serveraddress", Languages::TextServerAddress, serverAddress, 0, 2044));
@@ -185,6 +197,7 @@ namespace Server { namespace Web
 		const DataModel::AccessoryType type = static_cast<DataModel::AccessoryType>(Utils::Utils::GetIntegerMapEntry(arguments, "type", DataModel::SwitchTypeLeft));
 		const DataModel::AccessoryPulseDuration duration = Utils::Utils::GetIntegerMapEntry(arguments, "duration", manager.GetDefaultAccessoryDuration());
 		const bool inverted = Utils::Utils::GetBoolMapEntry(arguments, "inverted");
+		const bool swapAddresses = Utils::Utils::GetBoolMapEntry(arguments, "swapaddresses");
 		string result;
 		if (!manager.SwitchSave(switchID,
 			name,
@@ -200,7 +213,8 @@ namespace Server { namespace Web
 			type,
 			duration,
 			inverted,
-			result))
+			result,
+			swapAddresses))
 		{
 			client.ReplyResponse(WebClientReply::ResponseError, result);
 			return;

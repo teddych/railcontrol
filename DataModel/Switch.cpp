@@ -36,6 +36,10 @@ namespace DataModel
 		str += LayoutItem::Serialize();
 		str += ";";
 		str += LockableItem::Serialize();
+		if (swapAddresses)
+		{
+			str += ";swapaddresses=1";
+		}
 		return str;
 	}
 
@@ -52,6 +56,7 @@ namespace DataModel
 		AccessoryBase::Deserialize(arguments);
 		LayoutItem::Deserialize(arguments);
 		LockableItem::Deserialize(arguments);
+		swapAddresses = Utils::Utils::GetBoolMapEntry(arguments, "swapaddresses", false);
 		SetSizeFromType();
 		SetVisible(VisibleYes);
 	}
@@ -103,9 +108,11 @@ namespace DataModel
 
 	AccessoryState Switch::CalculateInvertedSwitchState(const Address address, const AccessoryState state) const
 	{
+		const Address addrLeft = swapAddresses ? (GetAddress() + 1) : GetAddress();
+		const Address addrRight = swapAddresses ? GetAddress() : (GetAddress() + 1);
 		if (!GetInverted())
 		{
-			if ((GetAddress() + 1) == address && state == SwitchStateTurnout)
+			if (addrRight == address && state == SwitchStateTurnout)
 			{
 				return SwitchStateThird;
 			}
@@ -119,7 +126,7 @@ namespace DataModel
 				return SwitchStateStraight;
 
 			case SwitchStateStraight:
-				return GetAddress() == address ? SwitchStateTurnout : SwitchStateThird;
+				return addrLeft == address ? SwitchStateTurnout : SwitchStateThird;
 
 			default:
 				return state;
