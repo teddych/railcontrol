@@ -283,7 +283,6 @@ namespace Hardware
 				}
 
 				static Protocol EcosProtocolToProtocol(const std::string& ecosProtocol);
-				static const char* ProtocolToSwitchProtocol(const Protocol protocol);
 
 				inline Address GetAccessoryAddress(const int objectId)
 				{

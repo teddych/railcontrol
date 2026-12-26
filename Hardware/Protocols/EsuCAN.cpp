@@ -136,9 +136,8 @@ namespace Hardware
 			{
 				return;
 			}
-			const char* switchProtocol = ProtocolToSwitchProtocol(GetAccessoryProtocol(accessoryId));
-			const string command = "set(11,switch[" + string(switchProtocol) + to_string(address)
-				+ (state == DataModel::AccessoryStateOn ? "g" : "r") + "])\n";
+			const string command = "set(" + to_string(accessoryId) + ",state["
+				+ (state == DataModel::AccessoryStateOn ? "0" : "1") + "])\n";
 			Send(command.c_str());
 		}
 
@@ -153,20 +152,6 @@ namespace Hardware
 				return ProtocolDCC;
 			}
 			return ProtocolNone;
-		}
-
-		const char* EsuCAN::ProtocolToSwitchProtocol(const Protocol protocol)
-		{
-			switch (protocol)
-			{
-				case ProtocolMM:
-					// ECoS uses "MOT" (Motorola) for MM accessories in switch commands
-					return "MOT";
-
-				case ProtocolDCC:
-				default:
-					return "DCC";
-			}
 		}
 
 		int EsuCAN::GetLocoObjectId(const Protocol protocol, const Address address)
