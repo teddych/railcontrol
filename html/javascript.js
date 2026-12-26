@@ -187,6 +187,7 @@ function changeLayoutItemType(identifier, forward)
 // - Ctrl+move:    move layout item (Cmd+move on macOS). If the item is selected, all selected items are moved.
 //                 Moving without Ctrl / Cmd is not possible.
 // - Esc or click on empty layout area: clear selection
+// - Ctrl+Del:     delete all selected layout items (Cmd+Del / Cmd+Backspace on macOS)
 var layoutEdgeLength = 36;
 var layoutDragThreshold = 5;
 var layoutSelection = new Set();
@@ -775,7 +776,80 @@ document.addEventListener('click', function(event) {
 	}
 }, true);
 
+// order of deletion: items that may depend on tracks (e.g. signals, feedbacks) are deleted before the tracks
+var layoutDeleteOrder = ['r', 'si', 'f', 'sw', 'a', 'tx', 'c', 't'];
+
+function isEditableElement(element)
+{
+	if (!element)
+	{
+		return false;
+	}
+	var tagName = element.tagName;
+	return ((tagName === 'INPUT') || (tagName === 'TEXTAREA') || (tagName === 'SELECT') || element.isContentEditable);
+}
+
+function deleteLayoutSelection()
+{
+	if ((layoutSelection.size === 0) || (!isRealLayer()))
+	{
+		return;
+	}
+	cancelLayoutSelectRect();
+	cancelLayoutDrag();
+	hideAllContextMenus();
+	var ids = Array.from(layoutSelection).filter(function(id) {
+		return (layoutDeleteOrder.indexOf(id.split('_')[0]) >= 0);
+	});
+	ids.sort(function(a, b) {
+		return layoutDeleteOrder.indexOf(a.split('_')[0]) - layoutDeleteOrder.indexOf(b.split('_')[0]);
+	});
+	deleteLayoutItems(ids, 0);
+}
+
+// deletes the layout items sequentially, so that dependencies are resolved in the correct order
+function deleteLayoutItems(ids, index)
+{
+	if (index >= ids.length)
+	{
+		return;
+	}
+	var id = ids[index];
+	var object = parseObjectIdentifier(id);
+	var url = '/?cmd=' + object.split('=')[0] + 'delete&' + object;
+	var xmlHttp = new XMLHttpRequest();
+	xmlHttp.onreadystatechange = function() {
+		if (xmlHttp.readyState !== 4)
+		{
+			return;
+		}
+		var response = xmlHttp.responseText;
+		if (xmlHttp.status === 200)
+		{
+			if (response[21] === 'i')
+			{
+				layoutSelection.delete(id);
+			}
+			addInfoBox(response[21], response.substring(22, response.length - 7));
+		}
+		deleteLayoutItems(ids, index + 1);
+	}
+	xmlHttp.open('GET', url, true);
+	xmlHttp.send(null);
+}
+
 document.addEventListener('keydown', function(event) {
+	var deleteKey = ((event.key === 'Delete') || (event.metaKey && (event.key === 'Backspace')));
+	if (deleteKey && (event.ctrlKey || event.metaKey) && (!event.shiftKey) && (!event.altKey))
+	{
+		if ((layoutSelection.size === 0) || isEditableElement(document.activeElement))
+		{
+			return;
+		}
+		event.preventDefault();
+		deleteLayoutSelection();
+		return;
+	}
 	if (event.key !== 'Escape')
 	{
 		return;
