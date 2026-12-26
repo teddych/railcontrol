@@ -96,6 +96,13 @@ namespace Server { namespace Web
 				const DataModel::ObjectIdentifier& identifier,
 				const DataModel::AccessoryType accessoryType) const;
 
+			// Content of the element address_used of the loco dialog:
+			// the name of an other loco that already uses the address or nothing.
+			HtmlTag HtmlTagLocoAddressUsed(const ControlID controlID,
+				const Protocol protocol,
+				const Address address,
+				const LocoID locoID) const;
+
 			HtmlTag HtmlTagSelectFeedbackForTrack(const unsigned int counter,
 				const TrackID trackID,
 				const FeedbackID feedbackID = FeedbackNone) const;
@@ -128,6 +135,10 @@ namespace Server { namespace Web
 				const std::vector<LocoID>& slaveIDs) const;
 
 		private:
+			// The protocol that the protocol selector shows: the given one or the first one, if the given one is not available.
+			static Protocol SelectedProtocol(const std::map<std::string,Protocol>& protocolMap,
+				const Protocol protocol);
+
 			HtmlTag HtmlTagPosition(const DataModel::LayoutItem::LayoutPosition posx,
 				const DataModel::LayoutItem::LayoutPosition posy,
 				const DataModel::LayoutItem::LayoutPosition posz) const;

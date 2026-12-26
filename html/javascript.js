@@ -2837,15 +2837,66 @@ function loadProtocol(type, ID)
 	{
 		url += '&matchkey=' + encodeURIComponent(selectMatchKey.value);
 	}
-	// the protocol may have changed, so the address has to be checked again (accessory, switch and signal)
-	requestUpdateItem(elementName, url, checkAccessoryAddress);
+	// the protocol may have changed, so the address has to be checked again
+	requestUpdateItem(elementName, url, checkAddress);
+}
+
+function checkAddress()
+{
+	var form = document.getElementById('editform');
+	if (form && form.elements['loco'])
+	{
+		checkLocoAddress();
+		return;
+	}
+	checkAccessoryAddress();
+}
+
+function checkLocoAddress()
+{
+	if (!document.getElementById('address_used'))
+	{
+		return;
+	}
+	var form = document.getElementById('editform');
+	if (!form)
+	{
+		return;
+	}
+	var elements = form.elements;
+	if (!elements['control'] || !elements['address'] || !elements['loco'])
+	{
+		return;
+	}
+	var url = '/?cmd=checklocoaddress';
+	url += '&control=' + encodeURIComponent(elements['control'].value);
+	if (elements['protocol'])
+	{
+		url += '&protocol=' + encodeURIComponent(elements['protocol'].value);
+	}
+	url += '&address=' + encodeURIComponent(elements['address'].value);
+	url += '&loco=' + encodeURIComponent(elements['loco'].value);
+	requestAddressUsed(url);
+}
+
+// no "Loading..." while typing, the element address_used is only updated with the answer
+function requestAddressUsed(url)
+{
+	var xmlHttp = new XMLHttpRequest();
+	xmlHttp.onreadystatechange = function() {
+		if (xmlHttp.readyState != 4 || xmlHttp.status != 200)
+		{
+			return;
+		}
+		updateItem('address_used', xmlHttp.responseText);
+	}
+	xmlHttp.open('GET', url, true);
+	xmlHttp.send(null);
 }
 
 function checkAccessoryAddress()
 {
-	var elementName = 'address_used';
-	var addressUsed = document.getElementById(elementName);
-	if (!addressUsed)
+	if (!document.getElementById('address_used'))
 	{
 		return;
 	}
@@ -2886,17 +2937,7 @@ function checkAccessoryAddress()
 	{
 		url += '&accessory=' + encodeURIComponent(elements['accessory'].value);
 	}
-	// no "Loading..." while typing, the element is only updated with the answer
-	var xmlHttp = new XMLHttpRequest();
-	xmlHttp.onreadystatechange = function() {
-		if (xmlHttp.readyState != 4 || xmlHttp.status != 200)
-		{
-			return;
-		}
-		updateItem(elementName, xmlHttp.responseText);
-	}
-	xmlHttp.open('GET', url, true);
-	xmlHttp.send(null);
+	requestAddressUsed(url);
 }
 
 function loadQrCode()

@@ -114,6 +114,14 @@ class Manager
 
 		DataModel::Loco* GetLocoByMatchKey(const ControlID controlId, const std::string& matchKey) const;
 
+		// Returns the name of the first loco of the given control and protocol that uses the given address.
+		// The loco exclude (e.g. the edited loco) is ignored.
+		// Returns an empty string if no loco uses the address.
+		std::string GetLocoNameUsingAddress(const ControlID controlID,
+			const Protocol protocol,
+			const Address address,
+			const LocoID exclude) const;
+
 		void LocoRemoveMatchKey(const LocoID locoId);
 
 		void LocoReplaceMatchKey(const LocoID locoId, const std::string& newMatchKey);

@@ -55,6 +55,7 @@ namespace Server { namespace Web
 			void HandleLocoRelease(const std::map<std::string,std::string>& arguments);
 			void HandleLocoAddTimeTable(const std::map<std::string,std::string>& arguments);
 			void HandleLocoSelector(const std::map<std::string,std::string>& arguments);
+			void HandleCheckLocoAddress(const std::map<std::string,std::string>& arguments);
 
 		private:
 			static std::string ReformatLocoImage(const std::string& image,

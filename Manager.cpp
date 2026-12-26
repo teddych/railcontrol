@@ -888,6 +888,27 @@ Loco* Manager::GetLocoByMatchKey(const ControlID controlId, const string& matchK
 	return nullptr;
 }
 
+std::string Manager::GetLocoNameUsingAddress(const ControlID controlID,
+	const Protocol protocol,
+	const Address address,
+	const LocoID exclude) const
+{
+	std::lock_guard<std::mutex> guard(locoMutex);
+	for (const std::pair<const LocoID,Loco*>& l : locos)
+	{
+		if (l.first == exclude)
+		{
+			continue;
+		}
+		const Loco* loco = l.second;
+		if ((loco->GetControlID() == controlID) && (loco->GetProtocol() == protocol) && (loco->GetAddress() == address))
+		{
+			return loco->GetName();
+		}
+	}
+	return std::string();
+}
+
 void Manager::LocoRemoveMatchKey(const LocoID locoId)
 {
 	std::lock_guard<std::mutex> guard(locoMutex);
@@ -2023,7 +2044,7 @@ std::string Manager::GetAccessoryBaseNameUsingAddresses(const ControlID controlI
 {
 	{
 		std::lock_guard<std::mutex> guard(accessoryMutex);
-		for (auto& a : accessories)
+		for (const std::pair<const AccessoryID,Accessory*>& a : accessories)
 		{
 			const Accessory* accessory = a.second;
 			if ((exclude.GetObjectType() == ObjectTypeAccessory) && (exclude.GetObjectID() == a.first))
@@ -2045,7 +2066,7 @@ std::string Manager::GetAccessoryBaseNameUsingAddresses(const ControlID controlI
 	}
 	{
 		std::lock_guard<std::mutex> guard(switchMutex);
-		for (auto& s : switches)
+		for (const std::pair<const SwitchID,Switch*>& s : switches)
 		{
 			const Switch* mySwitch = s.second;
 			if ((exclude.GetObjectType() == ObjectTypeSwitch) && (exclude.GetObjectID() == s.first))
@@ -2067,7 +2088,7 @@ std::string Manager::GetAccessoryBaseNameUsingAddresses(const ControlID controlI
 	}
 	{
 		std::lock_guard<std::mutex> guard(signalMutex);
-		for (auto& s : signals)
+		for (const std::pair<const SignalID,Signal*>& s : signals)
 		{
 			const Signal* signal = s.second;
 			if ((exclude.GetObjectType() == ObjectTypeSignal) && (exclude.GetObjectID() == s.first))

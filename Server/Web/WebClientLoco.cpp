@@ -71,6 +71,17 @@ namespace Server { namespace Web
 		commands.Add("locorelease", [this](const Arguments& arguments) { HandleLocoRelease(arguments); });
 		commands.Add("locoaddtimetable", [this](const Arguments& arguments) { HandleLocoAddTimeTable(arguments); });
 		commands.Add("locoselector", [this](const Arguments& arguments) { HandleLocoSelector(arguments); });
+		commands.Add("checklocoaddress", [this](const Arguments& arguments) { HandleCheckLocoAddress(arguments); });
+	}
+
+	void WebClientLoco::HandleCheckLocoAddress(const map<string, string>& arguments)
+	{
+		const ControlID controlID = Utils::Utils::GetIntegerMapEntry(arguments, "control", ControlIdNone);
+		const Protocol protocol = static_cast<Protocol>(Utils::Utils::GetIntegerMapEntry(arguments, "protocol", ProtocolNone));
+		const Address address = Utils::Utils::GetIntegerMapEntry(arguments, "address", AddressNone);
+		// the edited loco is excluded
+		const LocoID locoID = Utils::Utils::GetIntegerMapEntry(arguments, "loco", LocoNone);
+		client.ReplyHtmlWithHeader(html.HtmlTagLocoAddressUsed(controlID, protocol, address, locoID));
 	}
 
 	void WebClientLoco::HandleLocoBaseSpeed(const map<string, string>& arguments)
@@ -220,7 +231,11 @@ namespace Server { namespace Web
 		basicContent.AddChildTag(HtmlTagInputTextWithLabel("name", Languages::TextName, name).AddAttribute("onkeyup", "updateName();"));
 		basicContent.AddChildTag(html.HtmlTagControlLoco(controlID, locoID));
 		basicContent.AddChildTag(HtmlTag("div").AddId("select_protocol").AddChildTag(html.HtmlTagMatchKeyProtocolLoco(controlID, matchKey, protocol)));
-		basicContent.AddChildTag(HtmlTagInputIntegerWithLabel("address", Languages::TextAddress, address, 1, 9999));
+		HtmlTagInputIntegerWithLabel addressTag("address", Languages::TextAddress, address, 1, 9999);
+		addressTag.AddAttribute("onchange", "checkLocoAddress();");
+		addressTag.AddAttribute("onkeyup", "checkLocoAddress();");
+		basicContent.AddChildTag(addressTag);
+		basicContent.AddChildTag(HtmlTag("div").AddId("address_used").AddChildTag(html.HtmlTagLocoAddressUsed(controlID, protocol, address, locoID)));
 		if (manager.IsServerEnabled())
 		{
 			basicContent.AddChildTag(HtmlTagInputIntegerWithLabel("serveraddress", Languages::TextServerAddress, serverAddress, 0, 9999));

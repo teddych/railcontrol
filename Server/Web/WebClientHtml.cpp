@@ -57,7 +57,7 @@ namespace Server { namespace Web
 		map<string,LocoConfig> matchKeyMap = manager.GetUnmatchedLocosOfControl(controlId, selectedMatchKey);
 		content.AddChildTag(WebClientStatic::HtmlTagMatchKey(matchKeyMap, selectedMatchKey));
 		map<string,Protocol> protocolMap = manager.LocoProtocolsOfControl(controlId);
-		content.AddChildTag(WebClientStatic::HtmlTagProtocol(protocolMap, selectedProtocol));
+		content.AddChildTag(WebClientStatic::HtmlTagProtocol(protocolMap, selectedProtocol, "checkLocoAddress();"));
 		return content;
 	}
 
@@ -157,25 +157,7 @@ namespace Server { namespace Web
 		{
 			return HtmlTag();
 		}
-		// use the protocol that the protocol selector shows (the first one, if the given one is not available)
-		Protocol usedProtocol = protocol;
-		const map<string,Protocol> protocolMap = manager.AccessoryProtocolsOfControl(controlID);
-		if (protocolMap.size() > 0)
-		{
-			bool found = false;
-			for (const std::pair<const string,Protocol>& entry : protocolMap)
-			{
-				if (entry.second == protocol)
-				{
-					found = true;
-					break;
-				}
-			}
-			if (!found)
-			{
-				usedProtocol = protocolMap.begin()->second;
-			}
-		}
+		const Protocol usedProtocol = SelectedProtocol(manager.AccessoryProtocolsOfControl(controlID), protocol);
 		const vector<Address> addresses = AccessoryBaseAddresses(identifier, address, accessoryType);
 		const string name = manager.GetAccessoryBaseNameUsingAddresses(controlID, usedProtocol, addresses, identifier);
 		if (name.size() == 0)
@@ -183,6 +165,42 @@ namespace Server { namespace Web
 			return HtmlTag();
 		}
 		return HtmlTagInputTextWithLabel("addressused", Languages::TextAddressAlreadyUsedBy, name, HtmlTagInput::StyleDisabled);
+	}
+
+	HtmlTag WebClientHtml::HtmlTagLocoAddressUsed(const ControlID controlID,
+		const Protocol protocol,
+		const Address address,
+		const LocoID locoID) const
+	{
+		if ((controlID == ControlIdNone) || (address == AddressNone))
+		{
+			return HtmlTag();
+		}
+		const Protocol usedProtocol = SelectedProtocol(manager.LocoProtocolsOfControl(controlID), protocol);
+		const string name = manager.GetLocoNameUsingAddress(controlID, usedProtocol, address, locoID);
+		if (name.size() == 0)
+		{
+			return HtmlTag();
+		}
+		return HtmlTagInputTextWithLabel("addressused", Languages::TextAddressAlreadyUsedBy, name, HtmlTagInput::StyleDisabled);
+	}
+
+	Protocol WebClientHtml::SelectedProtocol(const map<string,Protocol>& protocolMap,
+		const Protocol protocol)
+	{
+		// the protocol selector shows the first protocol, if the given one is not available
+		if (protocolMap.size() == 0)
+		{
+			return protocol;
+		}
+		for (const std::pair<const string,Protocol>& entry : protocolMap)
+		{
+			if (entry.second == protocol)
+			{
+				return protocol;
+			}
+		}
+		return protocolMap.begin()->second;
 	}
 
 	HtmlTag WebClientHtml::HtmlTagPosition(const LayoutPosition posx,
