@@ -292,9 +292,8 @@ namespace Hardware
 		__attribute__((unused)) const std::string& name,
 		const Speed speed)
 	{
-		if ((controlType == ControlTypeHardware) || !instance || (controlID != GetControlID()) || (address == AddressNone))
+		if (controlType == ControlTypeHardware || !instance || controlID != GetControlID())
 		{
-			// locos with address 0 are virtual and only exist in RailControl
 			return;
 		}
 		instance->LocoSpeed(protocol, address, speed);
@@ -310,9 +309,8 @@ namespace Hardware
 		__attribute__((unused)) const std::string& name,
 		const Orientation orientation)
 	{
-		if ((controlType == ControlTypeHardware) || !instance || (controlID != GetControlID()) || (address == AddressNone))
+		if (controlType == ControlTypeHardware || !instance || controlID != GetControlID())
 		{
-			// locos with address 0 are virtual and only exist in RailControl
 			return;
 		}
 		instance->LocoOrientation(protocol, address, orientation);
@@ -329,9 +327,8 @@ namespace Hardware
 		const DataModel::LocoFunctionNr function,
 		const DataModel::LocoFunctionState state)
 	{
-		if ((controlType == ControlTypeHardware) || !instance || (controlID != GetControlID()) || (address == AddressNone))
+		if (controlType == ControlTypeHardware || !instance || controlID != GetControlID())
 		{
-			// locos with address 0 are virtual and only exist in RailControl
 			return;
 		}
 		instance->LocoFunctionState(protocol, address, function, state);
@@ -348,9 +345,8 @@ namespace Hardware
 		const Orientation orientation,
 		const std::vector<DataModel::LocoFunctionEntry>& functions)
 	{
-		if (!instance || (controlID != GetControlID()) || (address == AddressNone))
+		if (!instance || controlID != GetControlID())
 		{
-			// locos with address 0 are virtual and only exist in RailControl
 			return;
 		}
 		instance->LocoSpeedOrientationFunctionStates(protocol, address, speed, orientation, functions);
@@ -433,11 +429,6 @@ namespace Hardware
 		}
 		const Protocol protocol = accessory->GetProtocol();
 		const Address address = accessory->GetAddress();
-		if (address == AddressNone)
-		{
-			// address 0 is allowed in settings but can not be handled by the controls
-			return;
-		}
 		const DataModel::AccessoryState state = accessory->GetInvertedAccessoryState();
 		const DataModel::AccessoryPulseDuration duration = accessory->GetAccessoryPulseDuration();
 		switch (accessory->GetAccessoryType() & DataModel::AccessoryTypeConnectionMask)
@@ -514,11 +505,6 @@ namespace Hardware
 
 		const Protocol protocol =  mySwitch->GetProtocol();
 		const Address address =  mySwitch->GetAddress();
-		if (address == AddressNone)
-		{
-			// address 0 is allowed in settings but can not be handled by the controls
-			return;
-		}
 		const DataModel::AccessoryPulseDuration duration = mySwitch->GetAccessoryPulseDuration();
 		if (mySwitch->GetAccessoryType() != DataModel::SwitchTypeThreeWay)
 		{
@@ -580,19 +566,13 @@ namespace Hardware
 		{
 			return;
 		}
-		const Address address = signal->GetAddress();
-		if (address == AddressNone)
-		{
-			// base address 0 is allowed in settings but can not be handled by the controls
-			return;
-		}
-		const Address mappedAddress = signal->GetMappedAddress();
-		if (mappedAddress == AddressNone)
+		const Address address = signal->GetMappedAddress();
+		if (address == 0)
 		{
 			return;
 		}
 		const DataModel::AccessoryState state = signal->GetMappedAccessoryState();
-		AccessoryBaseState(signal->GetProtocol(), mappedAddress, state, signal->GetAccessoryPulseDuration());
+		AccessoryBaseState(signal->GetProtocol(), address, state, signal->GetAccessoryPulseDuration());
 	}
 
 	bool HardwareHandler::ProgramCheckValues(const ProgramMode mode, const CvNumber cv, const CvValue value)

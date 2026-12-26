@@ -32,7 +32,7 @@ This field is only visible if the control has its own database of accessories (e
 If the control supports more than one digital protocol, the protocol that is used by the switch has to be selected. If the control only supports one protocol the field is not visible.
 
 ### Address
-The digital address that is used by the switch has to be entered. Switches with address 0 are purely virtual and can not be controlled on the layout.
+The digital address that is used by the switch has to be entered.
 
 ### Switching duration (ms)
 The accessories have to be turned on and after the effective switching turned off again. New accessories can switch within 100ms. Older and inert accessories require 250ms to switch. Some controls handle the switching time itself, so 0ms can be choosen. Dependent on the accessory type turning off is not needed, especially servo and motordrivers and corresponding decoders do not need it.

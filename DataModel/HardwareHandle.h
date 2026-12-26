@@ -67,8 +67,7 @@ namespace DataModel
 
 			inline void SetAddress(Address address)
 			{
-				// address 0 is allowed: the object is virtual and only exists in RailControl
-				this->address = address;
+				this->address = (address == AddressNone ? AddressDefault : address);
 			}
 
 			inline Address GetAddress() const

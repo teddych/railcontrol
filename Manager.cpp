@@ -798,11 +798,6 @@ LocoConfig Manager::GetLocoByMfxUid(const uint32_t mfxUid) const
 
 DataModel::ObjectIdentifier Manager::GetLocoByDccAddress(const Address address) const
 {
-	if (address == AddressNone)
-	{
-		// locos with address 0 are virtual and can not be detected on the layout
-		return DataModel::ObjectIdentifier();
-	}
 	std::lock_guard<std::mutex> guard(locoMutex);
 	for (const auto& entry : locos)
 	{
@@ -1171,11 +1166,6 @@ void Manager::LocoSpeed(const ControlType controlType,
 	const Address address,
 	const Speed speed)
 {
-	if (address == AddressNone)
-	{
-		// address 0 is prohibited for controls, locos with address 0 are virtual
-		return;
-	}
 	LocoID locoID;
 	LocoType locoType;
 	Address serverAddress;
@@ -1221,11 +1211,6 @@ void Manager::LocoOrientation(const ControlType controlType,
 	const Address address,
 	const Orientation orientation)
 {
-	if (address == AddressNone)
-	{
-		// address 0 is prohibited for controls, locos with address 0 are virtual
-		return;
-	}
 	LocoID locoID;
 	LocoType locoType;
 	Address serverAddress;
@@ -1260,11 +1245,6 @@ void Manager::LocoFunctionState(const ControlType controlType,
 	const LocoFunctionNr function,
 	const DataModel::LocoFunctionState state)
 {
-	if (address == AddressNone)
-	{
-		// address 0 is prohibited for controls, locos with address 0 are virtual
-		return;
-	}
 	LocoID locoID;
 	LocoType locoType;
 	Address serverAddress;
@@ -1885,12 +1865,6 @@ void Manager::AccessoryBaseState(const ControlType controlType,
 	const Address address,
 	const DataModel::AccessoryState state)
 {
-	if (address == AddressNone)
-	{
-		// address 0 is not allowed for controls, accessories with address 0 are virtual
-		return;
-	}
-
 	Accessory* accessory = GetAccessory(controlID, protocol, address, static_cast<AddressPort>(state));
 	if (accessory)
 	{
@@ -5832,9 +5806,8 @@ bool Manager::CheckAddressAccessory(const Protocol protocol, const Address addre
 
 bool Manager::CheckControlProtocolAddress(const AddressType type, const ControlID controlID, const Protocol protocol, const Address address, string& result)
 {
-	if ((address == AddressNone) && (type == AddressTypeMultipleUnit))
+	if (address == AddressNone)
 	{
-		// locos and accessories with address 0 are virtual and only exist in RailControl
 		result.assign(Logger::Logger::Format(Languages::GetText(Languages::TextAddressMustBeHigherThen0)));
 		return false;
 	}

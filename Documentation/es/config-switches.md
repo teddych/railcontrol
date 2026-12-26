@@ -32,7 +32,7 @@ Este campo solamente está visible si el control tiene su propia base de datos d
 Si un control soporta más de un protocolo, se tiene que seleccionar el protocolo que controla el desvío. Si el control solamente soporta un protocolo, el campo de selección no está visible.
 
 ### Dirección
-La dirección que controla el desvío. Los desvíos con la dirección 0 son puramente virtuales y no se pueden controlar en la maqueta.
+La dirección que controla el desvío.
 
 ### Duración de conmutación (ms)
 Después del procedimiento de conmutación se tienen que apagar los accesorios. Para accesorios nuevos suelen bastar 100ms. A veces accesorios más viejos o lentos necesitan 250ms. Algunos controles apagan los accesorios automáticamente con un valor que se puede configurar directamente en el control. En este caso se puede configurar 0ms aquí.
