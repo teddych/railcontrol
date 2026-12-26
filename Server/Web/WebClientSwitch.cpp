@@ -145,10 +145,14 @@ namespace Server { namespace Web
 		mainContent.AddId("tab_main");
 		mainContent.AddClass("tab_content");
 		mainContent.AddChildTag(HtmlTagInputTextWithLabel("name", Languages::TextName, name).AddAttribute("onkeyup", "updateName();"));
-		mainContent.AddChildTag(HtmlTagSelectWithLabel("type", Languages::TextType, typeOptions, type));
+		mainContent.AddChildTag(HtmlTagSelectWithLabel("type", Languages::TextType, typeOptions, type).AddAttribute("onchange", "checkAccessoryAddress();"));
 		mainContent.AddChildTag(html.HtmlTagControlAccessory(controlId, "switch", switchID));
 		mainContent.AddChildTag(HtmlTag("div").AddId("select_protocol").AddChildTag(html.HtmlTagMatchKeyProtocolAccessory(controlId, matchKey, protocol)));
-		mainContent.AddChildTag(HtmlTagInputIntegerWithLabel("address", Languages::TextAddress, address, 1, 2044));
+		HtmlTagInputIntegerWithLabel addressTag("address", Languages::TextAddress, address, 1, 2044);
+		addressTag.AddAttribute("onchange", "checkAccessoryAddress();");
+		addressTag.AddAttribute("onkeyup", "checkAccessoryAddress();");
+		mainContent.AddChildTag(addressTag);
+		mainContent.AddChildTag(HtmlTag("div").AddId("address_used").AddChildTag(html.HtmlTagAddressUsed(controlId, protocol, address, ObjectIdentifier(ObjectTypeSwitch, switchID), type)));
 		mainContent.AddChildTag(WebClientStatic::HtmlTagDuration(duration));
 		mainContent.AddChildTag(HtmlTagInputCheckboxWithLabel("inverted", Languages::TextInverted, "true", inverted));
 		if (manager.IsServerEnabled())

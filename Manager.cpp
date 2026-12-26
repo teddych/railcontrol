@@ -2016,6 +2016,80 @@ Accessory* Manager::GetAccessory(const ControlID controlID,
 	return nullptr;
 }
 
+std::string Manager::GetAccessoryBaseNameUsingAddresses(const ControlID controlID,
+	const Protocol protocol,
+	const std::vector<Address>& addresses,
+	const DataModel::ObjectIdentifier& exclude) const
+{
+	{
+		std::lock_guard<std::mutex> guard(accessoryMutex);
+		for (auto& a : accessories)
+		{
+			const Accessory* accessory = a.second;
+			if ((exclude.GetObjectType() == ObjectTypeAccessory) && (exclude.GetObjectID() == a.first))
+			{
+				continue;
+			}
+			if ((accessory->GetControlID() != controlID) || (accessory->GetProtocol() != protocol))
+			{
+				continue;
+			}
+			for (const Address address : addresses)
+			{
+				if (accessory->GetAddress() == address)
+				{
+					return accessory->GetName();
+				}
+			}
+		}
+	}
+	{
+		std::lock_guard<std::mutex> guard(switchMutex);
+		for (auto& s : switches)
+		{
+			const Switch* mySwitch = s.second;
+			if ((exclude.GetObjectType() == ObjectTypeSwitch) && (exclude.GetObjectID() == s.first))
+			{
+				continue;
+			}
+			if ((mySwitch->GetControlID() != controlID) || (mySwitch->GetProtocol() != protocol))
+			{
+				continue;
+			}
+			for (const Address address : addresses)
+			{
+				if (mySwitch->UsesAddress(address))
+				{
+					return mySwitch->GetName();
+				}
+			}
+		}
+	}
+	{
+		std::lock_guard<std::mutex> guard(signalMutex);
+		for (auto& s : signals)
+		{
+			const Signal* signal = s.second;
+			if ((exclude.GetObjectType() == ObjectTypeSignal) && (exclude.GetObjectID() == s.first))
+			{
+				continue;
+			}
+			if ((signal->GetControlID() != controlID) || (signal->GetProtocol() != protocol))
+			{
+				continue;
+			}
+			for (const Address address : addresses)
+			{
+				if (signal->UsesAddress(address))
+				{
+					return signal->GetName();
+				}
+			}
+		}
+	}
+	return std::string();
+}
+
 const std::string& Manager::GetAccessoryName(const AccessoryID accessoryID) const
 {
 	std::lock_guard<std::mutex> guard(accessoryMutex);

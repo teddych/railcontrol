@@ -18,9 +18,11 @@ along with RailControl; see the file LICENCE. If not see
 <http://www.gnu.org/licenses/>.
 */
 
+#include <algorithm>
 #include <map>
 #include <string>
 #include <sys/time.h>
+#include <vector>
 
 #include "DataModel/DataModel.h"
 #include "DataModel/AccessoryConfig.h"
@@ -69,6 +71,7 @@ namespace Server { namespace Web
 		commands.Add("accessoryget", [this](const Arguments& arguments) { HandleAccessoryGet(arguments); });
 		commands.Add("accessoryrelease", [this](const Arguments& arguments) { HandleAccessoryRelease(arguments); });
 		commands.Add("accessoryaddress", [this](const Arguments& arguments) { HandleAccessoryAddress(arguments); });
+		commands.Add("checkaccessoryaddress", [this](const Arguments& arguments) { HandleCheckAccessoryAddress(arguments); });
 	}
 
 	void WebClientAccessory::HandleAccessoryEdit(const map<string, string>& arguments)
@@ -168,6 +171,7 @@ namespace Server { namespace Web
 		mainContent.AddChildTag(html.HtmlTagControlAccessory(controlId, "accessory", accessoryID));
 		mainContent.AddChildTag(HtmlTag("div").AddId("select_protocol").AddChildTag(html.HtmlTagMatchKeyProtocolAccessory(controlId, matchKey, protocol)));
 		mainContent.AddChildTag(HtmlTag("div").AddId("select_address").AddChildTag(WebClientStatic::HtmlTagAccessoryAddress(connectionType, address, port)));
+		mainContent.AddChildTag(HtmlTag("div").AddId("address_used").AddChildTag(html.HtmlTagAddressUsed(controlId, protocol, address, ObjectIdentifier(ObjectTypeAccessory, accessoryID), accessoryType)));
 		mainContent.AddChildTag(WebClientStatic::HtmlTagDuration(duration));
 		mainContent.AddChildTag(HtmlTagInputCheckboxWithLabel("inverted", Languages::TextInverted, "true", inverted));
 		if (manager.IsServerEnabled())
@@ -353,6 +357,29 @@ namespace Server { namespace Web
 		const Address address = static_cast<Address>(Utils::Utils::GetIntegerMapEntry(arguments, "address", AddressDefault));
 		const AddressPort port = static_cast<AddressPort>(Utils::Utils::GetIntegerMapEntry(arguments, "port", AddressPortRed));
 		client.ReplyHtmlWithHeader(WebClientStatic::HtmlTagAccessoryAddress(type, address, port));
+	}
+
+	void WebClientAccessory::HandleCheckAccessoryAddress(const map<string, string>& arguments)
+	{
+		const ControlID controlId = Utils::Utils::GetIntegerMapEntry(arguments, "control", ControlIdNone);
+		const Protocol protocol = static_cast<Protocol>(Utils::Utils::GetIntegerMapEntry(arguments, "protocol", ProtocolNone));
+		const Address address = Utils::Utils::GetIntegerMapEntry(arguments, "address", AddressNone);
+
+		// the edited object is excluded, the type is needed for the additional addresses of switches and signals
+		ObjectIdentifier identifier(ObjectTypeAccessory, Utils::Utils::GetIntegerMapEntry(arguments, "accessory", AccessoryNone));
+		AccessoryType type = DataModel::AccessoryTypeDefault;
+		if (arguments.count("switch") > 0)
+		{
+			identifier = ObjectIdentifier(ObjectTypeSwitch, Utils::Utils::GetIntegerMapEntry(arguments, "switch", SwitchNone));
+			type = static_cast<AccessoryType>(Utils::Utils::GetIntegerMapEntry(arguments, "type", DataModel::SwitchTypeLeft));
+		}
+		else if (arguments.count("signal") > 0)
+		{
+			identifier = ObjectIdentifier(ObjectTypeSignal, Utils::Utils::GetIntegerMapEntry(arguments, "signal", SignalNone));
+			type = static_cast<AccessoryType>(Utils::Utils::GetIntegerMapEntry(arguments, "type", DataModel::SignalTypeSimpleLeft));
+		}
+
+		client.ReplyHtmlWithHeader(html.HtmlTagAddressUsed(controlId, protocol, address, identifier, type));
 	}
 }} // namespace Server::Web
 

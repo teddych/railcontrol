@@ -68,7 +68,8 @@ namespace Server { namespace Web
 
 
 			static HtmlTag HtmlTagProtocol(const std::map<std::string,Protocol>& protocolMap,
-				const Protocol selectedProtocol);
+				const Protocol selectedProtocol,
+				const std::string& onchange = "");
 
 			static HtmlTag HtmlTagAccessoryAddress(const DataModel::AccessoryType type,
 				const Address address,

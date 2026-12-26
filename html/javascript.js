@@ -2837,7 +2837,66 @@ function loadProtocol(type, ID)
 	{
 		url += '&matchkey=' + encodeURIComponent(selectMatchKey.value);
 	}
-	requestUpdateItem(elementName, url);
+	// the protocol may have changed, so the address has to be checked again (accessory, switch and signal)
+	requestUpdateItem(elementName, url, checkAccessoryAddress);
+}
+
+function checkAccessoryAddress()
+{
+	var elementName = 'address_used';
+	var addressUsed = document.getElementById(elementName);
+	if (!addressUsed)
+	{
+		return;
+	}
+	var form = document.getElementById('editform');
+	if (!form)
+	{
+		return;
+	}
+	var elements = form.elements;
+	if (!elements['control'] || !elements['address'])
+	{
+		return;
+	}
+	var url = '/?cmd=checkaccessoryaddress';
+	url += '&control=' + encodeURIComponent(elements['control'].value);
+	if (elements['protocol'])
+	{
+		url += '&protocol=' + encodeURIComponent(elements['protocol'].value);
+	}
+	url += '&address=' + encodeURIComponent(elements['address'].value);
+	if (elements['switch'])
+	{
+		url += '&switch=' + encodeURIComponent(elements['switch'].value);
+		if (elements['type'])
+		{
+			url += '&type=' + encodeURIComponent(elements['type'].value);
+		}
+	}
+	else if (elements['signal'])
+	{
+		url += '&signal=' + encodeURIComponent(elements['signal'].value);
+		if (elements['signaltype'])
+		{
+			url += '&type=' + encodeURIComponent(elements['signaltype'].value);
+		}
+	}
+	else if (elements['accessory'])
+	{
+		url += '&accessory=' + encodeURIComponent(elements['accessory'].value);
+	}
+	// no "Loading..." while typing, the element is only updated with the answer
+	var xmlHttp = new XMLHttpRequest();
+	xmlHttp.onreadystatechange = function() {
+		if (xmlHttp.readyState != 4 || xmlHttp.status != 200)
+		{
+			return;
+		}
+		updateItem(elementName, xmlHttp.responseText);
+	}
+	xmlHttp.open('GET', url, true);
+	xmlHttp.send(null);
 }
 
 function loadQrCode()

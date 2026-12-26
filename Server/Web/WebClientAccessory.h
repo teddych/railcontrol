@@ -52,6 +52,7 @@ namespace Server { namespace Web
 			void HandleAccessoryGet(const std::map<std::string,std::string>& arguments);
 			void HandleAccessoryRelease(const std::map<std::string,std::string>& arguments);
 			void HandleAccessoryAddress(const std::map<std::string,std::string>& arguments);
+			void HandleCheckAccessoryAddress(const std::map<std::string,std::string>& arguments);
 	};
 }} // namespace Server::Web
 

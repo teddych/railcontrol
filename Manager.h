@@ -264,6 +264,15 @@ class Manager
 			}
 		}
 
+		// Returns the name of the first accessory, switch or signal of the given control and protocol
+		// that uses at least one of the given addresses (including the additional addresses of
+		// three way switches and signals). The object exclude (e.g. the edited object) is ignored.
+		// Returns an empty string if no object uses one of the addresses.
+		std::string GetAccessoryBaseNameUsingAddresses(const ControlID controlID,
+			const Protocol protocol,
+			const std::vector<Address>& addresses,
+			const DataModel::ObjectIdentifier& exclude) const;
+
 		void AccessoryBaseState(const ControlType controlType,
 			const ControlID controlID,
 			const Protocol protocol,

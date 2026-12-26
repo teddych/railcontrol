@@ -71,6 +71,7 @@ const char* Languages::languages[MaxTexts][MaxLanguages] =
 /* TextAddingFeedback */ { "Adding feedback {0}", "Rückmelder {0} hinzugefügt", "Retroseñal añadido" },
 /* TextAddingRouteToTimetable */ { "Adding route {0} to timetable", "Füge Fahrstrasse {0} zum Fahrplan hinzu", "Añadando itinerario {0} al horario" },
 /* TextAddress */ { "Address", "Adresse", "Dirección" },
+/* TextAddressAlreadyUsedBy */ { "Address already used by", "Adresse bereits verwendet von", "Dirección ya usada por" },
 /* TextAddressMustBeHigherThen0 */ { "Address must be higher then 0", "Adresse muss grösser sein als 0", "Dirección tiene que ser mas que 0" },
 /* TextAddresses */ { "Addresses", "Adressen", "Direcciones" },
 /* TextAllLocosInManualMode */ { "All locos are in manual mode now", "Alle Lokomotiven sind nun im Modus manuell", "Todas las locomotoras están en modo manual" },

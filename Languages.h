@@ -71,6 +71,7 @@ class Languages
 			TextAddingFeedback,
 			TextAddingRouteToTimetable,
 			TextAddress,
+			TextAddressAlreadyUsedBy,
 			TextAddressMustBeHigherThen0,
 			TextAddresses,
 			TextAllLocosInManualMode,

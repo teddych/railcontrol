@@ -18,6 +18,7 @@ along with RailControl; see the file LICENCE. If not see
 <http://www.gnu.org/licenses/>.
 */
 
+#include <algorithm>
 #include <map>
 #include <string>
 #include <vector>
@@ -31,6 +32,7 @@ along with RailControl; see the file LICENCE. If not see
 #include "Server/Web/HtmlTagInputCheckboxWithLabel.h"
 #include "Server/Web/HtmlTagInputHidden.h"
 #include "Server/Web/HtmlTagInputIntegerWithLabel.h"
+#include "Server/Web/HtmlTagInputTextWithLabel.h"
 #include "Server/Web/HtmlTagSelect.h"
 #include "Server/Web/HtmlTagSelectWithLabel.h"
 #include "Server/Web/WebClientHtml.h"
@@ -67,7 +69,7 @@ namespace Server { namespace Web
 		map<string,AccessoryConfig> matchKeyMap = manager.GetUnmatchedAccessoriesOfControl(controlId, selectedMatchKey);
 		content.AddChildTag(WebClientStatic::HtmlTagMatchKey(matchKeyMap, selectedMatchKey));
 		map<string,Protocol> protocolMap = manager.AccessoryProtocolsOfControl(controlId);
-		content.AddChildTag(WebClientStatic::HtmlTagProtocol(protocolMap, selectedProtocol));
+		content.AddChildTag(WebClientStatic::HtmlTagProtocol(protocolMap, selectedProtocol, "checkAccessoryAddress();"));
 		return content;
 	}
 
@@ -99,11 +101,88 @@ namespace Server { namespace Web
 		return content;
 	}
 
-	HtmlTag WebClientHtml::HtmlTagProtocolAccessory(const ControlID controlID,
-		const Protocol selectedProtocol) const
+	vector<Address> WebClientHtml::AccessoryBaseAddresses(const ObjectIdentifier& identifier,
+		const Address address,
+		const AccessoryType accessoryType) const
 	{
-		map<string,Protocol> protocolMap = manager.AccessoryProtocolsOfControl(controlID);
-		return WebClientStatic::HtmlTagProtocol(protocolMap, selectedProtocol);
+		vector<Address> addresses;
+		addresses.push_back(address);
+		switch (identifier.GetObjectType())
+		{
+			case ObjectTypeSwitch:
+				if (accessoryType == SwitchTypeThreeWay)
+				{
+					addresses.push_back(address + 1);
+				}
+				break;
+
+			case ObjectTypeSignal:
+			{
+				Signal signalDummy(&manager, SignalNone);
+				const Signal* signal = manager.GetSignal(identifier.GetObjectID());
+				if ((signal == nullptr) || (signal->GetAccessoryType() != accessoryType))
+				{
+					signalDummy.SetAccessoryType(accessoryType);
+					signal = &signalDummy;
+				}
+				for (AddressOffset state = 0; state <= SignalStateMax; ++state)
+				{
+					const AddressOffset offset = signal->GetStateAddressOffset(static_cast<AccessoryState>(state));
+					if (offset < 0)
+					{
+						continue;
+					}
+					const Address signalAddress = address + (offset >> 1);
+					if (std::find(addresses.begin(), addresses.end(), signalAddress) == addresses.end())
+					{
+						addresses.push_back(signalAddress);
+					}
+				}
+				break;
+			}
+
+			default:
+				break;
+		}
+		return addresses;
+	}
+
+	HtmlTag WebClientHtml::HtmlTagAddressUsed(const ControlID controlID,
+		const Protocol protocol,
+		const Address address,
+		const ObjectIdentifier& identifier,
+		const AccessoryType accessoryType) const
+	{
+		if ((controlID == ControlIdNone) || (address == AddressNone))
+		{
+			return HtmlTag();
+		}
+		// use the protocol that the protocol selector shows (the first one, if the given one is not available)
+		Protocol usedProtocol = protocol;
+		const map<string,Protocol> protocolMap = manager.AccessoryProtocolsOfControl(controlID);
+		if (protocolMap.size() > 0)
+		{
+			bool found = false;
+			for (const std::pair<const string,Protocol>& entry : protocolMap)
+			{
+				if (entry.second == protocol)
+				{
+					found = true;
+					break;
+				}
+			}
+			if (!found)
+			{
+				usedProtocol = protocolMap.begin()->second;
+			}
+		}
+		const vector<Address> addresses = AccessoryBaseAddresses(identifier, address, accessoryType);
+		const string name = manager.GetAccessoryBaseNameUsingAddresses(controlID, usedProtocol, addresses, identifier);
+		if (name.size() == 0)
+		{
+			return HtmlTag();
+		}
+		return HtmlTagInputTextWithLabel("addressused", Languages::TextAddressAlreadyUsedBy, name, HtmlTagInput::StyleDisabled);
 	}
 
 	HtmlTag WebClientHtml::HtmlTagPosition(const LayoutPosition posx,

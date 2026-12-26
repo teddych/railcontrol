@@ -565,6 +565,20 @@ label {
 	background-color: #f88;
 }
 
+#address_used label {
+	color: red;
+	font-weight: bold;
+}
+
+#address_used input {
+	background-color: #f88;
+	border: solid 2px red;
+	color: black;
+	-webkit-text-fill-color: black;
+	opacity: 1;
+	font-weight: bold;
+}
+
 input {
 	display: inline-block;
 	width: 240px;
