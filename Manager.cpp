@@ -3518,7 +3518,7 @@ bool Manager::RouteSave(RouteID routeID,
 	}
 
 	// if we have a new object we have to update routeID
-	if (routeID == 0)
+	if (routeID == RouteNone)
 	{
 		routeID = route->GetID();
 		for (auto atLock : relationsAtLock)
@@ -3528,6 +3528,10 @@ bool Manager::RouteSave(RouteID routeID,
 		for (auto atUnlock : relationsAtUnlock)
 		{
 			atUnlock->ObjectID1(routeID);
+		}
+		for (DataModel::Relation* condition : conditions)
+		{
+			condition->ObjectID1(routeID);
 		}
 	}
 

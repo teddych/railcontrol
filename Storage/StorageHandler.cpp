@@ -243,6 +243,7 @@ namespace Storage
 	{
 		sqlite.DeleteRelationsFrom(DataModel::Relation::RelationTypeRouteAtLock, routeID);
 		sqlite.DeleteRelationsFrom(DataModel::Relation::RelationTypeRouteAtUnlock, routeID);
+		sqlite.DeleteRelationsFrom(DataModel::Relation::RelationTypeRouteConditions, routeID);
 		sqlite.DeleteObject(ObjectTypeRoute, routeID);
 	}
 
