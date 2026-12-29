@@ -5209,6 +5209,110 @@ void Manager::LocoBaseStopAllImmediately(__attribute__((unused)) const ControlTy
 	// FIXME: publishing is missing
 }
 
+bool Manager::GlobalMute() const
+{
+	std::lock_guard<std::mutex> guard(globalMuteMutex);
+	return globalMuteActive;
+}
+
+void Manager::GlobalMute(const ControlType controlType, const bool mute)
+{
+	std::vector<MutedLocoFunction> actions;
+	if (mute)
+	{
+		{
+			std::lock_guard<std::mutex> muteGuard(globalMuteMutex);
+			if (globalMuteActive)
+			{
+				return;
+			}
+			globalMuteActive = true;
+			globalMutedFunctions.clear();
+		}
+
+		std::vector<MutedLocoFunction> toRemember;
+		{
+			std::lock_guard<std::mutex> guard(locoMutex);
+			for (const auto& entry : locos)
+			{
+				const Loco* loco = entry.second;
+				if (!loco)
+				{
+					continue;
+				}
+				const ObjectIdentifier id(ObjectTypeLoco, loco->GetID());
+				const std::vector<DataModel::LocoFunctionEntry> funcs = loco->GetFunctionStates();
+				bool hasMuteFunction = false;
+				for (const auto& fn : funcs)
+				{
+					if (fn.type == DataModel::LocoFunctionTypeNone)
+					{
+						continue;
+					}
+					if (fn.icon == DataModel::LocoFunctionIconNoSound)
+					{
+						hasMuteFunction = true;
+						if (fn.state == DataModel::LocoFunctionStateOff)
+						{
+							toRemember.push_back(MutedLocoFunction{id, fn.nr, DataModel::LocoFunctionStateOff});
+							actions.push_back(MutedLocoFunction{id, fn.nr, DataModel::LocoFunctionStateOn});
+						}
+						break;
+					}
+				}
+				if (hasMuteFunction)
+				{
+					continue;
+				}
+				for (const auto& fn : funcs)
+				{
+					if (fn.type == DataModel::LocoFunctionTypeNone || fn.state != DataModel::LocoFunctionStateOn)
+					{
+						continue;
+					}
+					if (fn.icon == DataModel::LocoFunctionIconSoundGeneral
+						|| fn.icon == DataModel::LocoFunctionIconRunning1
+						|| fn.icon == DataModel::LocoFunctionIconRunning2
+						|| fn.icon == DataModel::LocoFunctionIconEngine1
+						|| fn.icon == DataModel::LocoFunctionIconEngine2)
+					{
+						toRemember.push_back(MutedLocoFunction{id, fn.nr, DataModel::LocoFunctionStateOn});
+						actions.push_back(MutedLocoFunction{id, fn.nr, DataModel::LocoFunctionStateOff});
+					}
+				}
+			}
+		}
+
+		{
+			std::lock_guard<std::mutex> muteGuard(globalMuteMutex);
+			globalMutedFunctions = std::move(toRemember);
+		}
+	}
+	else
+	{
+		std::lock_guard<std::mutex> muteGuard(globalMuteMutex);
+		if (!globalMuteActive)
+		{
+			return;
+		}
+		globalMuteActive = false;
+		actions.swap(globalMutedFunctions);
+	}
+
+	for (const auto& act : actions)
+	{
+		LocoBaseFunctionState(controlType, act.locoIdentifier, static_cast<DataModel::LocoFunctionIcon>(act.functionNr), act.previousState);
+	}
+
+	{
+		std::lock_guard<std::mutex> guard(controlMutex);
+		for (auto& control : controls)
+		{
+			control.second->GlobalMute(controlType, mute);
+		}
+	}
+}
+
 bool Manager::IsAnyLocoBaseInAutoMode(string& locoBaseName) const
 {
 	{

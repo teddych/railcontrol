@@ -87,6 +87,16 @@ namespace Server { namespace Web
 		tabMenu.AddChildTag(WebClientStatic::HtmlTagTabMenuItem("accessory", Languages::TextAccessory));
 		tabMenu.AddChildTag(WebClientStatic::HtmlTagTabMenuItem("automode", Languages::TextAutomode));
 		tabMenu.AddChildTag(WebClientStatic::HtmlTagTabMenuItem("database", Languages::TextDatabase));
+		{
+			const Languages::Language lang = Languages::GetDefaultLanguage();
+			const string shortcutsLabel = (lang == Languages::DE) ? "Tastatur" : ((lang == Languages::ES) ? "Teclado" : "Shortcuts");
+			HtmlTag shortcutsTabBtn("button");
+			shortcutsTabBtn.AddClass("tab_button");
+			shortcutsTabBtn.AddId("tab_button_shortcuts");
+			shortcutsTabBtn.AddAttribute("onclick", "ShowTab('shortcuts');");
+			shortcutsTabBtn.AddContent(shortcutsLabel);
+			tabMenu.AddChildTag(shortcutsTabBtn);
+		}
 		content.AddChildTag(tabMenu);
 
 		HtmlTag formContent("form");
@@ -111,7 +121,23 @@ namespace Server { namespace Web
 		else if (browserUrls.size() > 1)
 		{
 			const string& savedUrl = manager.GetDefaultClientUrl();
-			defaultClientUrl = (browserUrls.count(savedUrl) == 1 ? savedUrl : browserUrls.begin()->first);
+			if (browserUrls.count(savedUrl) == 1)
+			{
+				defaultClientUrl = savedUrl;
+			}
+			else
+			{
+				defaultClientUrl = browserUrls.begin()->first;
+				for (const auto& entry : browserUrls)
+				{
+					const string& u = entry.first;
+					if (u.find("localhost") == string::npos && u.find("127.0.0.1") == string::npos && u.find("[::1]") == string::npos)
+					{
+						defaultClientUrl = u;
+						break;
+					}
+				}
+			}
 			HtmlTag urlSelector("div");
 			urlSelector.AddClass("input_select_with_label");
 			urlSelector.AddChildTag(HtmlTagLabel(Languages::TextDefaultClientUrl, "s_defaultclienturl"));
@@ -181,6 +207,12 @@ namespace Server { namespace Web
 				.AddContent(Languages::TextExportDatabase));
 		}
 		formContent.AddChildTag(databaseContent);
+
+		HtmlTag shortcutsContent("div");
+		shortcutsContent.AddId("tab_shortcuts");
+		shortcutsContent.AddClass("tab_content");
+		shortcutsContent.AddClass("hidden");
+		formContent.AddChildTag(shortcutsContent);
 
 		content.AddChildTag(HtmlTag("div").AddClass("popup_content").AddChildTag(formContent));
 		content.AddChildTag(HtmlTagButtonCancel());
