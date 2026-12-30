@@ -64,6 +64,14 @@ namespace Hardware
 				SetCommunicationError();
 				return;
 			}
+		}
+
+		void EsuCAN::Start()
+		{
+			if (!tcp.IsConnected())
+			{
+				return;
+			}
 			SendActivateBoosterUpdates();
 			SendQueryLocos();
 			SendQueryAccessories();

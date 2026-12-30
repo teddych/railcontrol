@@ -51,6 +51,8 @@ namespace Hardware
 
 				virtual ~EsuCAN();
 
+				void Start() override;
+
 				inline Hardware::Capabilities GetCapabilities() const override
 				{
 					return Hardware::CapabilityLoco
