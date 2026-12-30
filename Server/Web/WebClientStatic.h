@@ -29,6 +29,7 @@ along with RailControl; see the file LICENCE. If not see
 #include "DataModel/Track.h"
 #include "Server/Web/HtmlTag.h"
 #include "Server/Web/HtmlTagInputHidden.h"
+#include "Server/Web/HtmlTagInputTextWithLabel.h"
 #include "Server/Web/HtmlTagSelectWithLabel.h"
 
 namespace Server { namespace Web
@@ -51,18 +52,19 @@ namespace Server { namespace Web
 			static HtmlTag HtmlTagMatchKey(const std::map<std::string,T>& matchKeyMap,
 				const std::string& selectedMatchKey)
 			{
-				if (matchKeyMap.size() == 0)
+				if ((matchKeyMap.size() == 0) && (selectedMatchKey.size() == 0))
 				{
 					return HtmlTagInputHidden("matchkey", "");
 				}
 
-				std::map<std::string,std::string> options;
-				for (const std::pair<const std::string,T>& matchKey : matchKeyMap)
-				{
-					const std::string& key = matchKey.second.GetMatchKey();
-					options[key] = key;
-				}
-				return HtmlTagSelectWithLabel("matchkey", Languages::TextNameInControl, options, selectedMatchKey);
+				// the match key is only shown, it can not be changed by the user
+				// disabled inputs are not submitted, so the value is transmitted with a hidden input
+				HtmlTag content;
+				content.AddChildTag(HtmlTagInputTextWithLabel("matchkeydisplay", Languages::TextNameInControl, selectedMatchKey, HtmlTagInput::StyleDisabled));
+				HtmlTagInputHidden hidden("matchkey", selectedMatchKey);
+				hidden.AddId("s_matchkey");
+				content.AddChildTag(hidden);
+				return content;
 			}
 
 
