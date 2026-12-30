@@ -178,6 +178,16 @@ namespace Hardware
 				return functions.GetFunctionStates();
 			}
 
+			inline DataModel::LocoFunctionType GetFunctionType(const DataModel::LocoFunctionNr nr) const
+			{
+				return functions.GetFunctionType(nr);
+			}
+
+			inline DataModel::LocoFunctionIcon GetFunctionIcon(const DataModel::LocoFunctionNr nr) const
+			{
+				return functions.GetFunctionIcon(nr);
+			}
+
 			inline const std::string& GetMatchKey() const
 			{
 				return matchKey;
@@ -267,6 +277,13 @@ namespace Hardware
 			inline const std::map<std::string,LocoCacheEntry>& GetAll() const
 			{
 				return entries;
+			}
+
+			// returns nullptr if no entry with this match key exists
+			inline LocoCacheEntry* GetEntry(const std::string& matchKey)
+			{
+				std::map<std::string,LocoCacheEntry>::iterator entry = entries.find(matchKey);
+				return (entry == entries.end() ? nullptr : &(entry->second));
 			}
 
 			void SetLocoId(const LocoID locoId, const std::string& matckKey);

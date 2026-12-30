@@ -37,8 +37,8 @@ namespace Hardware
 	namespace Protocols
 	{
 		const char* const EsuCAN::CommandActivateBoosterUpdates = "request(1,view)\n";
-		const char* const EsuCAN::CommandQueryLocos = "queryObjects(10,addr,name)\n";
-		const char* const EsuCAN::CommandQueryAccessories = "queryObjects(11,addr,protocol,name1,name2,name3)\n";
+		const char* const EsuCAN::CommandQueryLocos = "queryObjects(10,protocol,addr,name)\n";
+		const char* const EsuCAN::CommandQueryAccessories = "queryObjects(11,protocol,addr,name1,name2,name3)\n";
 		const char* const EsuCAN::CommandQueryFeedbacks = "queryObjects(26,ports)\n";
 
 		EsuCAN::EsuCAN(const HardwareParams* params, const std::string& controlName)
@@ -136,21 +136,75 @@ namespace Hardware
 			{
 				return;
 			}
+			// accessories are always switched by their ECoS object ID
 			const string command = "set(" + to_string(accessoryId) + ",state["
 				+ (state == DataModel::AccessoryStateOn ? "0" : "1") + "])\n";
 			Send(command.c_str());
 		}
 
-		Protocol EsuCAN::EcosProtocolToProtocol(const string& ecosProtocol)
+		Protocol EsuCAN::EcosLocoProtocolToProtocol(const string& ecosProtocol)
 		{
-			if ((ecosProtocol.compare(0, 2, "MM") == 0) || (ecosProtocol.compare("MOT") == 0))
+			// ECoS loco protocols: MM14, MM27, MM28, MMFKT, MFX, DCC14, DCC28, DCC128, SX32, LGB, ...
+			if (ecosProtocol.compare("MM14") == 0)
+			{
+				return ProtocolMM1;
+			}
+			if (ecosProtocol.compare("MM27") == 0)
+			{
+				return ProtocolMM15;
+			}
+			if (ecosProtocol.compare("MM28") == 0)
+			{
+				return ProtocolMM2;
+			}
+			if (ecosProtocol.compare("MFX") == 0)
+			{
+				return ProtocolMFX;
+			}
+			if (ecosProtocol.compare("DCC14") == 0)
+			{
+				return ProtocolDCC14;
+			}
+			if (ecosProtocol.compare("DCC28") == 0)
+			{
+				return ProtocolDCC28;
+			}
+			if (ecosProtocol.compare("DCC128") == 0)
+			{
+				return ProtocolDCC128;
+			}
+			if (ecosProtocol.compare("SX32") == 0)
+			{
+				return ProtocolSX1;
+			}
+			if (ecosProtocol.compare("MMFKT") == 0)
+			{
+				return ProtocolMMFX;
+			}
+			if (ecosProtocol.compare("LGB14") == 0)
+			{
+				return ProtocolLGB;
+			}
+			// protocol unknown to RailControl: loco can not be controlled
+			return ProtocolNone;
+		}
+
+		Protocol EsuCAN::EcosAccessoryProtocolToProtocol(const string& ecosProtocol)
+		{
+			// ECoS accessory protocols: MOT, DCC, NONE
+			if (ecosProtocol.compare("MOT") == 0)
 			{
 				return ProtocolMM;
 			}
-			if (ecosProtocol.compare(0, 3, "DCC") == 0)
+			if (ecosProtocol.compare("DCC") == 0)
 			{
 				return ProtocolDCC;
 			}
+			if (ecosProtocol.compare("NONE") == 0)
+			{
+				return ProtocolVIRT;
+			}
+			// protocol unknown to RailControl: accessory can not be controlled
 			return ProtocolNone;
 		}
 
@@ -159,7 +213,7 @@ namespace Hardware
 			int locoId;
 			{
 				std::lock_guard<std::mutex> lock(objectMappingMutex);
-				locoId = GetObjectId(locoAddressToObjectId, address);
+				locoId = GetObjectId(locoProtocolAddressToObjectId, protocol, address);
 			}
 			if (locoId == ObjectIdNone)
 			{
@@ -174,7 +228,7 @@ namespace Hardware
 			int accessoryId;
 			{
 				std::lock_guard<std::mutex> lock(objectMappingMutex);
-				accessoryId = GetObjectId(accessoryAddressToObjectId, address);
+				accessoryId = GetObjectId(accessoryProtocolAddressToObjectId, protocol, address);
 			}
 			if (accessoryId == ObjectIdNone)
 			{
@@ -184,43 +238,49 @@ namespace Hardware
 			return accessoryId;
 		}
 
-		void EsuCAN::SetMapping(std::map<Address,int>& addressToObjectId,
-			std::map<int,Address>& objectIdToAddress,
+		void EsuCAN::SetMapping(std::map<ProtocolAddress,int>& protocolAddressToObjectId,
+			std::map<int,ProtocolAddress>& objectIdToProtocolAddress,
 			const int objectId,
+			const Protocol protocol,
 			const Address address)
 		{
-			std::map<int,Address>::iterator oldAddress = objectIdToAddress.find(objectId);
-			if (oldAddress != objectIdToAddress.end())
+			std::map<int,ProtocolAddress>::iterator oldEntry = objectIdToProtocolAddress.find(objectId);
+			if (oldEntry != objectIdToProtocolAddress.end())
 			{
-				std::map<Address,int>::iterator oldObject = addressToObjectId.find(oldAddress->second);
-				if ((oldObject != addressToObjectId.end()) && (oldObject->second == objectId))
+				std::map<ProtocolAddress,int>::iterator oldObject = protocolAddressToObjectId.find(oldEntry->second);
+				if ((oldObject != protocolAddressToObjectId.end()) && (oldObject->second == objectId))
 				{
-					addressToObjectId.erase(oldObject);
+					protocolAddressToObjectId.erase(oldObject);
 				}
-				objectIdToAddress.erase(oldAddress);
 			}
-			if (address == AddressNone)
+			// protocol and address are remembered even if incomplete, because they can arrive in separate events
+			const ProtocolAddress key(protocol, address);
+			objectIdToProtocolAddress[objectId] = key;
+			if ((protocol == ProtocolNone) || (address == AddressNone))
 			{
 				return;
 			}
-			addressToObjectId[address] = objectId;
-			objectIdToAddress[objectId] = address;
+			protocolAddressToObjectId[key] = objectId;
 		}
 
-		int EsuCAN::GetObjectId(const std::map<Address,int>& addressToObjectId, const Address address)
+		int EsuCAN::GetObjectId(const std::map<ProtocolAddress,int>& protocolAddressToObjectId,
+			const Protocol protocol,
+			const Address address)
 		{
-			std::map<Address,int>::const_iterator it = addressToObjectId.find(address);
-			return (it == addressToObjectId.end() ? ObjectIdNone : it->second);
+			std::map<ProtocolAddress,int>::const_iterator it = protocolAddressToObjectId.find(ProtocolAddress(protocol, address));
+			return (it == protocolAddressToObjectId.end() ? ObjectIdNone : it->second);
 		}
 
-		Address EsuCAN::GetAddress(const std::map<int,Address>& objectIdToAddress, const int objectId)
+		EsuCAN::ProtocolAddress EsuCAN::GetProtocolAddress(const std::map<int,ProtocolAddress>& objectIdToProtocolAddress,
+			const int objectId)
 		{
-			std::map<int,Address>::const_iterator it = objectIdToAddress.find(objectId);
-			return (it == objectIdToAddress.end() ? AddressNone : it->second);
+			std::map<int,ProtocolAddress>::const_iterator it = objectIdToProtocolAddress.find(objectId);
+			return (it == objectIdToProtocolAddress.end() ? ProtocolAddress(ProtocolNone, AddressNone) : it->second);
 		}
 
 		void EsuCAN::Send(const char* data)
 		{
+			logger->HexOut(reinterpret_cast<const unsigned char*>(data), strlen(data));
 			int ret = tcp.Send(data);
 			if (ret < 0)
 			{
@@ -399,6 +459,13 @@ namespace Hardware
 				return;
 			}
 
+			if (Compare("get(", 4))
+			{
+				// the lines of a get reply have the same format as the lines of an event
+				ParseBlock(&EsuCAN::ParseEventLine);
+				return;
+			}
+
 			ParseBlock(nullptr);
 		}
 
@@ -424,6 +491,7 @@ namespace Hardware
 			SendActivateUpdates(locoId);
 
 			string name;
+			string ecosProtocol;
 			while (true)
 			{
 				string option;
@@ -442,19 +510,125 @@ namespace Hardware
 				{
 					address = Utils::Integer::StringToInteger(value, AddressNone);
 				}
+				else if (option.compare("protocol") == 0)
+				{
+					ecosProtocol = value;
+				}
 			}
 
-			SetLocoMapping(locoId, address);
+			const Protocol protocol = EcosLocoProtocolToProtocol(ecosProtocol);
+			address = LocoAddress(locoId, protocol, address);
+			// mapping is stored even for unknown protocols, a later protocol event can complete it
+			SetLocoMapping(locoId, protocol, address);
+			if (protocol == ProtocolNone)
+			{
+				// RailControl can not control this loco, so it is not offered for import
+				return;
+			}
 
 			LocoCacheEntry cacheEntry(locoCache.GetControlId());
 			cacheEntry.SetType(LocoTypeLoco);
+			// the ECoS object ID is the unique key of the loco
 			cacheEntry.SetMatchKey(locoId);
-			cacheEntry.SetProtocol(ProtocolServer);
+			cacheEntry.SetProtocol(protocol);
 			cacheEntry.SetAddress(address);
 			cacheEntry.SetName(name);
 			locoCache.Save(cacheEntry);
 
 			logger->Info(Languages::TextFoundLocoInEcosDatabase, address, name);
+
+			SendQueryLocoFunctions(locoId);
+		}
+
+		void EsuCAN::SendQueryLocoFunctions(const int locoId)
+		{
+			// the replies are handled in ParseLocoFunctionDescription and ParseLocoFunctionIcon
+			const string locoIdString = to_string(locoId);
+			for (DataModel::LocoFunctionNr nr = 0; nr <= MaxEcosLocoFunction; ++nr)
+			{
+				const string nrString = to_string(nr);
+				const string commandDesc = "get(" + locoIdString + ",funcdesc[" + nrString + "])\n";
+				Send(commandDesc.c_str());
+				const string commandIcon = "get(" + locoIdString + ",funcicon[" + nrString + "])\n";
+				Send(commandIcon.c_str());
+			}
+		}
+
+		void EsuCAN::ParseLocoFunctionDescription(const int loco, const string& value)
+		{
+			// format: funcdesc[nr,description] or funcdesc[nr,description,moment]
+			// description 0 means that the function does not exist
+			deque<string> valueList;
+			Utils::Utils::SplitString(value, ",", valueList);
+			if (valueList.size() < 2)
+			{
+				logger->Error(Languages::TextInvalidDataReceived);
+				return;
+			}
+			const DataModel::LocoFunctionNr nr = Utils::Integer::StringToInteger(valueList[0], 0);
+			const int description = Utils::Integer::StringToInteger(valueList[1], 0);
+			const bool moment = ((valueList.size() >= 3) && (valueList[2].compare("moment") == 0));
+
+			LocoCacheEntry* entry = locoCache.GetEntry(to_string(loco));
+			if (!entry)
+			{
+				return;
+			}
+
+			if (description == 0)
+			{
+				entry->ClearFunction(nr);
+				return;
+			}
+
+			DataModel::LocoFunctionIcon icon = entry->GetFunctionIcon(nr);
+			if (icon == DataModel::LocoFunctionIconNone)
+			{
+				icon = DataModel::LocoFunctionIconDefault;
+			}
+			const DataModel::LocoFunctionType type = (moment ? DataModel::LocoFunctionTypeMoment : DataModel::LocoFunctionTypePermanent);
+			entry->SetFunction(nr, type, icon, 0);
+		}
+
+		void EsuCAN::ParseLocoFunctionIcon(const int loco, const string& value)
+		{
+			// format: funcicon[nr,icon] or funcicon[nr,icon,category] or funcicon[nr,icon,category,moment]
+			deque<string> valueList;
+			Utils::Utils::SplitString(value, ",", valueList);
+			if (valueList.size() < 2)
+			{
+				logger->Error(Languages::TextInvalidDataReceived);
+				return;
+			}
+			const DataModel::LocoFunctionNr nr = Utils::Integer::StringToInteger(valueList[0], 0);
+
+			LocoCacheEntry* entry = locoCache.GetEntry(to_string(loco));
+			if (!entry)
+			{
+				return;
+			}
+
+			const DataModel::LocoFunctionType type = entry->GetFunctionType(nr);
+			if (type == DataModel::LocoFunctionTypeNone)
+			{
+				// function does not exist
+				return;
+			}
+
+			DataModel::LocoFunctionIcon icon = DataModel::LocoFunctionIconDefault;
+			if (valueList.size() >= 3)
+			{
+				const string& category = valueList[2];
+				if (category.compare("light") == 0)
+				{
+					icon = DataModel::LocoFunctionIconLight;
+				}
+				else if (category.compare("sound") == 0)
+				{
+					icon = DataModel::LocoFunctionIconSoundGeneral;
+				}
+			}
+			entry->SetFunction(nr, type, icon, 0);
 		}
 
 		void EsuCAN::ParseAccessoryData()
@@ -499,12 +673,19 @@ namespace Hardware
 				}
 			}
 
-			SetAccessoryMapping(accessoryId, address);
-			SetAccessoryProtocol(accessoryId, EcosProtocolToProtocol(ecosProtocol));
+			const Protocol protocol = EcosAccessoryProtocolToProtocol(ecosProtocol);
+			// mapping is stored even for unknown protocols, a later protocol event can complete it
+			SetAccessoryMapping(accessoryId, protocol, address);
+			if (protocol == ProtocolNone)
+			{
+				// RailControl can not control this accessory, so it is not offered for import
+				return;
+			}
 
 			AccessoryCacheEntry cacheEntry(accessoryCache.GetControlId());
+			// the ECoS object ID is the unique key of the accessory
 			cacheEntry.SetMatchKey(accessoryId);
-			cacheEntry.SetProtocol(ProtocolServer);
+			cacheEntry.SetProtocol(protocol);
 			cacheEntry.SetAddress(address);
 
 			if (name2.size())
@@ -682,7 +863,13 @@ namespace Hardware
 		{
 			if (option.compare("addr") == 0)
 			{
-				SetLocoMapping(loco, Utils::Integer::StringToInteger(value, AddressNone));
+				SetLocoAddress(loco, Utils::Integer::StringToInteger(value, AddressNone));
+				return;
+			}
+
+			if (option.compare("protocol") == 0)
+			{
+				SetLocoProtocol(loco, EcosLocoProtocolToProtocol(value));
 				return;
 			}
 
@@ -692,8 +879,22 @@ namespace Hardware
 				return;
 			}
 
-			const Address address = GetLocoAddress(loco);
-			if (address == AddressNone)
+			if (option.compare("funcdesc") == 0)
+			{
+				ParseLocoFunctionDescription(loco, value);
+				return;
+			}
+
+			if (option.compare("funcicon") == 0)
+			{
+				ParseLocoFunctionIcon(loco, value);
+				return;
+			}
+
+			const ProtocolAddress protocolAddress = GetLocoProtocolAddress(loco);
+			const Protocol protocol = protocolAddress.first;
+			const Address address = protocolAddress.second;
+			if ((protocol == ProtocolNone) || (address == AddressNone))
 			{
 				return;
 			}
@@ -701,14 +902,14 @@ namespace Hardware
 			if (option.compare("speed") == 0)
 			{
 				Speed speed = Utils::Integer::StringToInteger(value) << 3;
-				manager->LocoSpeed(ControlTypeHardware, controlID, ProtocolServer, address, speed);
+				manager->LocoSpeed(ControlTypeHardware, controlID, protocol, address, speed);
 				return;
 			}
 
 			if (option.compare("dir") == 0)
 			{
 				Orientation orientation = (Utils::Integer::StringToInteger(value) == 1 ? OrientationLeft : OrientationRight);
-				manager->LocoOrientation(ControlTypeHardware, controlID, ProtocolServer, address, orientation);
+				manager->LocoOrientation(ControlTypeHardware, controlID, protocol, address, orientation);
 				return;
 			}
 
@@ -724,7 +925,7 @@ namespace Hardware
 				DataModel::LocoFunctionNr function = Utils::Integer::StringToInteger(valueList[0], 0);
 				DataModel::LocoFunctionState on = Utils::Utils::StringToBool(valueList[1])
 					? DataModel::LocoFunctionStateOn : DataModel::LocoFunctionStateOff;
-				manager->LocoFunctionState(ControlTypeHardware, controlID, ProtocolServer, address, function, on);
+				manager->LocoFunctionState(ControlTypeHardware, controlID, protocol, address, function, on);
 				return;
 			}
 		}
@@ -784,7 +985,7 @@ namespace Hardware
 		{
 			if (option.compare("protocol") == 0)
 			{
-				SetAccessoryProtocol(accessory, EcosProtocolToProtocol(stringValue));
+				SetAccessoryProtocol(accessory, EcosAccessoryProtocolToProtocol(stringValue));
 				return;
 			}
 
@@ -792,20 +993,22 @@ namespace Hardware
 
 			if (option.compare("addr") == 0)
 			{
-				SetAccessoryMapping(accessory, (value > 0 ? value : AddressNone));
+				SetAccessoryAddress(accessory, (value > 0 ? value : AddressNone));
 				return;
 			}
 
 			if (option.compare("state") == 0)
 			{
-				const Address address = GetAccessoryAddress(accessory);
-				if (address == AddressNone)
+				const ProtocolAddress protocolAddress = GetAccessoryProtocolAddress(accessory);
+				const Protocol protocol = protocolAddress.first;
+				const Address address = protocolAddress.second;
+				if ((protocol == ProtocolNone) || (address == AddressNone))
 				{
 					return;
 				}
 				DataModel::AccessoryState state = (
 				    value == 0 ? DataModel::AccessoryStateOn : DataModel::AccessoryStateOff);
-				manager->AccessoryBaseState(ControlTypeHardware, controlID, ProtocolServer, address, state);
+				manager->AccessoryBaseState(ControlTypeHardware, controlID, protocol, address, state);
 				return;
 			}
 		}

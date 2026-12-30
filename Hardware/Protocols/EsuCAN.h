@@ -23,6 +23,7 @@ along with RailControl; see the file LICENCE. If not see
 #include <map>
 #include <mutex>
 #include <set>
+#include <utility>
 
 #include "DataModel/AccessoryConfig.h"
 #include "DataModel/FeedbackConfig.h"
@@ -63,22 +64,44 @@ namespace Hardware
 
 				void GetLocoProtocols(std::vector<Protocol>& protocols) const override
 				{
-					protocols.push_back(ProtocolServer);
+					protocols.push_back(ProtocolMM1);
+					protocols.push_back(ProtocolMM15);
+					protocols.push_back(ProtocolMM2);
+					protocols.push_back(ProtocolMFX);
+					protocols.push_back(ProtocolDCC14);
+					protocols.push_back(ProtocolDCC28);
+					protocols.push_back(ProtocolDCC128);
+					protocols.push_back(ProtocolSX1);
+					protocols.push_back(ProtocolMMFX);
+					protocols.push_back(ProtocolLGB);
 				}
 
 				bool LocoProtocolSupported(Protocol protocol) const override
 				{
-					return (protocol == ProtocolServer);
+					return ((protocol == ProtocolMM1)
+						|| (protocol == ProtocolMM15)
+						|| (protocol == ProtocolMM2)
+						|| (protocol == ProtocolMFX)
+						|| (protocol == ProtocolDCC14)
+						|| (protocol == ProtocolDCC28)
+						|| (protocol == ProtocolDCC128)
+						|| (protocol == ProtocolSX1)
+						|| (protocol == ProtocolMMFX)
+						|| (protocol == ProtocolLGB));
 				}
 
 				void GetAccessoryProtocols(std::vector<Protocol>& protocols) const override
 				{
-					protocols.push_back(ProtocolServer);
+					protocols.push_back(ProtocolMM);
+					protocols.push_back(ProtocolDCC);
+					protocols.push_back(ProtocolVIRT);
 				}
 
 				bool AccessoryProtocolSupported(Protocol protocol) const override
 				{
-					return (protocol == ProtocolServer);
+					return ((protocol == ProtocolMM)
+						|| (protocol == ProtocolDCC)
+						|| (protocol == ProtocolVIRT));
 				}
 
 				static void GetArgumentTypesAndHint(std::map<unsigned char, ArgumentType>& argumentTypes,
@@ -181,6 +204,9 @@ namespace Hardware
 				void ParseBoosterEvent();
 				void ParseLocoEvent(int loco);
 				void ParseLocoEventOption(const int loco, const std::string& option, const std::string& value);
+				void ParseLocoFunctionDescription(const int loco, const std::string& value);
+				void ParseLocoFunctionIcon(const int loco, const std::string& value);
+				void SendQueryLocoFunctions(const int locoId);
 				void ParseAccessoryEvent(int accessory);
 				void ParseAccessoryEventOption(const int accessory, const std::string& option, const std::string& stringValue);
 				void ParseFeedbackEvent(int feedback);
@@ -238,57 +264,97 @@ namespace Hardware
 
 				static const int ObjectIdNone = 0;
 
-				static void SetMapping(std::map<Address,int>& addressToObjectId,
-					std::map<int,Address>& objectIdToAddress,
+				// key of an ECoS object on the RailControl side
+				typedef std::pair<Protocol,Address> ProtocolAddress;
+
+				static void SetMapping(std::map<ProtocolAddress,int>& protocolAddressToObjectId,
+					std::map<int,ProtocolAddress>& objectIdToProtocolAddress,
 					const int objectId,
+					const Protocol protocol,
 					const Address address);
 
-				static int GetObjectId(const std::map<Address,int>& addressToObjectId, const Address address);
+				static int GetObjectId(const std::map<ProtocolAddress,int>& protocolAddressToObjectId,
+					const Protocol protocol,
+					const Address address);
 
-				static Address GetAddress(const std::map<int,Address>& objectIdToAddress, const int objectId);
+				static ProtocolAddress GetProtocolAddress(const std::map<int,ProtocolAddress>& objectIdToProtocolAddress,
+					const int objectId);
 
-				inline void SetLocoMapping(const int objectId, const Address address)
+				// mfx locos have no address in the ECoS (always 0), so the ECoS object ID is used as address
+				static inline Address LocoAddress(const int objectId, const Protocol protocol, const Address address)
+				{
+					if ((protocol == ProtocolMFX) && (address == AddressNone))
+					{
+						return static_cast<Address>(objectId);
+					}
+					return address;
+				}
+
+				inline void SetLocoMapping(const int objectId, const Protocol protocol, const Address address)
 				{
 					std::lock_guard<std::mutex> lock(objectMappingMutex);
-					SetMapping(locoAddressToObjectId, locoObjectIdToAddress, objectId, address);
+					SetMapping(locoProtocolAddressToObjectId, locoObjectIdToProtocolAddress, objectId, protocol,
+						LocoAddress(objectId, protocol, address));
+				}
+
+				inline void SetLocoAddress(const int objectId, const Address address)
+				{
+					std::lock_guard<std::mutex> lock(objectMappingMutex);
+					const ProtocolAddress old = GetProtocolAddress(locoObjectIdToProtocolAddress, objectId);
+					SetMapping(locoProtocolAddressToObjectId, locoObjectIdToProtocolAddress, objectId, old.first,
+						LocoAddress(objectId, old.first, address));
+				}
+
+				inline void SetLocoProtocol(const int objectId, const Protocol protocol)
+				{
+					std::lock_guard<std::mutex> lock(objectMappingMutex);
+					const ProtocolAddress old = GetProtocolAddress(locoObjectIdToProtocolAddress, objectId);
+					// an address substituted by the object ID is not a real address of the loco
+					const Address oldAddress = (((old.first == ProtocolMFX) && (old.second == static_cast<Address>(objectId)))
+						? AddressNone
+						: old.second);
+					SetMapping(locoProtocolAddressToObjectId, locoObjectIdToProtocolAddress, objectId, protocol,
+						LocoAddress(objectId, protocol, oldAddress));
 				}
 
 				int GetLocoObjectId(const Protocol protocol, const Address address);
 
-				inline Address GetLocoAddress(const int objectId)
+				inline ProtocolAddress GetLocoProtocolAddress(const int objectId)
 				{
 					std::lock_guard<std::mutex> lock(objectMappingMutex);
-					return GetAddress(locoObjectIdToAddress, objectId);
+					return GetProtocolAddress(locoObjectIdToProtocolAddress, objectId);
 				}
 
-				inline void SetAccessoryMapping(const int objectId, const Address address)
+				inline void SetAccessoryMapping(const int objectId, const Protocol protocol, const Address address)
 				{
 					std::lock_guard<std::mutex> lock(objectMappingMutex);
-					SetMapping(accessoryAddressToObjectId, accessoryObjectIdToAddress, objectId, address);
+					SetMapping(accessoryProtocolAddressToObjectId, accessoryObjectIdToProtocolAddress, objectId, protocol, address);
 				}
 
-				int GetAccessoryObjectId(const Protocol protocol, const Address address);
+				inline void SetAccessoryAddress(const int objectId, const Address address)
+				{
+					std::lock_guard<std::mutex> lock(objectMappingMutex);
+					const ProtocolAddress old = GetProtocolAddress(accessoryObjectIdToProtocolAddress, objectId);
+					SetMapping(accessoryProtocolAddressToObjectId, accessoryObjectIdToProtocolAddress, objectId, old.first, address);
+				}
 
 				inline void SetAccessoryProtocol(const int objectId, const Protocol protocol)
 				{
 					std::lock_guard<std::mutex> lock(objectMappingMutex);
-					accessoryObjectIdToProtocol[objectId] = protocol;
+					const ProtocolAddress old = GetProtocolAddress(accessoryObjectIdToProtocolAddress, objectId);
+					SetMapping(accessoryProtocolAddressToObjectId, accessoryObjectIdToProtocolAddress, objectId, protocol, old.second);
 				}
 
-				inline Protocol GetAccessoryProtocol(const int objectId)
+				int GetAccessoryObjectId(const Protocol protocol, const Address address);
+
+				inline ProtocolAddress GetAccessoryProtocolAddress(const int objectId)
 				{
 					std::lock_guard<std::mutex> lock(objectMappingMutex);
-					std::map<int,Protocol>::const_iterator it = accessoryObjectIdToProtocol.find(objectId);
-					return (it == accessoryObjectIdToProtocol.end() ? ProtocolNone : it->second);
+					return GetProtocolAddress(accessoryObjectIdToProtocolAddress, objectId);
 				}
 
-				static Protocol EcosProtocolToProtocol(const std::string& ecosProtocol);
-
-				inline Address GetAccessoryAddress(const int objectId)
-				{
-					std::lock_guard<std::mutex> lock(objectMappingMutex);
-					return GetAddress(accessoryObjectIdToAddress, objectId);
-				}
+				static Protocol EcosLocoProtocolToProtocol(const std::string& ecosProtocol);
+				static Protocol EcosAccessoryProtocolToProtocol(const std::string& ecosProtocol);
 
 				inline bool IsInLine(const size_t position) const
 				{
@@ -371,17 +437,18 @@ namespace Hardware
 				std::set<int> controlledLocos;
 
 				std::mutex objectMappingMutex;
-				std::map<Address,int> locoAddressToObjectId;
-				std::map<int,Address> locoObjectIdToAddress;
-				std::map<Address,int> accessoryAddressToObjectId;
-				std::map<int,Address> accessoryObjectIdToAddress;
-				std::map<int,Protocol> accessoryObjectIdToProtocol;
+				std::map<ProtocolAddress,int> locoProtocolAddressToObjectId;
+				std::map<int,ProtocolAddress> locoObjectIdToProtocolAddress;
+				std::map<ProtocolAddress,int> accessoryProtocolAddressToObjectId;
+				std::map<int,ProtocolAddress> accessoryObjectIdToProtocolAddress;
 
 				LocoCache locoCache;
 				AccessoryCache accessoryCache;
 				FeedbackCache feedbackCache;
 
 				static const int MinLocoId = 1000;
+				// the ECoS knows the functions F0 - F28
+				static const DataModel::LocoFunctionNr MaxEcosLocoFunction = 28;
 				static const int MinAccessoryId = 20000;
 				static const int MinFeedbackModuleId = 100;
 				// every ECoS feedback module has 16 ports and uses 2 bytes of feedbackMemory

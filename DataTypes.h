@@ -150,7 +150,10 @@ enum Protocol : uint8_t
 	ProtocolSX2 = 12,
 	ProtocolFMZ = 13,
 	ProtocolMultipleUnit = 14,
-	ProtocolEnd = ProtocolMultipleUnit
+	ProtocolMMFX = 15,
+	ProtocolLGB = 16,
+	ProtocolVIRT = 17,
+	ProtocolEnd = ProtocolVIRT
 };
 
 static const std::string ProtocolSymbols[] =
@@ -169,7 +172,10 @@ static const std::string ProtocolSymbols[] =
 	"SX1",
 	"SX2",
 	"FMZ",
-	"Multi"
+	"Multi",
+	"MMFX",
+	"LGB",
+	"VIRT"
 };
 
 enum AddressType : uint8_t

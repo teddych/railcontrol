@@ -57,11 +57,10 @@ namespace Server { namespace Web
 				}
 
 				std::map<std::string,std::string> options;
-				for (auto& matchKey : matchKeyMap)
+				for (const std::pair<const std::string,T>& matchKey : matchKeyMap)
 				{
-					const std::string& name = matchKey.second.GetName();
 					const std::string& key = matchKey.second.GetMatchKey();
-					options[key] = name + (name != key ? (" (" + key + ")") : "");
+					options[key] = key;
 				}
 				return HtmlTagSelectWithLabel("matchkey", Languages::TextNameInControl, options, selectedMatchKey);
 			}
