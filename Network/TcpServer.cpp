@@ -22,6 +22,7 @@ along with RailControl; see the file LICENCE. If not see
 #include <cstring>		//memset
 #include <netdb.h>
 #include <netinet/in.h>
+#include <netinet/tcp.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -127,7 +128,7 @@ namespace Network
 			return;
 		}
 
-		const int MaxClientsInQueue = 5;
+		const int MaxClientsInQueue = 64;
 		intResult = listen(serverSocket, MaxClientsInQueue);
 		if (intResult != 0)
 		{
@@ -216,6 +217,8 @@ namespace Network
 				continue;
 			}
 			Utils::Network::SetCloseOnExec(socketClient);
+			const int noDelay = 1;
+			setsockopt(socketClient, IPPROTO_TCP, TCP_NODELAY, &noDelay, sizeof(noDelay));
 
 			// create client
 			TcpConnection* connection = new TcpConnection(socketClient, &clientAddress);

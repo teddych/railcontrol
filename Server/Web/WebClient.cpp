@@ -208,7 +208,8 @@ namespace Server { namespace Web
 					ParseUrlEncodedArguments(body, arguments);
 				}
 			}
-			keepalive = (GetHeader(headers, "Connection", "close").compare("keep-alive") == 0);
+			const string connectionHeader = Utils::Utils::StringToLower(GetHeader(headers, "Connection", "keep-alive"));
+			keepalive = (connectionHeader.compare("close") != 0);
 			logger->Info(Languages::TextHttpRequest, method, GetUriWithArguments(method, uri, arguments));
 			if (!postFile.empty())
 			{
@@ -758,11 +759,9 @@ namespace Server { namespace Web
 			}
 
 			string s;
-			bool ok = server.NextUpdate(updateID, s);
+			bool ok = server.WaitForNextUpdate(updateID, s, run);
 			if (!ok)
 			{
-				// FIXME: use signaling instead of sleep
-				Utils::Utils::SleepForMilliseconds(100);
 				continue;
 			}
 
