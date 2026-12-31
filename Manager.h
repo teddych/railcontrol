@@ -477,7 +477,8 @@ class Manager
 			const DataModel::AccessoryType type,
 			const DataModel::AccessoryPulseDuration duration,
 			const bool inverted,
-			std::string& result);
+			std::string& result,
+			const bool swapAddresses = false);
 
 		bool SwitchDelete(const SwitchID switchID,
 			std::string& result);

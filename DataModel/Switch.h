@@ -41,7 +41,8 @@ namespace DataModel
 			Switch(const SwitchID switchID)
 			:	AccessoryBase(),
 				LayoutItem(switchID),
-				LockableItem()
+				LockableItem(),
+				swapAddresses(false)
 			{
 			}
 
@@ -51,6 +52,7 @@ namespace DataModel
 			}
 
 			Switch(const std::string& serialized)
+			:	swapAddresses(false)
 			{
 				Deserialize(serialized);
 			}
@@ -78,6 +80,16 @@ namespace DataModel
 				SetSizeFromType();
 			}
 
+			inline bool GetSwapAddresses() const
+			{
+				return swapAddresses;
+			}
+
+			inline void SetSwapAddresses(const bool swap)
+			{
+				swapAddresses = swap;
+			}
+
 			bool UsesAddress(Address address) const;
 
 			std::map<DataModel::AccessoryState,Languages::TextSelector> GetStateOptions() const;
@@ -94,5 +106,7 @@ namespace DataModel
 				SetWidth(Width1);
 				SetHeight(CalculateHeightFromType(GetAccessoryType()));
 			}
+
+			bool swapAddresses;
 	};
 } // namespace DataModel
