@@ -213,6 +213,11 @@ namespace Server { namespace Web
 		}
 	}
 
+	void WebServer::GlobalMute(__attribute__((unused)) const ControlType controlType, const bool mute)
+	{
+		AddUpdate(mute ? "globalmute;on=true" : "globalmute;on=false", Languages::TextLocoFunctionIconNoSound);
+	}
+
 	void WebServer::LocoBaseSpeed(__attribute__((unused)) const ControlType controlType,
 		__attribute__((unused)) const ControlID controlID,
 		const LocoID locoID,

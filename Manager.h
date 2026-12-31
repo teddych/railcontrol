@@ -697,6 +697,9 @@ class Manager
 
 		void LocoBaseStopAllImmediately(const ControlType controlType);
 
+		bool GlobalMute() const;
+		void GlobalMute(const ControlType controlType, const bool mute);
+
 		// Saves all objects and exports the database as SQL dump.
 		// Only possible if no loco and no multiple unit is in automode.
 		bool ExportDatabase(std::string& dump, std::string& result);
@@ -1291,6 +1294,16 @@ class Manager
 		std::thread initLocosThread;
 
 		bool serverEnabled;
+
+		struct MutedLocoFunction
+		{
+			DataModel::ObjectIdentifier locoIdentifier;
+			DataModel::LocoFunctionNr functionNr;
+			DataModel::LocoFunctionState previousState;
+		};
+		mutable std::mutex globalMuteMutex;
+		bool globalMuteActive = false;
+		std::vector<MutedLocoFunction> globalMutedFunctions;
 
 		const std::string unknownControl;
 		const std::string unknownLoco;

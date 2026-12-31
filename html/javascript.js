@@ -2560,6 +2560,12 @@ function dataUpdate(event)
 		var on = argumentMap.get('on');
 		setToggleButton(elementName, on);
 	}
+	else if (command == 'globalmute')
+	{
+		elementName = 'skip_globalmute';
+		var on = argumentMap.get('on');
+		setToggleButton(elementName, on);
+	}
 	else if (command == 'locospeed')
 	{
 		var speed = argumentMap.get('speed');
@@ -3238,6 +3244,18 @@ function startUp()
 			return true;
 		}, true);
 		body.addEventListener('keydown', function(event) {
+			if (document.body.classList.contains('rc-modern-ui'))
+			{
+				return true;
+			}
+			if (window.rcKeymap && window.rcKeymap.isCapturing())
+			{
+				return true;
+			}
+			if (typeof isEditableElement === 'function' && isEditableElement(document.activeElement))
+			{
+				return true;
+			}
 			let popup = document.getElementById('popup');
 			if (popup)
 			{
@@ -3247,7 +3265,22 @@ function startUp()
 					return true;
 				}
 			}
-			if (event.key === ' ')
+			let action = window.rcKeymap ? window.rcKeymap.matchAction(event) : null;
+			if (!action)
+			{
+				if (event.key === '8') action = 'speedUp';
+				else if (event.key === '2') action = 'speedDown';
+				else if (event.key === '9') action = 'speedFastUp';
+				else if (event.key === '3') action = 'speedFastDown';
+				else if (event.keyCode == 45) action = 'speedStop';
+				else if (event.key === '4') action = 'dirLeft';
+				else if (event.key === '6') action = 'dirRight';
+			}
+			if (!action)
+			{
+				return true;
+			}
+			if (action === 'boosterToggle')
 			{
 				let booster_button = document.getElementById('skip_booster');
 				if (!booster_button)
@@ -3255,37 +3288,67 @@ function startUp()
 					return true;
 				}
 				let on = !booster_button.classList.contains('button_on');
-				let url = '/?cmd=booster&on=' + (on ? '1' : '0') + '';
-				fireRequestAndForget(url);
-				return false; 
+				fireRequestAndForget('/?cmd=booster&on=' + (on ? '1' : '0'));
+				event.preventDefault();
+				return false;
 			}
-			else if ((event.keyCode == 38) || (event.key === '8')) // arrow up
+			else if (action === 'globalMute')
+			{
+				let mute_button = document.getElementById('skip_globalmute');
+				let on = mute_button ? !mute_button.classList.contains('button_on') : true;
+				fireRequestAndForget('/?cmd=globalmute&on=' + (on ? '1' : '0'));
+				event.preventDefault();
+				return false;
+			}
+			else if (action === 'stopAll')
+			{
+				fireRequestAndForget('/?cmd=stopallimmediately');
+				event.preventDefault();
+				return false;
+			}
+			else if (action === 'speedUp')
 			{
 				locoSpeedChange(+8);
+				event.preventDefault();
 			}
-			else if ((event.keyCode == 40) || (event.key === '2')) // arrow down
+			else if (action === 'speedDown')
 			{
 				locoSpeedChange(-8);
+				event.preventDefault();
 			}
-			else if ((event.keyCode == 33) || (event.key === '9')) // arrow page up
+			else if (action === 'speedFastUp')
 			{
 				locoSpeedChange(+80);
+				event.preventDefault();
 			}
-			else if ((event.keyCode == 34) || (event.key === '3')) // arrow page down
+			else if (action === 'speedFastDown')
 			{
 				locoSpeedChange(-80);
+				event.preventDefault();
 			}
-			else if ((event.keyCode == 45) || (event.key === '0')) // 0
+			else if (action === 'speedStop')
 			{
 				locoSpeedChange(-1024);
+				event.preventDefault();
 			}
-			else if ((event.keyCode == 37) || (event.key === '4')) // arrow left
+			else if (action === 'dirLeft')
 			{
 				locoOrientationChange(0);
+				event.preventDefault();
 			}
-			else if ((event.keyCode == 39) || (event.key === '6')) // arrow right
+			else if (action === 'dirRight')
 			{
 				locoOrientationChange(1);
+				event.preventDefault();
+			}
+			else if (action.indexOf('fn') === 0)
+			{
+				let fnNr = parseInt(action.substring(2), 10);
+				if (!isNaN(fnNr))
+				{
+					locoFunctionToggle(fnNr);
+					event.preventDefault();
+				}
 			}
 		}, true);
 	}
@@ -3319,6 +3382,10 @@ function ShowTab(tabName)
 		return;
 	}
 	tab.classList.remove('hidden');
+	if (tabName === 'shortcuts' && window.rcKeymap)
+	{
+		window.rcKeymap.renderEditor(tab, { theme: 'legacy' });
+	}
 
 	var tabButtons = document.getElementsByClassName('tab_button');
 	if (!tabButtons)
@@ -3588,6 +3655,353 @@ function locoOrientationChange(orientation)
 	fireRequestAndForget(url);
 	return false;
 }
+
+function locoFunctionToggle(fnNr)
+{
+	let loco = document.getElementById('loco');
+	if (!loco || !loco.value)
+	{
+		return false;
+	}
+	let locoId = loco.value;
+	let btn = document.getElementById('skip_locofunction_' + locoId + '_' + fnNr)
+		|| document.getElementById('locofunction_' + locoId + '_' + fnNr)
+		|| document.querySelector('[id$="locofunction_' + locoId + '_' + fnNr + '"]');
+	if (btn)
+	{
+		btn.click();
+		return true;
+	}
+	return false;
+}
+
+(function () {
+	const STORAGE_KEY = 'rc_keybindings';
+	const DEFAULTS = {
+		globalMute: 'm',
+		boosterToggle: ' ',
+		stopAll: '',
+		speedUp: 'ArrowUp',
+		speedDown: 'ArrowDown',
+		speedFastUp: 'PageUp',
+		speedFastDown: 'PageDown',
+		speedStop: '0',
+		dirLeft: 'ArrowLeft',
+		dirRight: 'ArrowRight',
+		fn0: '',
+		fn1: '',
+		fn2: '',
+		fn3: '',
+		fn4: '',
+		fn5: '',
+		fn6: '',
+		fn7: '',
+		fn8: '',
+		fn9: ''
+	};
+
+	const LABELS = {
+		de: {
+			globalMute: 'Global Mute (Alle Loks stumm)',
+			boosterToggle: 'Gleisspannung Ein / Aus',
+			stopAll: 'Nothalt (Alle Loks stoppen)',
+			speedUp: 'Geschwindigkeit +',
+			speedDown: 'Geschwindigkeit −',
+			speedFastUp: 'Geschwindigkeit ++',
+			speedFastDown: 'Geschwindigkeit −−',
+			speedStop: 'Lok Halt (0)',
+			dirLeft: 'Richtung Links / Zurück',
+			dirRight: 'Richtung Rechts / Vorwärts',
+			fnPrefix: 'Funktion F',
+			pressKey: 'Taste drücken…',
+			unset: '—',
+			reset: 'Standard wiederherstellen',
+			hint: 'Klicke auf eine Taste und drücke die gewünschte Tastenkombination (Esc bricht ab).'
+		},
+		en: {
+			globalMute: 'Global Mute (Mute all locos)',
+			boosterToggle: 'Track power On / Off',
+			stopAll: 'Emergency stop (All locos)',
+			speedUp: 'Speed +',
+			speedDown: 'Speed −',
+			speedFastUp: 'Speed ++',
+			speedFastDown: 'Speed −−',
+			speedStop: 'Loco Stop (0)',
+			dirLeft: 'Direction Left / Reverse',
+			dirRight: 'Direction Right / Forward',
+			fnPrefix: 'Function F',
+			pressKey: 'Press a key…',
+			unset: '—',
+			reset: 'Reset to defaults',
+			hint: 'Click a key button and press the desired key (Esc cancels).'
+		},
+		es: {
+			globalMute: 'Silencio global (Todas las locos)',
+			boosterToggle: 'Tensión vía On / Off',
+			stopAll: 'Parada de emergencia',
+			speedUp: 'Velocidad +',
+			speedDown: 'Velocidad −',
+			speedFastUp: 'Velocidad ++',
+			speedFastDown: 'Velocidad −−',
+			speedStop: 'Parar loco (0)',
+			dirLeft: 'Dirección Izquierda / Atrás',
+			dirRight: 'Dirección Derecha / Adelante',
+			fnPrefix: 'Función F',
+			pressKey: 'Pulsa una tecla…',
+			unset: '—',
+			reset: 'Restaurar valores por defecto',
+			hint: 'Haz clic en un botón y pulsa la tecla deseada (Esc cancela).'
+		}
+	};
+
+	const ACTIONS = [
+		'globalMute', 'boosterToggle', 'stopAll',
+		'speedUp', 'speedDown', 'speedFastUp', 'speedFastDown', 'speedStop',
+		'dirLeft', 'dirRight',
+		'fn0', 'fn1', 'fn2', 'fn3', 'fn4', 'fn5', 'fn6', 'fn7', 'fn8', 'fn9'
+	];
+
+	let capturingAction = null;
+
+	function normalizeKey(key)
+	{
+		if (!key) return '';
+		if (key.length === 1 && key !== ' ') return key.toLowerCase();
+		return key;
+	}
+
+	function getBindings()
+	{
+		const out = Object.assign({}, DEFAULTS);
+		try
+		{
+			const raw = localStorage.getItem(STORAGE_KEY);
+			if (raw)
+			{
+				const parsed = JSON.parse(raw);
+				if (parsed && typeof parsed === 'object')
+				{
+					ACTIONS.forEach(function (a) {
+						if (typeof parsed[a] === 'string') out[a] = normalizeKey(parsed[a]);
+					});
+				}
+			}
+		}
+		catch (e) { /* ignore */ }
+		return out;
+	}
+
+	function saveBindings(map)
+	{
+		try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch (e) { /* ignore */ }
+	}
+
+	function setBinding(action, key)
+	{
+		const map = getBindings();
+		const norm = normalizeKey(key);
+		if (norm)
+		{
+			ACTIONS.forEach(function (a) {
+				if (a !== action && map[a] === norm) map[a] = '';
+			});
+		}
+		map[action] = norm;
+		saveBindings(map);
+	}
+
+	function resetBindings()
+	{
+		saveBindings(Object.assign({}, DEFAULTS));
+	}
+
+	function formatKey(key, lang)
+	{
+		if (!key) return (LABELS[lang] || LABELS.en).unset;
+		if (key === ' ') return lang === 'de' ? 'Leertaste' : (lang === 'es' ? 'Espacio' : 'Space');
+		if (key === 'ArrowUp') return '↑';
+		if (key === 'ArrowDown') return '↓';
+		if (key === 'ArrowLeft') return '←';
+		if (key === 'ArrowRight') return '→';
+		if (key === 'PageUp') return 'PgUp';
+		if (key === 'PageDown') return 'PgDn';
+		if (key.length === 1) return key.toUpperCase();
+		return key;
+	}
+
+	function detectLang(explicitLang)
+	{
+		if (explicitLang && LABELS[explicitLang]) return explicitLang;
+		const nav = (document.documentElement.lang || navigator.language || 'en').toLowerCase();
+		if (nav.indexOf('de') === 0) return 'de';
+		if (nav.indexOf('es') === 0) return 'es';
+		return 'en';
+	}
+
+	function actionLabel(action, lang)
+	{
+		const dict = LABELS[lang] || LABELS.en;
+		if (action.indexOf('fn') === 0) return dict.fnPrefix + action.substring(2);
+		return dict[action] || action;
+	}
+
+	function matchAction(event)
+	{
+		if (!event || event.ctrlKey || event.altKey || event.metaKey) return null;
+		const key = normalizeKey(event.key);
+		if (!key) return null;
+		const map = getBindings();
+		for (let i = 0; i < ACTIONS.length; ++i)
+		{
+			const a = ACTIONS[i];
+			if (map[a] && map[a] === key) return a;
+		}
+		return null;
+	}
+
+	function renderEditor(container, opts)
+	{
+		if (!container) return;
+		const options = opts || {};
+		const theme = options.theme || 'legacy';
+		const lang = detectLang(options.lang);
+		const dict = LABELS[lang] || LABELS.en;
+		const map = getBindings();
+		const isModern = theme === 'modern';
+
+		container.innerHTML = '';
+
+		const hint = document.createElement('p');
+		hint.textContent = dict.hint;
+		hint.style.fontSize = '12px';
+		hint.style.margin = '0 0 10px 0';
+		hint.style.opacity = '0.8';
+		container.appendChild(hint);
+
+		const list = document.createElement('div');
+		list.className = isModern ? 'rc-km-list' : 'rc-km-legacy-list';
+		if (!isModern)
+		{
+			list.style.maxHeight = '320px';
+			list.style.overflowY = 'auto';
+			list.style.border = '1px solid #888';
+			list.style.borderRadius = '4px';
+			list.style.padding = '4px 8px';
+		}
+
+		ACTIONS.forEach(function (action) {
+			const row = document.createElement('div');
+			row.className = isModern ? 'rc-km-row' : 'rc-km-legacy-row';
+			if (!isModern)
+			{
+				row.style.display = 'flex';
+				row.style.alignItems = 'center';
+				row.style.justifyContent = 'space-between';
+				row.style.gap = '8px';
+				row.style.padding = '4px 0';
+				row.style.borderBottom = '1px solid rgba(128,128,128,0.25)';
+			}
+
+			const lbl = document.createElement('span');
+			lbl.className = isModern ? 'rc-km-label' : '';
+			lbl.textContent = actionLabel(action, lang);
+			row.appendChild(lbl);
+
+			const ctrl = document.createElement('div');
+			ctrl.style.display = 'flex';
+			ctrl.style.alignItems = 'center';
+			ctrl.style.gap = '6px';
+
+			const keyBtn = document.createElement('button');
+			keyBtn.type = 'button';
+			keyBtn.className = isModern ? 'rc-km-keybtn' : 'text_button';
+			keyBtn.textContent = capturingAction === action ? dict.pressKey : formatKey(map[action], lang);
+			if (!isModern)
+			{
+				keyBtn.style.minWidth = '96px';
+				keyBtn.style.padding = '3px 8px';
+			}
+			if (capturingAction === action)
+			{
+				keyBtn.classList.add('recording');
+			}
+			keyBtn.addEventListener('click', function (ev) {
+				ev.preventDefault();
+				ev.stopPropagation();
+				capturingAction = action;
+				renderEditor(container, options);
+				const onKey = function (kev) {
+					kev.preventDefault();
+					kev.stopPropagation();
+					window.removeEventListener('keydown', onKey, true);
+					const k = kev.key;
+					capturingAction = null;
+					if (k !== 'Escape' && k !== 'Shift' && k !== 'Control' && k !== 'Alt' && k !== 'Meta')
+					{
+						setBinding(action, k);
+					}
+					renderEditor(container, options);
+				};
+				window.addEventListener('keydown', onKey, true);
+			});
+			ctrl.appendChild(keyBtn);
+
+			if (map[action])
+			{
+				const clearBtn = document.createElement('button');
+				clearBtn.type = 'button';
+				clearBtn.className = isModern ? 'rc-km-clearbtn' : 'text_button';
+				clearBtn.textContent = '×';
+				clearBtn.title = 'Clear';
+				if (!isModern)
+				{
+					clearBtn.style.padding = '3px 7px';
+				}
+				clearBtn.addEventListener('click', function (ev) {
+					ev.preventDefault();
+					ev.stopPropagation();
+					setBinding(action, '');
+					renderEditor(container, options);
+				});
+				ctrl.appendChild(clearBtn);
+			}
+
+			row.appendChild(ctrl);
+			list.appendChild(row);
+		});
+
+		container.appendChild(list);
+
+		const footer = document.createElement('div');
+		footer.style.marginTop = '10px';
+		footer.style.display = 'flex';
+		footer.style.justifyContent = 'flex-end';
+
+		const resetBtn = document.createElement('button');
+		resetBtn.type = 'button';
+		resetBtn.className = isModern ? 'rc-cv-btn' : 'text_button';
+		resetBtn.textContent = dict.reset;
+		resetBtn.addEventListener('click', function (ev) {
+			ev.preventDefault();
+			ev.stopPropagation();
+			capturingAction = null;
+			resetBindings();
+			renderEditor(container, options);
+		});
+		footer.appendChild(resetBtn);
+		container.appendChild(footer);
+	}
+
+	window.rcKeymap = {
+		getBindings: getBindings,
+		setBinding: setBinding,
+		resetBindings: resetBindings,
+		formatKey: formatKey,
+		matchAction: matchAction,
+		isCapturing: function () { return capturingAction !== null; },
+		renderEditor: renderEditor
+	};
+})();
 
 function fireRequestAndForget(url)
 {

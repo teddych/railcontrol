@@ -133,6 +133,11 @@ class ControlInterface
 		{
 		}
 
+		virtual void GlobalMute(__attribute__((unused)) const ControlType controlType,
+			__attribute__((unused)) const bool mute)
+		{
+		}
+
 		virtual Hardware::Capabilities GetCapabilities() const
 		{
 			return Hardware::CapabilityNone;

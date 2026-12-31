@@ -73,6 +73,7 @@ namespace Server { namespace Web
 
 			void AccessoryState(const ControlType controlType, const DataModel::Accessory* accessory) override;
 			void Booster(const ControlType controlType, const BoosterState status) override;
+			void GlobalMute(const ControlType controlType, const bool mute) override;
 			void FeedbackDelete(const FeedbackID feedbackID, const std::string& name) override;
 
 			void FeedbackSettings(const FeedbackID feedbackID,
